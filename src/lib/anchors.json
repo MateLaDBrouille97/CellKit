@@ -1,0 +1,68 @@
+{
+  "nucleusCenter": [
+    -1.2,
+    0.4,
+    -0.8
+  ],
+  "nucleusEdge": [
+    0.4,
+    1.8,
+    -1.0
+  ],
+  "pore": [
+    -0.655,
+    3.49,
+    -1.228
+  ],
+  "erSite": [
+    -0.505,
+    4.339,
+    -1.4
+  ],
+  "erExit": [
+    0.695,
+    3.139,
+    -1.2
+  ],
+  "golgiCis": [
+    4.6,
+    -1.2,
+    -2.1
+  ],
+  "golgiTrans": [
+    7.1,
+    0.2,
+    -2.1
+  ],
+  "membraneExit": [
+    10.6,
+    0.6,
+    -1.0
+  ],
+  "membraneInsert": [
+    6.8,
+    5.6,
+    -1.2
+  ],
+  "lysosome": [
+    3.0,
+    -4.6,
+    -1.2
+  ],
+  "pit": [
+    9.4,
+    2.2,
+    -1.0
+  ],
+  "endosome": [
+    6.4,
+    -2.6,
+    -1.0
+  ],
+  "proteasome": [
+    1.6,
+    -3.0,
+    -1.0
+  ],
+  "note": "Repère three.js (Y vers le haut). 1 unite = echelle schematique, non realiste."
+}

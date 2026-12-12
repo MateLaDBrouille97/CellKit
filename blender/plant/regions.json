@@ -1,0 +1,23 @@
+{
+  "Fleur": [
+    -0.106,
+    9.9,
+    -0.031
+  ],
+  "Feuille": [
+    0.9,
+    4.6,
+    -0.3
+  ],
+  "Tige": [
+    0.139,
+    6.2,
+    0.073
+  ],
+  "Racine": [
+    0.0,
+    0.4,
+    0.0
+  ],
+  "note": "Repere three.js (Y vers le haut). Hauteur totale ~10, comme le corps."
+}

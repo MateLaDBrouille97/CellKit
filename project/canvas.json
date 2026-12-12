@@ -1,0 +1,467 @@
+{
+  "attachments": {},
+  "boards": {
+    "Arena.dc.html": {
+      "expand": "fill",
+      "h": 940,
+      "is_interactive": true,
+      "title": "03 · Chambre de culture",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Etabli.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "01 · Établi — enceinte vide, glisser-déposer",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Kit-Anticorps.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "12 · Anticorps — essai de liaison",
+      "w": 1440,
+      "x": 4560,
+      "y": 3620
+    },
+    "Kit-Bacterie.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "15 · Bactérie — culture et antibiotiques",
+      "w": 1440,
+      "x": 3040,
+      "y": 4740
+    },
+    "Kit-Chloroplaste.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "08 · Chloroplaste — photosynthèse",
+      "w": 1440,
+      "x": 4560,
+      "y": 2500
+    },
+    "Kit-Chromosome.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "10 · Chromosome — mitose",
+      "w": 1440,
+      "x": 1520,
+      "y": 3620
+    },
+    "Kit-Crispr.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "11 · CRISPR-Cas9 — édition de gène",
+      "w": 1440,
+      "x": 3040,
+      "y": 3620
+    },
+    "Kit-Insuline.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "05 · Insuline — glycémie",
+      "w": 1440,
+      "x": 0,
+      "y": 2500
+    },
+    "Kit-Membrane.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "09 · Membrane & canaux — osmose",
+      "w": 1440,
+      "x": 0,
+      "y": 3620
+    },
+    "Kit-Mitochondrie.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "06 · Mitochondrie — production d'ATP",
+      "w": 1440,
+      "x": 1520,
+      "y": 2500
+    },
+    "Kit-Neurone.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "07 · Neurone — potentiel d'action",
+      "w": 1440,
+      "x": 3040,
+      "y": 2500
+    },
+    "Kit-Petase.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "13 · PETase — dégradation du PET",
+      "w": 1440,
+      "x": 0,
+      "y": 4740
+    },
+    "Kit-Virus.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "14 · Virus — reconnaissance cellulaire",
+      "w": 1440,
+      "x": 1520,
+      "y": 4740
+    },
+    "Kits.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "00 · Accueil — catalogue des 11 kits",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 940,
+      "is_interactive": true,
+      "title": "Ancien établi (remplacé par le 01)",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "Proteines.dc.html": {
+      "expand": "fill",
+      "h": 1060,
+      "is_interactive": true,
+      "title": "02 · Atelier protéines — réservé aux structures à noyau",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "V2-Agregat.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "15 · Agrégat — faire grossir",
+      "w": 1440,
+      "x": 3040,
+      "y": 9120
+    },
+    "V2-Anticorps.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "07 · Anticorps — sélectionner",
+      "w": 1440,
+      "x": 9120,
+      "y": 5100
+    },
+    "V2-Bacterie.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "11 · Bactérie — cultiver",
+      "w": 1440,
+      "x": 4560,
+      "y": 6440
+    },
+    "V2-Catalogue.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "00 · Accueil — catalogue",
+      "w": 1440,
+      "x": 0,
+      "y": 3760
+    },
+    "V2-Chloroplaste.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "04 · Chloroplaste — éclairer",
+      "w": 1440,
+      "x": 4560,
+      "y": 5100
+    },
+    "V2-Chromosome.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "10 · Chromosome — déplier",
+      "w": 1440,
+      "x": 3040,
+      "y": 6440
+    },
+    "V2-Crispr.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "08 · CRISPR-Cas9 — écrire",
+      "w": 1440,
+      "x": 0,
+      "y": 6440
+    },
+    "V2-Epithelium.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "13 · Épithélium — assembler",
+      "w": 1440,
+      "x": 0,
+      "y": 9120
+    },
+    "V2-Etabli.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "01 · Cellule animale — démonter",
+      "w": 1440,
+      "x": 6080,
+      "y": 3760
+    },
+    "V2-Insuline.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "06 · Insuline — muter",
+      "w": 1440,
+      "x": 7600,
+      "y": 5100
+    },
+    "V2-Membrane.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "05 · Membrane & canaux — titrer",
+      "w": 1440,
+      "x": 6080,
+      "y": 5100
+    },
+    "V2-Mitochondrie.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "03 · Mitochondrie — injecter",
+      "w": 1440,
+      "x": 9120,
+      "y": 3760
+    },
+    "V2-Neurone.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "02 · Neurone — stimuler",
+      "w": 1440,
+      "x": 7600,
+      "y": 3760
+    },
+    "V2-Petase.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "09 · PETase — concevoir",
+      "w": 1440,
+      "x": 1520,
+      "y": 6440
+    },
+    "V2-TissuExcitable.dc.html": {
+      "expand": "fill",
+      "h": 1140,
+      "is_interactive": true,
+      "title": "14 · Tissu excitable — synchroniser",
+      "w": 1440,
+      "x": 1520,
+      "y": 9120
+    },
+    "V2-Virus.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "12 · Virus — emboîter",
+      "w": 1440,
+      "x": 0,
+      "y": 7780
+    },
+    "V3-Cellules.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "V3 · 04 Cellule — animale, végétale, et ce qu’elle fabrique",
+      "w": 1440,
+      "x": 3040,
+      "y": 10580
+    },
+    "V3-Division.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "V3 · Division — mitose, méiose, et ce que ça coûte",
+      "w": 1440,
+      "x": 1520,
+      "y": 11900
+    },
+    "V3-Etabli.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "V3 · 05 Molécule — l’établi",
+      "w": 1440,
+      "x": 4560,
+      "y": 10580
+    },
+    "V3-Organe.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "V3 · 02 Organe — de quel tissu il est fait",
+      "w": 1440,
+      "x": 0,
+      "y": 10580
+    },
+    "V3-Organisme.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "V3 · 01 Organisme — on désigne un endroit",
+      "w": 1440,
+      "x": -1520,
+      "y": 10580
+    },
+    "V3-Paillasse.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "V3 · Paillasse — pipetage et bonnes pratiques",
+      "w": 1440,
+      "x": 3040,
+      "y": 11900
+    },
+    "V3-Tissu.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "V3 · 03 Tissu — les cellules associées, et la mitose",
+      "w": 1440,
+      "x": 1520,
+      "y": 10580
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-30T06:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "file": "V3-Organisme.dc.html",
+    "view": "focused"
+  },
+  "notes": {
+    "V3-Cellules.dc.html": "Niveau 04. Les deux cellules, ce qui leur est commun, et ce qu'elles fabriquent entre deux divisions : transcription, traduction, tri, recyclage.",
+    "V3-Division.dc.html": "Niveau 04. Mitose et méiose, animal et végétal. La phase S pèse 99,6 % de la facture : tout ce qui se voit au microscope tient dans le reste.",
+    "V3-Etabli.dc.html": "Système V3 : la scène occupe tout le cadre, l'interface flotte dessus. Peau V2 inchangée.",
+    "V3-Organe.dc.html": "Niveau 02, le maillon qui manquait. L'échelle annonçait cinq niveaux et n'en livrait que trois : on sautait de l'organisme au tissu.",
+    "V3-Organisme.dc.html": "Niveau 01. On désigne un endroit sur un humain ou une plante, et on descend. Quatre sites humains mènent déjà à des pages construites ; la gonade et trois sites végétaux restent à faire.",
+    "V3-Paillasse.dc.html": "Palette, paillasse, protocole. Chaque geste est contrôlé : volume, angle, immersion, cône, destination.",
+    "V3-Tissu.dc.html": "Niveau 03. La mitose est ici, pas sur une page à part : une cellule seule ne se renouvelle pas, c'est le tissu qui se renouvelle. Le même processus tourne sans arrêt dans une crypte et n'arrive jamais dans un cortex.",
+    "t0": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "La descente — un niveau par planche, de l'organisme à la molécule",
+      "x": -1520,
+      "y": 10320
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Archive — première génération, le catalogue de kits. Remplacée deux fois.",
+      "x": 0,
+      "y": -260
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "Catalogue",
+      "x": 0,
+      "y": 960
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 5840,
+      "text": "Archive — les 11 kits de la première génération",
+      "x": 0,
+      "y": 2240
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 5840,
+      "text": "Archive V2 — les 13 pages « instrument de paillasse ». Remplacées par le système V3 ci-dessous ; gardées pour les contenus qu'elles portent encore.",
+      "x": 0,
+      "y": 3520
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Niveau tissulaire — ce qu'une association de cellules fait, et que la cellule seule ne peut pas faire",
+      "x": 0,
+      "y": 8880
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Ouvertes depuis un niveau, pas étapes de la descente",
+      "x": 1520,
+      "y": 11640
+    }
+  },
+  "order": [
+    "V3-Organisme.dc.html",
+    "V3-Organe.dc.html",
+    "V3-Tissu.dc.html",
+    "V3-Cellules.dc.html",
+    "V3-Etabli.dc.html",
+    "V3-Division.dc.html",
+    "V3-Paillasse.dc.html",
+    "V2-Catalogue.dc.html",
+    "V2-Etabli.dc.html",
+    "V2-Epithelium.dc.html",
+    "V2-TissuExcitable.dc.html",
+    "V2-Agregat.dc.html",
+    "V2-Neurone.dc.html",
+    "V2-Mitochondrie.dc.html",
+    "V2-Chloroplaste.dc.html",
+    "V2-Membrane.dc.html",
+    "V2-Insuline.dc.html",
+    "V2-Anticorps.dc.html",
+    "V2-Crispr.dc.html",
+    "V2-Petase.dc.html",
+    "V2-Chromosome.dc.html",
+    "V2-Bacterie.dc.html",
+    "V2-Virus.dc.html",
+    "Kits.dc.html",
+    "Etabli.dc.html",
+    "Proteines.dc.html",
+    "Arena.dc.html",
+    "Main.dc.html",
+    "Kit-Insuline.dc.html",
+    "Kit-Mitochondrie.dc.html",
+    "Kit-Neurone.dc.html",
+    "Kit-Chloroplaste.dc.html",
+    "Kit-Membrane.dc.html",
+    "Kit-Chromosome.dc.html",
+    "Kit-Crispr.dc.html",
+    "Kit-Anticorps.dc.html",
+    "Kit-Petase.dc.html",
+    "Kit-Virus.dc.html",
+    "Kit-Bacterie.dc.html"
+  ],
+  "pages": [],
+  "title": "CellKit — maquette",
+  "v": 3
+}

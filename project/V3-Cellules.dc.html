@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CellKit v3 — Cellules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E8E4DB}
+a{color:#151A1A;text-decoration:none}
+button{font:inherit;cursor:pointer;font-family:Archivo,system-ui,sans-serif}
+.pill:hover{background:#E2DFD6}
+.el:hover{background:#E2DFD6}
+.rung:hover{background:rgba(21,26,26,0.04)}
+</style>
+</helmet>
+
+<!-- Niveau 03 de la descente. Deux cellules, et la question qui porte tout le
+     niveau : qu'est-ce qui est commun, qu'est-ce qui ne l'est pas. Les visuels
+     sont les pieces 3D du projet, pas des schemas a part : ce qu'on voit ici
+     est exactement ce que l'application affichera. -->
+<div style="position: relative; min-height: 1080px; background: #E8E4DB; color: #151A1A; font-family: Archivo, system-ui, sans-serif; font-size: 14px; overflow: hidden">
+
+<div style="position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, #FBFAF7 0%, #E8E4DB 72%)"></div>
+
+<!-- La scene : la piece selectionnee, en grand. Choisir un element dans la
+     colonne de droite remplace l'image, au lieu d'ouvrir une page a part. -->
+<div style="position: absolute; left: 352px; right: 384px; top: 92px; bottom: 170px; display: flex; align-items: center; justify-content: center">
+<img src="{{shot}}" alt="{{shotAlt}}" style="max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 28px rgba(21,26,26,0.10))">
+</div>
+
+<div style="position: absolute; left: 50%; transform: translateX(-50%); bottom: 212px; z-index: 2; display: flex; gap: 7px; align-items: center; padding: 6px 10px; background: rgba(244,242,236,0.94); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px">
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #8A908D">{{shotCaption}}</span>
+</div>
+
+<header style="position: absolute; z-index: 3; top: 16px; left: 16px; right: 16px; height: 52px; display: flex; align-items: center; gap: 26px; padding: 0 20px; background: rgba(244,242,236,0.95); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 10px rgba(21,26,26,0.07)">
+<span style="font-weight: 700; font-size: 17px; letter-spacing: -0.02em">CellKit</span>
+<nav aria-label="Sections" style="display: flex; gap: 22px; flex: 1 1 auto; font-size: 13.5px">
+<a href="V3-Organisme.dc.html" style="color: #6B716E">Organisme</a>
+<a href="V3-Organe.dc.html" style="color: #6B716E">Organe</a>
+<a href="V3-Tissu.dc.html" style="color: #6B716E">Tissu</a>
+<a href="V3-Cellules.dc.html" style="font-weight: 600; box-shadow: inset 0 -2px 0 #D4542A">Cellule</a>
+<a href="V3-Etabli.dc.html" style="color: #6B716E">Molécule</a>
+<a href="V3-Paillasse.dc.html" style="color: #6B716E">Paillasse</a>
+</nav>
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 12px; color: #6B716E">échelle 04 · {{realSize}}</span>
+</header>
+
+<!-- Ce que la cellule est, et ou elle se situe sur l'echelle. -->
+<aside style="position: absolute; z-index: 2; top: 84px; left: 16px; width: 316px; padding: 20px 22px 22px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-family: 'Spline Sans Mono', monospace; font-size: 11.5px; color: #6B716E; letter-spacing: 0.06em; text-transform: uppercase">
+<span>{{kindLabel}}</span><span>{{elNo}} / {{elTotal}}</span>
+</div>
+<h1 style="margin: 8px 0 0; font-size: 29px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.04">{{title}}</h1>
+<p style="margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: #4A514E">{{lede}}</p>
+
+<div style="margin-top: 14px; display: flex; gap: 8px; align-items: center">
+<a href="{{href}}" style="padding: 9px 16px; border: 1px solid #151A1A; border-radius: 2px; background: #151A1A; color: #FBFAF7; font-size: 13.5px; font-weight: 500">{{cta}}</a>
+<a href="V3-Tissu.dc.html" style="padding: 9px 14px; border: 1px solid rgba(21,26,26,0.2); border-radius: 2px; font-size: 13.5px; color: #4A514E">Remonter</a>
+<span style="padding: 5px 9px; border: 1px solid rgba(21,26,26,0.2); border-radius: 2px; font-size: 11.5px; color: {{readyFg}}">{{ready}}</span>
+</div>
+
+<div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(21,26,26,0.12)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 11px">L’échelle</div>
+<sc-for list="{{ladder}}" as="r" hint-placeholder-count="5">
+<a class="rung" href="{{r.href}}" style="display: flex; gap: 11px; align-items: flex-start; padding: 6px 7px; margin: 0 -7px; border-radius: 2px">
+<span aria-hidden="true" style="margin-top: 4px; width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: {{r.dot}}; box-shadow: {{r.ring}}"></span>
+<div style="flex: 1 1 auto">
+<div style="font-size: 13px; font-weight: {{r.weight}}; color: {{r.fg}}">{{r.name}}</div>
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #8A908D">{{r.size}}</div>
+</div>
+<span style="font-size: 11.5px; color: #D4542A">{{r.state}}</span>
+</a>
+</sc-for>
+</div>
+</aside>
+
+<!-- La colonne qui porte la lecon du niveau : commun ou propre. -->
+<aside style="position: absolute; z-index: 2; top: 84px; right: 16px; width: 356px; max-height: 806px; overflow: auto; padding: 20px 22px 22px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase">Ce qui s’y trouve</div>
+<p style="margin: 9px 0 0; font-size: 12px; line-height: 1.5; color: #6B716E">{{shareNote}}</p>
+
+<div style="margin-top: 13px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{elements}}" as="e" hint-placeholder-count="7">
+<button type="button" class="el" onClick="{{e.onPick}}" style="display: block; width: 100%; padding: 10px 12px; border: 1px solid {{e.border}}; border-left: 3px solid {{e.accent}}; border-radius: 2px; background: {{e.bg}}; text-align: left">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+<span style="font-size: 13.5px; font-weight: {{e.weight}}">{{e.name}}</span>
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 10.5px; color: {{e.tagFg}}">{{e.tag}}</span>
+</div>
+<div style="margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: #6B716E">{{e.note}}</div>
+</button>
+</sc-for>
+</div>
+<div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(21,26,26,0.12)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px">Ce qui s’y joue</div>
+<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-for list="{{processes}}" as="pr" hint-placeholder-count="4">
+<a href="{{pr.href}}" style="display: block; padding: 10px 12px; border: 1px solid rgba(21,26,26,0.12); border-left: 3px solid #D4542A; border-radius: 2px; background: #FBFAF7">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+<span style="font-size: 13.5px; font-weight: 500">{{pr.name}}</span>
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 10.5px; color: #4F3F7A">{{pr.where}}</span>
+</div>
+<div style="margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: #6B716E">{{pr.note}}</div>
+</a>
+</sc-for>
+</div>
+<p style="margin: 11px 0 0; font-size: 11.5px; line-height: 1.5; color: #8A908D">La division appartient au niveau du dessus : c’est le tissu qui se renouvelle. Ici on regarde ce qu’une cellule fabrique entre deux divisions.</p>
+</div>
+</aside>
+
+<!-- Choix de la cellule. -->
+<div style="position: absolute; z-index: 3; left: 50%; bottom: 158px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 7px 9px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 3px 14px rgba(21,26,26,0.11)">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+<button type="button" class="pill" onClick="{{k.onPick}}" style="padding: 7px 15px; border: 1px solid {{k.border}}; border-radius: 2px; background: {{k.bg}}; font-size: 12.5px; font-weight: {{k.weight}}">{{k.label}}</button>
+</sc-for>
+<span aria-hidden="true" style="width: 1px; height: 22px; margin: 0 5px; background: rgba(21,26,26,0.14)"></span>
+<button type="button" class="pill" onClick="{{onWhole}}" style="padding: 7px 13px; border: 1px solid {{wholeBorder}}; border-radius: 2px; background: {{wholeBg}}; font-size: 12.5px; font-weight: {{wholeWeight}}">Cellule entière</button>
+</div>
+
+<!-- Pellicule des elements : chaque vignette est le rendu de la vraie piece. -->
+<div style="position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; padding: 12px 14px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08); overflow: auto">
+<sc-for list="{{strip}}" as="s" hint-placeholder-count="6">
+<button type="button" onClick="{{s.onPick}}" style="flex: 0 0 auto; width: 168px; padding: 0 0 9px; border: 1px solid {{s.border}}; border-bottom: 2px solid {{s.under}}; border-radius: 2px; background: {{s.bg}}; text-align: left; overflow: hidden">
+<img src="{{s.shot}}" alt="" style="display: block; width: 100%; height: 72px; object-fit: cover; object-position: center 42%; background: #FBFAF7">
+<div style="padding: 7px 11px 0">
+<div style="font-size: 12.5px; font-weight: {{s.weight}}; color: #151A1A">{{s.label}}</div>
+<div style="margin-top: 2px; font-family: 'Spline Sans Mono', monospace; font-size: 10.5px; color: #8A908D">{{s.tag}}</div>
+</div>
+</button>
+</sc-for>
+</div>
+
+</div>
+
+<script type="text/x-dc">
+/* Niveau cellule. La page ne juxtapose pas deux planches : elle pose une
+   question unique, « qu'est-ce qui est commun », et range chaque element
+   dans l'une des trois reponses possibles.
+
+   Les visuels viennent de blender/cell_parts.py et blender/cell_plant.py,
+   rendus par blender/render_cells.py. Ce sont les memes maillages que ceux
+   exportes en .glb pour l'application : la maquette montre le produit, pas
+   une intention de produit. */
+
+const SHOT = {
+  animale:      '/_blob/e55979739e4656746d44df4f41366bd3',
+  vegetale:     '/_blob/8515d2326425cb83a2f4d327c610ddd3',
+  noyau_a:      '/_blob/f887054bf6a7d8d5164c797cf29ad0fc',
+  mito:         '/_blob/6329e0af937f2bf1f30bae0aea72f01c',
+  golgi:        '/_blob/f218fb7c66f2d16a79429368373fbef6',
+  er:           '/_blob/7c84963d2647546705981655bcd58d56',
+  lyso:         '/_blob/af395ff81dd61cbb4053577be1b5914a',
+  paroi:        '/_blob/e9f533c457bbf0f1892849115ccd6164',
+  vacuole:      '/_blob/37498b9902672c48417c8a4450265985',
+  chloro:       '/_blob/200d21b33be0bf83f2bb1ebee2856bb6',
+  noyau_v:      '/_blob/070caf6004c48ae8817bb2ac6814f20b',
+  plasmodesme:  '/_blob/87e1544c6bb1fb6aec720ed03f152166',
+};
+
+/* nom, portee, note, rendu. La portee est le coeur pedagogique :
+   'deux' = present dans les deux cellules, 'propre' = exclusif. */
+const ANIMALE = [
+  ['Noyau', 'deux', 'Au centre, libre de se placer : rien ne le repousse.', SHOT.noyau_a],
+  ['Mitochondrie', 'deux', 'Elles respirent ici comme chez le végétal. La différence n’est pas là.', SHOT.mito],
+  ['Réticulum', 'deux', 'Les ribosomes y traduisent, puis la protéine part vers le Golgi.', SHOT.er],
+  ['Appareil de Golgi', 'deux', 'Groupé en un seul appareil, contrairement aux dictyosomes dispersés du végétal.', SHOT.golgi],
+  ['Lysosome', 'propre', 'La digestion intracellulaire. Chez le végétal, c’est la vacuole qui s’en charge.', SHOT.lyso],
+];
+
+const VEGETALE = [
+  ['Paroi', 'propre', 'Elle rend la cellule prismatique. C’est le signal le plus fort des deux : un galet contre une boîte.', SHOT.paroi],
+  ['Vacuole', 'propre', 'Elle prend l’essentiel du volume, et c’est elle qui plaque tout le reste contre la paroi.', SHOT.vacuole],
+  ['Chloroplaste', 'propre', 'Des lentilles, pas des sphères. Leurs grana se voient à la coupe.', SHOT.chloro],
+  ['Noyau', 'deux', 'Même organite que chez l’animal, mais écrasé sur le côté par la vacuole.', SHOT.noyau_v],
+  ['Plasmodesme', 'propre', 'Les canaux qui traversent la paroi : une cellule végétale n’est jamais isolée.', SHOT.plasmodesme],
+];
+
+const LADDER = [
+  ['Organisme', '1,7 m', 'V3-Organisme.dc.html'],
+  ['Organe', '10 cm', 'V3-Organe.dc.html'],
+  ['Tissu', '1 mm', 'V3-Tissu.dc.html'],
+  ['Cellule', '20 µm', 'V3-Cellules.dc.html'],
+  ['Molécule', '10 nm', 'V3-Etabli.dc.html'],
+];
+
+/* Ce qui se joue dans une cellule, entre deux divisions. L'ordre suit le
+   trajet d'une proteine : lue dans le noyau, fabriquee sur le reticulum,
+   triee au Golgi, livree ou detruite. */
+const PROCESSUS = [
+  ['Transcription', 'noyau', 'L’ADN ne sort jamais. On en copie un passage en ARN, et c’est la copie qui voyage.', 'V3-Etabli.dc.html'],
+  ['Traduction', 'réticulum', 'Le ribosome lit l’ARN trois bases à la fois et enfile les acides aminés. C’est là que la séquence devient un objet.', 'V3-Etabli.dc.html'],
+  ['Tri et adressage', 'Golgi', 'Chaque protéine reçoit son étiquette de destination. Se tromper d’étiquette, c’est livrer au mauvais endroit.', 'V3-Etabli.dc.html'],
+  ['Recyclage', 'lysosome', 'Ce qui est mal replié ou périmé est démonté, et les acides aminés repartent au pot commun.', 'V3-Etabli.dc.html'],
+];
+
+class Component extends DCLogic {
+  state = { kind: 'animale', el: -1 };
+
+  setKind(k) { this.setState({ kind: k, el: -1 }); }
+  setEl(i) { this.setState({ el: i }); }
+
+  renderVals() {
+    const s = this.state;
+    const animal = s.kind === 'animale';
+    const LIST = animal ? ANIMALE : VEGETALE;
+    const whole = s.el < 0;
+    const cur = whole ? null : LIST[Math.min(s.el, LIST.length - 1)];
+
+    const wholeLede = animal
+      ? 'Un galet sans paroi. Le noyau est au centre parce que rien ne l’en chasse, et chaque organite a de la place autour de lui.'
+      : 'Une boîte. La paroi lui donne sa forme, la vacuole prend le volume, et tout le reste se retrouve plaqué en périphérie.';
+
+    return {
+      realSize: animal ? '20 µm' : '50 µm',
+      kindLabel: animal ? 'Cellule animale' : 'Cellule végétale',
+      elNo: whole ? '00' : LIST[s.el][0].slice(0, 2).toUpperCase(),
+      elTotal: '0' + LIST.length,
+      title: whole ? (animal ? 'Cellule animale' : 'Cellule végétale') : cur[0],
+      lede: whole ? wholeLede : cur[2],
+      cta: whole ? 'Descendre d’un cran' : 'Ouvrir sur l’établi',
+      href: 'V3-Etabli.dc.html',
+      ready: animal ? 'prêt' : 'à porter dans l’app',
+      readyFg: animal ? '#1F5C4A' : '#A8761F',
+
+      shot: whole ? (animal ? SHOT.animale : SHOT.vegetale) : cur[3],
+      shotAlt: whole
+        ? (animal ? 'Coupe d’une cellule animale, organites visibles' : 'Coupe d’une cellule végétale : paroi, vacuole, chloroplastes')
+        : cur[0] + ' isolé, même maillage que dans la cellule entière',
+      shotCaption: whole ? 'coupe · la moitié avant est retirée' : 'pièce isolée · même maillage que l’ensemble',
+
+      shareNote: animal
+        ? 'Trois des cinq pièces de cette cellule existent aussi chez le végétal. Ce qui sépare les deux tient en quatre objets, pas en un catalogue.'
+        : 'Quatre pièces sur cinq sont propres au végétal. Le noyau, lui, est le même organite — seule sa position change, et elle est imposée par la vacuole.',
+
+      elements: LIST.map((x, i) => {
+        const on = i === s.el;
+        const propre = x[1] === 'propre';
+        return {
+          name: x[0],
+          note: x[2],
+          tag: propre ? (animal ? 'animal' : 'végétal') : 'les deux',
+          tagFg: propre ? '#D4542A' : '#1F5C4A',
+          bg: on ? '#E2DFD6' : '#FBFAF7',
+          border: on ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.12)',
+          accent: propre ? '#D4542A' : '#1F5C4A',
+          weight: on ? 600 : 500,
+          onPick: () => this.setEl(i),
+        };
+      }),
+
+      processes: PROCESSUS.map((pr) => ({ name: pr[0], where: pr[1], note: pr[2], href: pr[3] })),
+
+      ladder: LADDER.map((r, i) => ({
+        name: r[0],
+        href: r[2],
+        size: i === 3 ? (animal ? '20 µm' : '50 µm') : r[1],
+        dot: i === 3 ? '#D4542A' : 'rgba(21,26,26,0.18)',
+        ring: i === 3 ? '0 0 0 4px rgba(212,84,42,0.18)' : 'none',
+        weight: i === 3 ? 600 : 400,
+        fg: i === 3 ? '#151A1A' : '#6B716E',
+        state: i === 3 ? 'ici' : '',
+      })),
+
+      kinds: [
+        { label: 'Animale', bg: animal ? '#E2DFD6' : '#FBFAF7', border: animal ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.2)', weight: animal ? 600 : 400, onPick: () => this.setKind('animale') },
+        { label: 'Végétale', bg: animal ? '#FBFAF7' : '#E2DFD6', border: animal ? 'rgba(21,26,26,0.2)' : 'rgba(21,26,26,0.4)', weight: animal ? 400 : 600, onPick: () => this.setKind('vegetale') },
+      ],
+      onWhole: () => this.setEl(-1),
+      wholeBg: whole ? '#E2DFD6' : '#FBFAF7',
+      wholeBorder: whole ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.2)',
+      wholeWeight: whole ? 600 : 400,
+
+      strip: LIST.map((x, i) => ({
+        label: x[0],
+        tag: x[1] === 'propre' ? (animal ? 'propre à l’animal' : 'propre au végétal') : 'commun aux deux',
+        shot: x[3],
+        bg: i === s.el ? '#E2DFD6' : '#FBFAF7',
+        border: i === s.el ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.12)',
+        under: x[1] === 'propre' ? '#D4542A' : '#1F5C4A',
+        weight: i === s.el ? 600 : 400,
+        onPick: () => this.setEl(i),
+      })),
+    };
+  }
+}
+</script>
+</x-dc>
+</body>
+</html>

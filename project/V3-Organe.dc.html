@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CellKit v3 — Organe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E8E4DB}
+a{color:#151A1A;text-decoration:none}
+button{font:inherit;cursor:pointer;font-family:Archivo,system-ui,sans-serif}
+.pill:hover{background:#E2DFD6}
+.rung:hover{background:rgba(21,26,26,0.04)}
+.tis:hover{background:#E2DFD6}
+</style>
+</helmet>
+
+<!-- Niveau 02 : le maillon qui manquait. L'echelle annoncait organisme,
+     organe, tissu, cellule, molecule, mais on sautait de l'organisme au
+     tissu. Sans ce niveau, la descente ment sur elle-meme. -->
+<div style="position: relative; min-height: 1080px; background: #E8E4DB; color: #151A1A; font-family: Archivo, system-ui, sans-serif; font-size: 14px; overflow: hidden">
+
+<div style="position: absolute; inset: 0; background: radial-gradient(ellipse at 52% 46%, #FBFAF7 0%, #E8E4DB 74%)"></div>
+
+<div style="position: absolute; left: 352px; right: 384px; top: 92px; bottom: 170px; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{hasShot}}" hint-placeholder-val="true">
+<img src="{{shot}}" alt="{{shotAlt}}" style="max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 14px 34px rgba(21,26,26,0.13))">
+</sc-if>
+<sc-if value="{{noShot}}" hint-placeholder-val="">
+<svg viewBox="0 0 420 420" width="420" height="420" aria-label="{{shotAlt}}">
+<g fill="#C8CBB8" stroke="rgba(21,26,26,0.2)" stroke-width="2">
+<path d="{{drawA}}"></path><path d="{{drawB}}"></path>
+</g>
+<path d="{{drawC}}" fill="none" stroke="#6E8F5E" stroke-width="12" stroke-linecap="round"></path>
+</svg>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 50%; transform: translateX(-50%); bottom: 212px; z-index: 2; padding: 6px 10px; background: rgba(244,242,236,0.94); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px">
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #8A908D">{{caption}}</span>
+</div>
+
+<header style="position: absolute; z-index: 3; top: 16px; left: 16px; right: 16px; height: 52px; display: flex; align-items: center; gap: 26px; padding: 0 20px; background: rgba(244,242,236,0.95); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 10px rgba(21,26,26,0.07)">
+<span style="font-weight: 700; font-size: 17px; letter-spacing: -0.02em">CellKit</span>
+<nav aria-label="Sections" style="display: flex; gap: 22px; flex: 1 1 auto; font-size: 13.5px">
+<a href="V3-Organisme.dc.html" style="color: #6B716E">Organisme</a>
+<a href="V3-Organe.dc.html" style="font-weight: 600; box-shadow: inset 0 -2px 0 #D4542A">Organe</a>
+<a href="V3-Tissu.dc.html" style="color: #6B716E">Tissu</a>
+<a href="V3-Cellules.dc.html" style="color: #6B716E">Cellule</a>
+<a href="V3-Etabli.dc.html" style="color: #6B716E">Molécule</a>
+<a href="V3-Paillasse.dc.html" style="color: #6B716E">Paillasse</a>
+</nav>
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 12px; color: #6B716E">échelle 02 · {{realSize}}</span>
+</header>
+
+<aside style="position: absolute; z-index: 2; top: 84px; left: 16px; width: 316px; padding: 20px 22px 22px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-family: 'Spline Sans Mono', monospace; font-size: 11.5px; color: #6B716E; letter-spacing: 0.06em; text-transform: uppercase">
+<span>{{organismLabel}}</span><span>{{orgNo}} / {{orgTotal}}</span>
+</div>
+<h1 style="margin: 8px 0 0; font-size: 29px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.04">{{title}}</h1>
+<p style="margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: #4A514E">{{lede}}</p>
+<div style="margin-top: 14px; display: flex; gap: 8px; align-items: center">
+<a href="V3-Tissu.dc.html" style="padding: 9px 16px; border: 1px solid #151A1A; border-radius: 2px; background: #151A1A; color: #FBFAF7; font-size: 13.5px; font-weight: 500">Descendre d’un cran</a>
+<a href="V3-Organisme.dc.html" style="padding: 9px 14px; border: 1px solid rgba(21,26,26,0.2); border-radius: 2px; font-size: 13.5px; color: #4A514E">Remonter</a>
+</div>
+
+<!-- L'echelle est la navigation : chaque barreau mene a son niveau. C'est ce
+     qui transforme une liste decorative en fil conducteur. -->
+<div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(21,26,26,0.12)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 9px">L’échelle</div>
+<sc-for list="{{ladder}}" as="r" hint-placeholder-count="5">
+<a class="rung" href="{{r.href}}" style="display: flex; gap: 11px; align-items: flex-start; padding: 6px 7px; margin: 0 -7px; border-radius: 2px">
+<span aria-hidden="true" style="margin-top: 4px; width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: {{r.dot}}; box-shadow: {{r.ring}}"></span>
+<div style="flex: 1 1 auto">
+<div style="font-size: 13px; font-weight: {{r.weight}}; color: {{r.fg}}">{{r.name}}</div>
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #8A908D">{{r.size}}</div>
+</div>
+<span style="font-size: 11.5px; color: {{r.stateFg}}">{{r.state}}</span>
+</a>
+</sc-for>
+</div>
+</aside>
+
+<!-- De quoi l'organe est fait : c'est la question que ce niveau existe pour
+     poser, et chaque reponse mene au tissu correspondant. -->
+<aside style="position: absolute; z-index: 2; top: 84px; right: 16px; width: 356px; max-height: 806px; overflow: auto; padding: 20px 22px 22px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase">De quoi c’est fait</div>
+<p style="margin: 9px 0 0; font-size: 12px; line-height: 1.5; color: #6B716E">{{madeNote}}</p>
+
+<div style="margin-top: 13px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{tissues}}" as="t" hint-placeholder-count="3">
+<a class="tis" href="V3-Tissu.dc.html" style="display: block; padding: 10px 12px; border: 1px solid rgba(21,26,26,0.12); border-left: 3px solid {{t.accent}}; border-radius: 2px; background: #FBFAF7">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+<span style="font-size: 13.5px; font-weight: 500">{{t.name}}</span>
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 10.5px; color: {{t.rateFg}}">{{t.rate}}</span>
+</div>
+<div style="margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: #6B716E">{{t.note}}</div>
+</a>
+</sc-for>
+</div>
+
+<div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(21,26,26,0.12)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px">Repères</div>
+<sc-for list="{{facts}}" as="f" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(21,26,26,0.08)">
+<span style="font-size: 13px; color: #6B716E">{{f.k}}</span>
+<span style="font-size: 13px; text-align: right">{{f.v}}</span>
+</div>
+</sc-for>
+</div>
+</aside>
+
+<div style="position: absolute; z-index: 3; left: 50%; bottom: 158px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 7px 9px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 3px 14px rgba(21,26,26,0.11)">
+<sc-for list="{{organisms}}" as="o" hint-placeholder-count="2">
+<button type="button" class="pill" onClick="{{o.onPick}}" style="padding: 7px 15px; border: 1px solid {{o.border}}; border-radius: 2px; background: {{o.bg}}; font-size: 12.5px; font-weight: {{o.weight}}">{{o.label}}</button>
+</sc-for>
+</div>
+
+<div style="position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; padding: 12px 14px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08); overflow: auto">
+<sc-for list="{{strip}}" as="s" hint-placeholder-count="6">
+<button type="button" onClick="{{s.onPick}}" style="flex: 0 0 auto; width: 174px; padding: 10px 12px 11px; border: 1px solid {{s.border}}; border-bottom: 2px solid {{s.under}}; border-radius: 2px; background: {{s.bg}}; text-align: left">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #8A908D">{{s.n}}</div>
+<div style="margin-top: 3px; font-size: 13px; font-weight: {{s.weight}}">{{s.label}}</div>
+<div style="margin-top: 2px; font-size: 11px; color: #6B716E">{{s.sub}}</div>
+</button>
+</sc-for>
+</div>
+
+</div>
+
+<script type="text/x-dc">
+/* Niveau 02 — l'organe. Il repond a une seule question : de quel tissu
+   est-il fait. Chaque reponse mene au niveau 03.
+
+   Les visuels humains sont les organes de l'atlas deja places dans le corps
+   (blender/import_organes.py), recadres un par un par render_organes.py :
+   meme geometrie, autre cadrage. Les organes vegetaux sont encore dessines :
+   c'est dit, pas masque. */
+
+const SHOT = {
+  cerveau: '/_blob/cddb1283f7d005282d9d8f74a707cd9c',
+  coeur: '/_blob/e11a4e3b34b4c45ca21e5cb1870640bd',
+  poumon: '/_blob/e228a32a06c1046c6f725b50eebd26be',
+  intestin: '/_blob/a1fc8fbd2c2939868082e221007c89fd',
+  foie: '/_blob/2e4157978f43645801494c6ebeaea294',
+  rein: '/_blob/8965fb36ebb420a17df2ffc8e43ab222',
+  estomac: '/_blob/77879c76a513b4908db0bdc15bff048a',
+  gonade: '/_blob/8c063f878d4ba6154063e66311b25a3d',
+};
+
+/* nom, taille, chapeau, rendu, tissus, reperes.
+   Un tissu : [nom, renouvellement, note]. Le renouvellement est la donnee
+   qui compte a ce niveau : c'est lui qui dira, un cran plus bas, s'il y a
+   une mitose a regarder ou non. */
+const HUMAIN = [
+  ['Cerveau', '1,4 kg', SHOT.cerveau,
+   'Deux tissus s’y superposent : celui qui conduit, et celui qui protège. Ni l’un ni l’autre ne se renouvelle.',
+   [['Tissu nerveux', 'quasi nul', 'Les neurones ne se divisent plus : ce qui est perdu ne revient pas.'],
+    ['Barrière hémato-encéphalique', 'lent', 'Un épithélium si serré qu’il filtre ce qui entre dans le cerveau.']],
+   [['Cellules', '86 milliards de neurones'], ['Consommation', '≈ 20 % du glucose'], ['Division', 'quasi nulle']]],
+
+  ['Cœur', '300 g', SHOT.coeur,
+   'Un seul tissu, et un couplage maximal entre ses cellules — ce qui, dans le cortex, serait une crise.',
+   [['Myocarde', 'quasi nul', 'Couplage électrique total : les cellules battent comme une seule.']],
+   [['Battements', '≈ 2 milliards'], ['Cellule', 'Cardiomyocyte'], ['Division', 'quasi nulle']]],
+
+  ['Intestin', '≈ 7 m', SHOT.intestin,
+   'Le tissu qui se renouvelle le plus vite du corps. C’est ici que la mitose se raconte, un cran plus bas.',
+   [['Épithélium intestinal', '3 à 5 jours', 'La crypte fabrique, la villosité use, le cycle ne s’arrête jamais.'],
+    ['Muscle lisse', 'lent', 'Il pousse le contenu : couplage fort, comme au cœur.']],
+   [['Surface', '≈ 32 m²'], ['Cellule', 'Entérocyte'], ['Renouvellement', '3 à 5 jours']]],
+
+  ['Poumon', '≈ 500 M alvéoles', SHOT.poumon,
+   'Un épithélium si mince que l’oxygène le traverse. La finesse est ici la fonction.',
+   [['Épithélium alvéolaire', 'lent', 'Moins d’un micromètre d’épaisseur : la diffusion en dépend.']],
+   [['Surface', '≈ 70 m²'], ['Épaisseur', '< 1 µm'], ['Lobes', '3 à droite, 2 à gauche']]],
+
+  ['Foie', '1,5 kg', SHOT.foie,
+   'Le seul organe qui se régénère vraiment : on peut en retirer les deux tiers.',
+   [['Parenchyme hépatique', 'à la demande', 'Les hépatocytes sortent du repos pour reconstruire la masse perdue.']],
+   [['Fonctions', '> 500 recensées'], ['Cellule', 'Hépatocyte'], ['Régénération', 'jusqu’aux 2/3 retirés']]],
+
+  ['Rein', '2 × 150 g', SHOT.rein,
+   'Un million de filtres par rein, et un épithélium qui récupère presque tout ce qu’il a laissé passer.',
+   [['Épithélium tubulaire', 'lent', 'Il réabsorbe 99 % de ce que le glomérule a filtré.']],
+   [['Néphrons', '≈ 1 million par rein'], ['Filtré par jour', '≈ 180 L'], ['Uriné', '≈ 1,5 L']]],
+
+  ['Estomac', '1 à 1,5 L', SHOT.estomac,
+   'Un épithélium qui tient à pH 2 sans se digérer lui-même — en se renouvelant plus vite que l’acide ne l’attaque.',
+   [['Épithélium gastrique', '3 à 6 jours', 'Le mucus protège, le renouvellement fait le reste.']],
+   [['pH', '1,5 à 3,5'], ['Cellule', 'Cellule à mucus, pariétale'], ['Renouvellement', '3 à 6 jours']]],
+
+  ['Gonades', 'n → 2n', SHOT.gonade,
+   'Le seul endroit du corps où la division réduit le nombre de chromosomes au lieu de le conserver.',
+   [['Épithélium germinal', 'continu', 'La méiose s’y joue : une réplication, deux divisions.']],
+   [['Particularité', 'réduction chromosomique'], ['Cellule', 'Spermatocyte, ovocyte'], ['Division', 'méiose']]],
+];
+
+/* Les organes vegetaux n'ont pas encore de piece 3D : on les dessine, et la
+   pellicule le signale. Mieux vaut un manque visible qu'un trou masque. */
+const VEGETAL = [
+  ['Feuille', '≈ 0,2 mm', '',
+   'Une usine plate : la surface capte la lumière, l’épaisseur abrite les chloroplastes.',
+   [['Parenchyme chlorophyllien', 'saisonnier', 'Les cellules y sont bourrées de chloroplastes.'],
+    ['Épiderme et stomates', 'lent', 'Il doit laisser entrer le CO₂ sans laisser sortir l’eau.']],
+   [['Chloroplastes', '≈ 50 par cellule'], ['Cellule', 'Cellule chlorophyllienne'], ['Particularité', 'paroi, vacuole']]],
+
+  ['Racine', '≈ 1 mm d’apex', '',
+   'Le pendant végétal de la crypte intestinale : c’est ici que la plante fabrique ses cellules.',
+   [['Méristème apical', 'continu', 'Des mitoses sans arrêt, et une cytodiérèse par plaque cellulaire.']],
+   [['Tissu', 'Méristématique'], ['Cellule', 'Cellule indifférenciée'], ['Division', 'mitose continue']]],
+
+  ['Tige', '≈ 1 cm', '',
+   'Des cellules mortes qui conduisent l’eau : la paroi reste quand le cytoplasme est parti.',
+   [['Xylème', 'nul', 'Mourir est ici la fonction : le tube ne marche qu’une fois vide.'],
+    ['Phloème', 'lent', 'Lui reste vivant, mais sans noyau.']],
+   [['Tissu', 'Conducteur'], ['Cellule', 'Vaisseau, tube criblé'], ['Particularité', 'cellules mortes utiles']]],
+
+  ['Pistil', '≈ 2 mm', '',
+   'Le pendant végétal de la gonade : la méiose s’y joue aussi, et produit des spores.',
+   [['Tissu sporogène', 'saisonnier', 'Une cellule mère, une méiose, quatre spores.']],
+   [['Tissu', 'Sporogène'], ['Cellule', 'Cellule mère de mégaspore'], ['Division', 'méiose']]],
+];
+
+const DESSIN = {
+  Feuille: ['M210 90 q110 60 108 150 q-2 92 -108 92 q-106 0 -108 -92 q-2 -90 108 -150 Z', '', 'M210 100 L210 330'],
+  Racine: ['M180 70 h60 v150 h-60 Z', '', 'M210 220 q-60 40 -74 120 M210 220 q60 40 74 120 M210 220 L210 356'],
+  Tige: ['M176 70 h68 v290 h-68 Z', 'M196 90 h28 v250 h-28 Z', ''],
+  Pistil: ['M210 120 q74 0 74 86 q0 86 -74 86 q-74 0 -74 -86 q0 -86 74 -86 Z', 'M194 100 h32 v44 h-32 Z', 'M210 292 L210 360'],
+};
+
+const LADDER = [
+  ['Organisme', '1,7 m', 'V3-Organisme.dc.html'],
+  ['Organe', '10 cm', 'V3-Organe.dc.html'],
+  ['Tissu', '1 mm', 'V3-Tissu.dc.html'],
+  ['Cellule', '20 µm', 'V3-Cellules.dc.html'],
+  ['Molécule', '10 nm', 'V3-Etabli.dc.html'],
+];
+
+class Component extends DCLogic {
+  state = { organism: 'human', org: 2 };
+
+  setOrganism(o) { this.setState({ organism: o, org: 0 }); }
+  setOrg(i) { this.setState({ org: i }); }
+
+  renderVals() {
+    const s = this.state;
+    const human = s.organism === 'human';
+    const LIST = human ? HUMAIN : VEGETAL;
+    const cur = LIST[Math.min(s.org, LIST.length - 1)];
+    const dessin = DESSIN[cur[0]] || ['', '', ''];
+
+    return {
+      realSize: cur[1],
+      organismLabel: human ? 'Humain' : 'Végétal',
+      orgNo: '0' + (Math.min(s.org, LIST.length - 1) + 1),
+      orgTotal: '0' + LIST.length,
+      title: cur[0],
+      lede: cur[3],
+
+      hasShot: cur[2] ? 'true' : '',
+      noShot: cur[2] ? '' : 'true',
+      shot: cur[2],
+      shotAlt: cur[0] + (cur[2] ? ', rendu depuis le maillage de l’atlas' : ', schéma — pièce 3D à construire'),
+      caption: cur[2] ? 'même maillage que dans le corps · recadré' : 'schéma · pièce 3D à construire',
+      drawA: dessin[0],
+      drawB: dessin[1],
+      drawC: dessin[2],
+
+      madeNote: 'Un organe n’est pas une pièce unique : c’est un assemblage de tissus, et c’est le tissu qui décide s’il y a une mitose à voir un cran plus bas.',
+
+      tissues: cur[4].map((t) => ({
+        name: t[0],
+        rate: t[1],
+        note: t[2],
+        rateFg: (t[1] === 'quasi nul' || t[1] === 'nul') ? '#8A908D' : '#1F5C4A',
+        accent: (t[1] === 'quasi nul' || t[1] === 'nul') ? 'rgba(21,26,26,0.2)' : '#1F5C4A',
+      })),
+
+      facts: cur[5].map((f) => ({ k: f[0], v: f[1] })),
+
+      ladder: LADDER.map((r, i) => ({
+        name: r[0],
+        size: i === 1 ? cur[1] : r[1],
+        href: r[2],
+        dot: i === 1 ? '#D4542A' : 'rgba(21,26,26,0.18)',
+        ring: i === 1 ? '0 0 0 4px rgba(212,84,42,0.18)' : 'none',
+        weight: i === 1 ? 600 : 400,
+        fg: i === 1 ? '#151A1A' : '#6B716E',
+        state: i === 1 ? 'ici' : '',
+        stateFg: '#D4542A',
+      })),
+
+      organisms: [
+        { label: 'Humain', bg: human ? '#E2DFD6' : '#FBFAF7', border: human ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.2)', weight: human ? 600 : 400, onPick: () => this.setOrganism('human') },
+        { label: 'Végétal', bg: human ? '#FBFAF7' : '#E2DFD6', border: human ? 'rgba(21,26,26,0.2)' : 'rgba(21,26,26,0.4)', weight: human ? 400 : 600, onPick: () => this.setOrganism('plant') },
+      ],
+
+      strip: LIST.map((x, i) => ({
+        n: '0' + (i + 1),
+        label: x[0],
+        sub: x[4][0][0],
+        bg: i === s.org ? '#E2DFD6' : '#FBFAF7',
+        border: i === s.org ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.12)',
+        under: x[2] ? '#1F5C4A' : '#A8761F',
+        weight: i === s.org ? 600 : 400,
+        onPick: () => this.setOrg(i),
+      })),
+    };
+  }
+}
+</script>
+</x-dc>
+</body>
+</html>

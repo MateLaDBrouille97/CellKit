@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CellKit v3 — Tissu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E8E4DB}
+a{color:#151A1A;text-decoration:none}
+button{font:inherit;cursor:pointer;font-family:Archivo,system-ui,sans-serif}
+.pill:hover{background:#E2DFD6}
+.rung:hover{background:rgba(21,26,26,0.04)}
+.ph:hover{background:#E2DFD6}
+</style>
+</helmet>
+
+<!-- Niveau 03 : les cellules associees les unes aux autres. C'est ici que la
+     mitose a sa place, et nulle part ailleurs — une cellule seule ne « se
+     renouvelle » pas, c'est le tissu qui se renouvelle, et il ne le fait que
+     si ses voisines laissent la place. -->
+<div style="position: relative; min-height: 1080px; background: #E8E4DB; color: #151A1A; font-family: Archivo, system-ui, sans-serif; font-size: 14px; overflow: hidden">
+
+<div style="position: absolute; inset: 0; background: radial-gradient(ellipse at 52% 46%, #FBFAF7 0%, #E8E4DB 74%)"></div>
+
+<div style="position: absolute; left: 352px; right: 384px; top: 92px; bottom: 212px; display: flex; align-items: center; justify-content: center">
+<img src="{{shot}}" alt="{{shotAlt}}" style="max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid rgba(21,26,26,0.1); border-radius: 3px; box-shadow: 0 10px 30px rgba(21,26,26,0.11)">
+</div>
+
+<!-- Le curseur du cycle : il parcourt la mitose sans changer de page. -->
+<div style="position: absolute; z-index: 3; left: 352px; right: 384px; bottom: 158px; padding: 11px 16px 13px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08)">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase">La mitose, ici</span>
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: {{cycleFg}}">{{cycleState}}</span>
+</div>
+<div style="margin-top: 9px; display: flex; gap: 5px">
+<sc-for list="{{phases}}" as="p" hint-placeholder-count="6">
+<button type="button" class="ph" onClick="{{p.onPick}}" style="flex: 1 1 0; padding: 8px 6px 9px; border: 1px solid {{p.border}}; border-bottom: 2px solid {{p.under}}; border-radius: 2px; background: {{p.bg}}; text-align: left">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 10px; color: #8A908D">{{p.n}}</div>
+<div style="margin-top: 2px; font-size: 12px; font-weight: {{p.weight}}">{{p.name}}</div>
+</button>
+</sc-for>
+</div>
+<p style="margin: 9px 0 0; font-size: 12px; line-height: 1.5; color: #4A514E">{{phaseNote}}</p>
+</div>
+
+<header style="position: absolute; z-index: 3; top: 16px; left: 16px; right: 16px; height: 52px; display: flex; align-items: center; gap: 26px; padding: 0 20px; background: rgba(244,242,236,0.95); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 10px rgba(21,26,26,0.07)">
+<span style="font-weight: 700; font-size: 17px; letter-spacing: -0.02em">CellKit</span>
+<nav aria-label="Sections" style="display: flex; gap: 22px; flex: 1 1 auto; font-size: 13.5px">
+<a href="V3-Organisme.dc.html" style="color: #6B716E">Organisme</a>
+<a href="V3-Organe.dc.html" style="color: #6B716E">Organe</a>
+<a href="V3-Tissu.dc.html" style="font-weight: 600; box-shadow: inset 0 -2px 0 #D4542A">Tissu</a>
+<a href="V3-Cellules.dc.html" style="color: #6B716E">Cellule</a>
+<a href="V3-Etabli.dc.html" style="color: #6B716E">Molécule</a>
+<a href="V3-Paillasse.dc.html" style="color: #6B716E">Paillasse</a>
+</nav>
+<span style="font-family: 'Spline Sans Mono', monospace; font-size: 12px; color: #6B716E">échelle 03 · {{realSize}}</span>
+</header>
+
+<aside style="position: absolute; z-index: 2; top: 84px; left: 16px; width: 316px; padding: 20px 22px 22px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-family: 'Spline Sans Mono', monospace; font-size: 11.5px; color: #6B716E; letter-spacing: 0.06em; text-transform: uppercase">
+<span>{{fromOrgan}}</span><span>{{caseNo}} / {{caseTotal}}</span>
+</div>
+<h1 style="margin: 8px 0 0; font-size: 29px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.04">{{title}}</h1>
+<p style="margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: #4A514E">{{lede}}</p>
+<div style="margin-top: 14px; display: flex; gap: 8px; align-items: center">
+<a href="V3-Cellules.dc.html" style="padding: 9px 16px; border: 1px solid #151A1A; border-radius: 2px; background: #151A1A; color: #FBFAF7; font-size: 13.5px; font-weight: 500">Descendre d’un cran</a>
+<a href="V3-Organe.dc.html" style="padding: 9px 14px; border: 1px solid rgba(21,26,26,0.2); border-radius: 2px; font-size: 13.5px; color: #4A514E">Remonter</a>
+</div>
+
+<div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(21,26,26,0.12)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 9px">L’échelle</div>
+<sc-for list="{{ladder}}" as="r" hint-placeholder-count="5">
+<a class="rung" href="{{r.href}}" style="display: flex; gap: 11px; align-items: flex-start; padding: 6px 7px; margin: 0 -7px; border-radius: 2px">
+<span aria-hidden="true" style="margin-top: 4px; width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: {{r.dot}}; box-shadow: {{r.ring}}"></span>
+<div style="flex: 1 1 auto">
+<div style="font-size: 13px; font-weight: {{r.weight}}; color: {{r.fg}}">{{r.name}}</div>
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #8A908D">{{r.size}}</div>
+</div>
+<span style="font-size: 11.5px; color: {{r.stateFg}}">{{r.state}}</span>
+</a>
+</sc-for>
+</div>
+</aside>
+
+<aside style="position: absolute; z-index: 2; top: 84px; right: 16px; width: 356px; max-height: 760px; overflow: auto; padding: 20px 22px 22px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase">Ce que le voisinage fait</div>
+<p style="margin: 9px 0 0; font-size: 12px; line-height: 1.5; color: #6B716E">{{neighbourNote}}</p>
+
+<div style="margin-top: 13px; display: flex; flex-direction: column; gap: 9px">
+<sc-for list="{{facts}}" as="f" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(21,26,26,0.08)">
+<span style="font-size: 13px; color: #6B716E">{{f.k}}</span>
+<span style="font-size: 13px; text-align: right">{{f.v}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(21,26,26,0.12)">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #6B716E; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px">À mettre à l’épreuve</div>
+<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-for list="{{tests}}" as="t" hint-placeholder-count="2">
+<a href="{{t.href}}" style="display: block; padding: 10px 12px; border: 1px solid rgba(21,26,26,0.12); border-left: 3px solid #D4542A; border-radius: 2px; background: #FBFAF7">
+<span style="font-size: 13.5px; font-weight: 500">{{t.name}}</span>
+<div style="margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: #6B716E">{{t.note}}</div>
+</a>
+</sc-for>
+</div>
+<p style="margin: 11px 0 0; font-size: 11.5px; line-height: 1.5; color: #8A908D">{{costNote}}</p>
+</div>
+</aside>
+
+<div style="position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 8px; padding: 12px 14px; background: rgba(244,242,236,0.96); border: 1px solid rgba(21,26,26,0.12); border-radius: 3px; box-shadow: 0 2px 12px rgba(21,26,26,0.08); overflow: auto">
+<sc-for list="{{strip}}" as="s" hint-placeholder-count="6">
+<button type="button" onClick="{{s.onPick}}" style="flex: 0 0 auto; width: 186px; padding: 10px 12px 11px; border: 1px solid {{s.border}}; border-bottom: 2px solid {{s.under}}; border-radius: 2px; background: {{s.bg}}; text-align: left">
+<div style="font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: #8A908D">{{s.from}}</div>
+<div style="margin-top: 3px; font-size: 13px; font-weight: {{s.weight}}">{{s.label}}</div>
+<div style="margin-top: 2px; font-family: 'Spline Sans Mono', monospace; font-size: 10.5px; color: {{s.rateFg}}">{{s.rate}}</div>
+</button>
+</sc-for>
+</div>
+
+</div>
+
+<script type="text/x-dc">
+/* Niveau 03 — le tissu, et la mitose avec lui.
+
+   La mitose etait jusqu'ici une page a part. Elle appartient a ce niveau :
+   une cellule seule ne se renouvelle pas, c'est le tissu qui se renouvelle,
+   et il ne le fait que la ou ses voisines laissent la place. C'est aussi
+   pourquoi le meme processus n'a pas le meme sens d'un tissu a l'autre :
+   dans une crypte intestinale il tourne sans arret, dans un cortex il
+   n'arrive jamais.
+
+   Les visuels viennent de blender/tissue_cases.py, deja construits. */
+
+const SHOT = {
+  peau: '/_blob/a4339ad807e13f2a5ff9c15f6abc39f9',
+  intestin: '/_blob/65c30c399a95cf13b755c69de3c4ae81',
+  cortex: '/_blob/326eb2d3087c487ade4d1305fb6e258f',
+  coeur: '/_blob/b74e34ae1caa6b0ea034041a2a3081c6',
+  cerveau: '/_blob/a67df458f155e943ba11a98f88048c70',
+  amas: '/_blob/c6e19ad77c4aea9b5533f31910b01039',
+};
+
+/* organe d'origine, nom, taille, rendu, chapeau, renouvellement,
+   ce que le voisinage fait, reperes, epreuves. */
+const CAS = [
+  ['Intestin', 'Épithélium intestinal', '1 mm', SHOT.intestin,
+   'La crypte fabrique, la villosité use. Entre les deux, une cellule parcourt le tissu en trois jours et meurt au sommet.',
+   '3 à 5 jours', 'continu',
+   'Les jonctions serrées soudent les cellules entre elles : la barrière ne tient pas par la cellule, elle tient par ce qui les relie. Les retirer fait chuter la mesure de 230 à 44.',
+   [['Cellule', 'Entérocyte'], ['Renouvellement', '3 à 5 jours'], ['Jonctions', 'serrées, adhérentes'], ['Mitoses', 'dans la crypte seulement']],
+   [['Retirer les jonctions serrées', 'La barrière s’effondre, et la mesure le dit.', 'V2-Epithelium.dc.html'],
+    ['Suivre une cellule de la crypte au sommet', 'Trois jours, une naissance et une mort.', 'V3-Division.dc.html']]],
+
+  ['Peau', 'Épiderme', '0,1 mm', SHOT.peau,
+   'Une barrière sans jonctions serrées : ce sont les cellules mortes du sommet qui font le travail.',
+   '≈ 28 jours', 'continu',
+   'Ici les cellules ne se soudent pas pour filtrer : elles montent, se chargent de kératine, meurent, et c’est leur cadavre empilé qui protège. Le voisinage est une file d’attente, pas un joint.',
+   [['Cellule', 'Kératinocyte'], ['Renouvellement', '≈ 28 jours'], ['Couches', '4 à 5'], ['Mitoses', 'couche basale seulement']],
+   [['Monter une cellule jusqu’à la surface', 'Elle meurt en route, et c’est la fonction.', 'V2-Epithelium.dc.html']]],
+
+  ['Cœur', 'Myocarde', '0,1 mm', SHOT.coeur,
+   'Le tissu où un couplage maximal est normal — alors que le même couplage, dans le cortex, est une crise.',
+   'quasi nul', 'aucune',
+   'Les disques intercalaires et les jonctions communicantes font passer le courant d’une cellule à l’autre sans délai. Le tissu bat comme une seule cellule : c’est le but.',
+   [['Cellule', 'Cardiomyocyte'], ['Renouvellement', '< 1 % par an'], ['Jonctions', 'communicantes, disques'], ['Mitoses', 'quasi nulles']],
+   [['Monter le couplage au maximum', 'Au cœur c’est normal. Essayez la même chose au cortex.', 'V2-TissuExcitable.dc.html']]],
+
+  ['Cerveau', 'Cortex', '1 mm', SHOT.cortex,
+   'Le même geste qu’au cœur, l’issue opposée : ici, synchroniser tout le monde s’appelle une crise.',
+   'quasi nul', 'aucune',
+   'Un réseau excitable n’a pas intérêt à être couplé au maximum : il doit propager sans se synchroniser. Le voisinage sert à transmettre, pas à unifier.',
+   [['Cellule', 'Neurone, astrocyte'], ['Renouvellement', 'quasi nul'], ['Couplage', 'faible et modulé'], ['Mitoses', 'quasi nulles']],
+   [['Monter le couplage au maximum', 'La même manette qu’au cœur, et une crise au bout.', 'V2-TissuExcitable.dc.html']]],
+
+  ['Cerveau', 'Barrière hémato-encéphalique', '0,01 mm', SHOT.cerveau,
+   'Un épithélium si serré qu’il décide de ce qui entre dans le cerveau — et qui bloque aussi la plupart des médicaments.',
+   'lent', 'rares',
+   'Les cellules endothéliales sont cousues par des jonctions serrées continues, sans espace entre elles. Ce qui entre doit traverser les cellules, pas passer entre elles.',
+   [['Cellule', 'Endothéliale, astrocyte'], ['Renouvellement', 'lent'], ['Jonctions', 'serrées continues'], ['Mitoses', 'rares']],
+   [['Retirer les jonctions serrées', 'Tout passe, y compris ce qui ne devrait pas.', 'V2-Epithelium.dc.html']]],
+
+  ['Tumeur', 'Agrégat', '0,5 mm', SHOT.amas,
+   'Ce qui arrive quand la mitose ne s’arrête plus : l’amas grossit jusqu’à ce que son centre manque d’oxygène.',
+   'dérégulé', 'sans frein',
+   'Au-delà de quelques centaines de micromètres, la diffusion ne suffit plus : le cœur de l’amas devient hypoxique, puis nécrotique. Le voisinage, ici, est ce qui étouffe.',
+   [['Limite de diffusion', '≈ 150 à 200 µm'], ['Couches', 'vivante, hypoxique, nécrosée'], ['Mitoses', 'sans frein'], ['Issue', 'il lui faut un vaisseau']],
+   [['Faire grossir l’amas', 'Le centre meurt avant que la surface s’arrête.', 'V2-Agregat.dc.html']]],
+];
+
+/* Les phases, et ce qu'on voit du tissu a chacune. Le cout est porte par
+   la phase S, qu'on ne voit justement pas au microscope. */
+const PHASES = [
+  ['01', 'Interphase', 'La cellule travaille et grandit. Rien ne bouge à l’œil, et pourtant c’est ici que tout se paie.'],
+  ['02', 'Phase S', 'Le génome se réplique : 6 milliards de paires de bases. C’est 99,6 % de la facture, et c’est invisible.'],
+  ['03', 'Prophase', 'La chromatine se condense. Les chromosomes deviennent enfin visibles — à ce moment seulement.'],
+  ['04', 'Métaphase', 'Les chromosomes s’alignent au milieu. L’image de manuel, et une étape brève.'],
+  ['05', 'Anaphase', 'Les chromatides sont tirées vers les pôles. Quelques minutes.'],
+  ['06', 'Cytodiérèse', 'Chez l’animal, un anneau serre la cellule en deux. Chez le végétal, une plaque se construit au milieu : la paroi interdit l’étranglement.'],
+];
+
+const LADDER = [
+  ['Organisme', '1,7 m', 'V3-Organisme.dc.html'],
+  ['Organe', '10 cm', 'V3-Organe.dc.html'],
+  ['Tissu', '1 mm', 'V3-Tissu.dc.html'],
+  ['Cellule', '20 µm', 'V3-Cellules.dc.html'],
+  ['Molécule', '10 nm', 'V3-Etabli.dc.html'],
+];
+
+class Component extends DCLogic {
+  state = { cas: 0, phase: 1 };
+
+  setCas(i) { this.setState({ cas: i }); }
+  setPhase(i) { this.setState({ phase: i }); }
+
+  renderVals() {
+    const s = this.state;
+    const cur = CAS[Math.min(s.cas, CAS.length - 1)];
+    const ph = PHASES[Math.min(s.phase, PHASES.length - 1)];
+    const arret = cur[6] === 'aucune';
+
+    return {
+      realSize: cur[2],
+      fromOrgan: 'Depuis ' + cur[0],
+      caseNo: '0' + (Math.min(s.cas, CAS.length - 1) + 1),
+      caseTotal: '0' + CAS.length,
+      title: cur[1],
+      lede: cur[4],
+      shot: cur[3],
+      shotAlt: cur[1] + ' : cellules associées les unes aux autres',
+
+      neighbourNote: cur[7],
+      facts: cur[8].map((f) => ({ k: f[0], v: f[1] })),
+      tests: cur[9].map((t) => ({ name: t[0], note: t[1], href: t[2] || 'V3-Tissu.dc.html' })),
+      costNote: 'La facture d’une division tient presque entière dans la phase S, qu’on ne voit pas. Tout ce qui est spectaculaire au microscope — l’alignement, la séparation — coûte le reste, c’est-à-dire presque rien.',
+
+      cycleState: arret ? 'ce tissu ne se divise pas' : 'renouvellement ' + cur[5],
+      cycleFg: arret ? '#8A908D' : '#1F5C4A',
+      phaseNote: ph[2],
+
+      phases: PHASES.map((p, i) => ({
+        n: p[0],
+        name: p[1],
+        bg: i === s.phase ? '#E2DFD6' : '#FBFAF7',
+        border: i === s.phase ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.12)',
+        under: i === 1 ? '#D4542A' : 'rgba(21,26,26,0.12)',
+        weight: i === s.phase ? 600 : 400,
+        onPick: () => this.setPhase(i),
+      })),
+
+      ladder: LADDER.map((r, i) => ({
+        name: r[0],
+        size: i === 2 ? cur[2] : r[1],
+        href: r[2],
+        dot: i === 2 ? '#D4542A' : 'rgba(21,26,26,0.18)',
+        ring: i === 2 ? '0 0 0 4px rgba(212,84,42,0.18)' : 'none',
+        weight: i === 2 ? 600 : 400,
+        fg: i === 2 ? '#151A1A' : '#6B716E',
+        state: i === 2 ? 'ici' : '',
+        stateFg: '#D4542A',
+      })),
+
+      strip: CAS.map((x, i) => ({
+        from: x[0],
+        label: x[1],
+        rate: x[5],
+        rateFg: x[6] === 'aucune' ? '#8A908D' : '#1F5C4A',
+        bg: i === s.cas ? '#E2DFD6' : '#FBFAF7',
+        border: i === s.cas ? 'rgba(21,26,26,0.4)' : 'rgba(21,26,26,0.12)',
+        under: x[6] === 'aucune' ? 'rgba(21,26,26,0.2)' : '#1F5C4A',
+        weight: i === s.cas ? 600 : 400,
+        onPick: () => this.setCas(i),
+      })),
+    };
+  }
+}
+</script>
+</x-dc>
+</body>
+</html>

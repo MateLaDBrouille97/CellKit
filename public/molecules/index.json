@@ -1,0 +1,55 @@
+{
+  "source": "wwPDB Chemical Component Dictionary (via biotite)",
+  "note": "Coordonnées en ångströms, centrées sur le barycentre.",
+  "molecules": {
+    "ATP": {
+      "label": "Adénosine triphosphate",
+      "atoms": 47,
+      "bonds": 49,
+      "file": "atp.json",
+      "kb": 1.7
+    },
+    "ADP": {
+      "label": "Adénosine diphosphate",
+      "atoms": 42,
+      "bonds": 44,
+      "file": "adp.json",
+      "kb": 1.6
+    },
+    "GTP": {
+      "label": "Guanosine triphosphate",
+      "atoms": 48,
+      "bonds": 50,
+      "file": "gtp.json",
+      "kb": 1.8
+    },
+    "CLA": {
+      "label": "Chlorophylle a",
+      "atoms": 65,
+      "bonds": 73,
+      "file": "cla.json",
+      "kb": 2.4
+    },
+    "HEM": {
+      "label": "Hème b",
+      "atoms": 43,
+      "bonds": 50,
+      "file": "hem.json",
+      "kb": 1.6
+    },
+    "NAD": {
+      "label": "NAD+",
+      "atoms": 44,
+      "bonds": 48,
+      "file": "nad.json",
+      "kb": 1.7
+    },
+    "GLC": {
+      "label": "Glucose",
+      "atoms": 24,
+      "bonds": 24,
+      "file": "glc.json",
+      "kb": 0.9
+    }
+  }
+}

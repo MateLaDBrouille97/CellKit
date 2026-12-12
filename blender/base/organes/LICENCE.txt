@@ -1,0 +1,15 @@
+ATTENTION : licence differente de celle du corps.
+
+Ces maillages derivent de :
+  BodyParts3D, The Database Center for Life Science — CC-BY-SA 2.1 Japon
+  Z-Anatomy, atlas d'anatomie libre — CC-BY-SA 4.0
+
+Obligations : attribuer les deux sources, et redistribuer tout
+derive du modele sous la meme licence.
+
+Le corps (../corps_base.obj) est en CC0 et le reste : les organes
+sont exportes dans organes.glb, separe de corps.glb, pour que les
+deux licences ne se melangent pas dans un meme fichier.
+
+CC-BY-SA n'est pas un copyleft logiciel : le code de l'application
+qui affiche ces modeles n'est pas affecte.

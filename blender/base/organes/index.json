@@ -1,0 +1,170 @@
+[
+ {
+  "fichier": "00_Foie.obj",
+  "nom": "Foie",
+  "matiere": "liver",
+  "faces": 4455
+ },
+ {
+  "fichier": "01_Estomac.obj",
+  "nom": "Estomac",
+  "matiere": "stomach",
+  "faces": 4000
+ },
+ {
+  "fichier": "02_Pancreas.obj",
+  "nom": "Pancreas",
+  "matiere": "stomach",
+  "faces": 1826
+ },
+ {
+  "fichier": "03_Vesicule.obj",
+  "nom": "Vesicule",
+  "matiere": "liver",
+  "faces": 368
+ },
+ {
+  "fichier": "04_Oesophage.obj",
+  "nom": "Oesophage",
+  "matiere": "gut",
+  "faces": 1542
+ },
+ {
+  "fichier": "05_Vessie.obj",
+  "nom": "Vessie",
+  "matiere": "gonad",
+  "faces": 1264
+ },
+ {
+  "fichier": "06_Rein.obj",
+  "nom": "Rein",
+  "matiere": "kidney",
+  "faces": 1498
+ },
+ {
+  "fichier": "07_Rein.obj",
+  "nom": "Rein",
+  "matiere": "kidney",
+  "faces": 1500
+ },
+ {
+  "fichier": "08_Gonade.obj",
+  "nom": "Gonade",
+  "matiere": "gonad",
+  "faces": 678
+ },
+ {
+  "fichier": "09_Gonade.obj",
+  "nom": "Gonade",
+  "matiere": "gonad",
+  "faces": 678
+ },
+ {
+  "fichier": "10_Poumon.obj",
+  "nom": "Poumon",
+  "matiere": "lung",
+  "faces": 3266
+ },
+ {
+  "fichier": "11_Poumon.obj",
+  "nom": "Poumon",
+  "matiere": "lung",
+  "faces": 3249
+ },
+ {
+  "fichier": "12_Poumon.obj",
+  "nom": "Poumon",
+  "matiere": "lung",
+  "faces": 2748
+ },
+ {
+  "fichier": "13_Poumon.obj",
+  "nom": "Poumon",
+  "matiere": "lung",
+  "faces": 2480
+ },
+ {
+  "fichier": "14_Poumon.obj",
+  "nom": "Poumon",
+  "matiere": "lung",
+  "faces": 3064
+ },
+ {
+  "fichier": "15_Intestin.obj",
+  "nom": "Intestin",
+  "matiere": "gut",
+  "faces": 3692
+ },
+ {
+  "fichier": "16_Intestin.obj",
+  "nom": "Intestin",
+  "matiere": "gut",
+  "faces": 3511
+ },
+ {
+  "fichier": "17_Intestin.obj",
+  "nom": "Intestin",
+  "matiere": "gut",
+  "faces": 3852
+ },
+ {
+  "fichier": "18_Intestin.obj",
+  "nom": "Intestin",
+  "matiere": "gut",
+  "faces": 1495
+ },
+ {
+  "fichier": "19_Intestin.obj",
+  "nom": "Intestin",
+  "matiere": "gut",
+  "faces": 1203
+ },
+ {
+  "fichier": "20_Intestin.obj",
+  "nom": "Intestin",
+  "matiere": "gut",
+  "faces": 4627
+ },
+ {
+  "fichier": "21_Rate.obj",
+  "nom": "Rate",
+  "matiere": "spleen",
+  "faces": 1200
+ },
+ {
+  "fichier": "22_Coeur.obj",
+  "nom": "Coeur",
+  "matiere": "heart",
+  "faces": 2604
+ },
+ {
+  "fichier": "23_Coeur.obj",
+  "nom": "Coeur",
+  "matiere": "heart",
+  "faces": 2602
+ },
+ {
+  "fichier": "24_Coeur.obj",
+  "nom": "Coeur",
+  "matiere": "heart",
+  "faces": 1400
+ },
+ {
+  "fichier": "25_Coeur.obj",
+  "nom": "Coeur",
+  "matiere": "heart",
+  "faces": 2402
+ },
+ {
+  "fichier": "26_Cerveau.obj",
+  "nom": "Cerveau",
+  "matiere": "brain",
+  "faces": 11488
+ },
+ {
+  "fichier": "27_Cerveau.obj",
+  "nom": "Cerveau",
+  "matiere": "brain",
+  "faces": 11488
+ }
+]

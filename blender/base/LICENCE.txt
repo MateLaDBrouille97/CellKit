@@ -1,0 +1,15 @@
+corps_base.obj et reperes.json derivent de la base humaine de
+MakeHuman (github.com/makehumancommunity/makehuman),
+fichier makehuman/data/3dobjs/base.obj, groupe 'body'.
+
+Licence des donnees MakeHuman : Creative Commons CC0 1.0
+(LICENSE.ASSETS.md du depot). Domaine public : usage commercial
+inclus, aucune attribution obligatoire, aucune contamination de
+la licence du projet.
+
+Le code de MakeHuman est sous AGPL, mais aucun code n'est repris
+ici : seules les donnees CC0 le sont.
+
+MB-Lab a ete ecarte : ses maillages sont en AGPL-3.0, qui se
+declenche sur l'usage reseau et obligerait a publier le source
+de toute application qui les sert.

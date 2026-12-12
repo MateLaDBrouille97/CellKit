@@ -1,0 +1,97 @@
+{
+  "unit": "1 unité Blender = 1 µm",
+  "epithelium": {
+    "cellWidth": 12.0,
+    "cellHeight": 22.0,
+    "cells": 6,
+    "rowLength": 75.6,
+    "apicalFace": [
+      0.0,
+      23.2,
+      -0.0
+    ],
+    "basalFace": [
+      0.0,
+      -1.6,
+      -0.0
+    ],
+    "seams": [
+      [
+        -25.5,
+        11.0,
+        -0.0
+      ],
+      [
+        -12.9,
+        11.0,
+        -0.0
+      ],
+      [
+        -0.3,
+        11.0,
+        -0.0
+      ],
+      [
+        12.3,
+        11.0,
+        -0.0
+      ],
+      [
+        24.9,
+        11.0,
+        -0.0
+      ]
+    ],
+    "note": "Les trois jonctions sont dans des fichiers séparés : masquer tight, adherens ou gap reproduit le geste de la page."
+  },
+  "excitable": {
+    "cells": 6,
+    "cellRadius": 9.0,
+    "pitch": 25.9,
+    "centers": [
+      [
+        -64.75,
+        0.0,
+        -0.0
+      ],
+      [
+        -38.85,
+        0.0,
+        -0.0
+      ],
+      [
+        -12.95,
+        0.0,
+        -0.0
+      ],
+      [
+        12.95,
+        0.0,
+        -0.0
+      ],
+      [
+        38.85,
+        0.0,
+        -0.0
+      ],
+      [
+        64.75,
+        0.0,
+        -0.0
+      ]
+    ],
+    "note": "Deux versions de chaque cellule, au repos et allumée : l'onde s'anime en basculant de l'une à l'autre. Un pont par fichier, pour couper le couplage interface par interface."
+  },
+  "aggregate": {
+    "exportedRadius": 1.0,
+    "defaultZones": {
+      "alive": 1.0,
+      "hypoxic": 0.62,
+      "necrotic": 0.42
+    },
+    "note": "Les coquilles sortent au rayon 1 : la page les met à l'échelle du rayon choisi, et place les deux zones internes d'après le profil calculé. Aucun réexport n'est nécessaire."
+  },
+  "ladder": {
+    "note": "Rendu comparatif aux proportions réelles : une cellule de 12 µm, une feuille de 75.6 µm, un agrégat de 400 µm de diamètre."
+  }
+}

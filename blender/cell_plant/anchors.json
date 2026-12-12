@@ -1,0 +1,28 @@
+{
+  "noyau": [
+    -7.4,
+    4.2,
+    -0.0
+  ],
+  "vacuole": [
+    0.0,
+    0.0,
+    -2.0
+  ],
+  "paroi": [
+    11.425,
+    0.0,
+    -2.0
+  ],
+  "chloroplaste": [
+    5.8,
+    5.2,
+    -4.2
+  ],
+  "plasmodesme": [
+    11.425,
+    0.0,
+    -3.0
+  ],
+  "note": "Repere three.js (Y vers le haut). Echelle schematique."
+}

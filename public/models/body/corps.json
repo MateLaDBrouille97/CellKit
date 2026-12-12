@@ -1,0 +1,42 @@
+{
+  "height": 10.0,
+  "note": "Base humaine MakeHuman CC0, repères lus dans le modèle. Organes dans organes.glb, sous CC-BY-SA.",
+  "landmarks": {
+    "sole": 0.0,
+    "ankle": 0.432,
+    "knee": 2.685,
+    "crotch": 5.339,
+    "navel": 6.023,
+    "nipple": 7.501,
+    "shoulder": 8.052,
+    "chin": 8.619,
+    "crown": 10.0
+  },
+  "anchors": {
+    "cerveau": [
+      0.0,
+      9.547,
+      0.129
+    ],
+    "coeur": [
+      0.092,
+      7.684,
+      0.247
+    ],
+    "intestin": [
+      -0.008,
+      6.357,
+      0.233
+    ],
+    "gonades": [
+      0.003,
+      5.075,
+      0.379
+    ],
+    "peau": [
+      0.53,
+      4.312,
+      0.22
+    ]
+  }
+}
