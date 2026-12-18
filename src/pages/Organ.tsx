@@ -15,10 +15,14 @@ import { FlowArrow } from '@/components/FlowArrow'
 import { KINDS, isolated, ladderRows, organOf, organsOf, route, thumbOrgan, tissueOf, tissuesOf, type Kind } from '@/lib/descent'
 import { ORGAN_DIFF, ORGAN_LAYERS, ORGAN_PARTIES, OVAIRE_DIFF, OVAIRE_LAYERS } from '@/lib/anatomy'
 import { Cycle3D } from '@/components/repro/Cycle3D'
-import { Masculin3D } from '@/components/repro/Masculin3D'
+import { AppareilMasculin } from '@/components/repro/AppareilMasculin'
+import { BlocPeau, Pancreas3D, Vaisseaux3D } from '@/components/organes/Organes3D'
 import { CycleLoupeAuto, OvaireLoupeAuto } from '@/components/repro/Endometre3D'
 import { FecondationLoupeAuto, SpermatoLoupeAuto } from '@/components/repro/loupesRepro'
 import { GESTES, PATHOLOGIES, pathologiesOf, planchesOf, type Appareil } from '@/lib/planches'
+import { ENERGIE, KCAL_MAX, REGIONS, VASCULARISATION, type RegionOrgane } from '@/lib/regions'
+import { FONCTIONS_DE_ORGANE } from '@/lib/fonctions'
+import { LiensFonctions } from '@/components/LiensFonctions'
 
 /**
  * Niveau 02 : l'organe, sorti du corps.
@@ -50,12 +54,36 @@ export function Organ() {
   useEffect(() => { jourRef.current = jourF }, [jourF])
   // vue anatomique (modèle réel) ou en coupe (schéma) pour l'appareil masculin
   const [coupeM, setCoupeM] = useState(false)
+  // la peau et les vaisseaux : une coupe 3D par défaut, le corps entier en option
+  const [corps, setCorps] = useState(false)
+  useEffect(() => { setCorps(false) }, [key])
   useEffect(() => {
     if (!(params.get('appareil') === 'feminin' && cycleJoue)) return
     const id = window.setInterval(() => setJourF((j) => (j >= 28 ? 1 : +(j + 0.1).toFixed(2))), 100)
     return () => window.clearInterval(id)
   }, [params, cycleJoue])
-  useEffect(() => setLens(null), [key])
+  // les régions colorées (cerveau) : survol = couleur + aperçu du tissu, clic = descendre
+  const regions = REGIONS[organ.key]
+  const [regionI, setRegionI] = useState(-1)
+  useEffect(() => { setLens(null); setRegionI(-1) }, [key])
+  const lensRegion = (rg: RegionOrgane): LensContent => {
+    const t = rg.tissu ? tissueOf(rg.tissu) : undefined
+    return t ? { ...tissueLens(t, 'Clique pour descendre au tissu ↓'), key: 'region-' + rg.key, title: `${rg.label} · ${t.name.toLowerCase()}`, sub: rg.apercu }
+      : { key: 'region-' + rg.key, title: rg.label, sub: rg.apercu, hint: 'Tissu en préparation' }
+  }
+  const survolRegion = (i: number) => {
+    setRegionI(i)
+    setLens(i >= 0 && regions ? lensRegion(regions[i]) : null)
+  }
+  const descendreRegion = (i: number, x?: number, y?: number) => {
+    const rg = regions?.[i]
+    const t = rg?.tissu ? tissueOf(rg.tissu) : undefined
+    if (!rg || !t) return
+    go(route.tissu(t.key), { dir: 'down', label: `${rg.label} · ${t.name}`, scale: t.size, x, y })
+  }
+  const region = regions && regionI >= 0 ? regions[regionI] : undefined
+  const vascu = VASCULARISATION[organ.key]
+  const bilan = ENERGIE[organ.key]
   const kind = organ.kind
   const siblings = organsOf(kind)
   const tissues = tissuesOf(organ)
@@ -92,13 +120,23 @@ export function Organ() {
     <V3Frame>
       <div className="absolute inset-0">
         <Stage3D fit={false} controls background="#FBFAF7" className="h-full w-full">
-          <group {...(organ.key === 'gonades' && appareil === 'feminin' ? {} : appareil === 'masculin' ? overMasculin : overOrgan)}>
+          <group {...(regions || (organ.key === 'gonades' && appareil === 'feminin') ? {} : appareil === 'masculin' ? overMasculin : overOrgan)}>
             {organ.key === 'gonades' && appareil === 'feminin'
               ? <group position={[0, 0.55, 0]} scale={0.74}><Cycle3D jour={jourRef} foyers={false} parties={partiesF} /></group>
               : organ.key === 'gonades' && appareil === 'masculin'
-              ? (coupeM ? <group scale={1.3}><Masculin3D /></group> : <Organ3D {...isolated(organ)} size={5.2} spin={0.18} />)
-              : organ.body
+              ? (coupeM ? <group position={[0, 1.0, 0]} scale={0.6}><AppareilMasculin noms /></group> : <Organ3D {...isolated(organ)} size={5.2} spin={0.18} />)
+              : organ.key === 'peau' && !corps
+              ? <group position={[0.2, 0.75, 0]} rotation={[-0.08, 0.55, 0]} scale={0.82}><BlocPeau /></group>
+              : organ.key === 'vaisseaux' && !corps
+              ? <group position={[-0.1, 0.65, 0]} rotation={[0.05, -0.3, 0]} scale={0.95}><Vaisseaux3D /></group>
+              : organ.key === 'pancreas'
+              ? <group position={[0.15, 0.6, 0]} rotation={[0.1, -0.25, 0]} scale={1.05}><Pancreas3D /></group>
+              : organ.body || organ.key === 'vaisseaux'
               ? <Body3D sites={[]} />
+              : regions
+              ? <Organ3D {...isolated(organ)} size={5.2} spin={regionI >= 0 ? 0 : 0.05}
+                  regions={regions} regionActive={regionI} onRegion={survolRegion}
+                  onRegionClic={(i, e) => descendreRegion(i, e.nativeEvent.clientX, e.nativeEvent.clientY)} />
               : kind === 'bacterie'
                 // une colonie est plate : on la regarde d'au-dessus
                 ? <group rotation={[0.75, 0, 0]}><Organ3D {...isolated(organ)} size={5.6} spin={ORGAN_PARTIES[organ.key] ? 0.04 : 0.12} parties={ORGAN_PARTIES[organ.key]} actif={partie} onPartie={setPartie} /></group>
@@ -127,6 +165,15 @@ export function Organ() {
             onChange={(e) => { setCycleJoue(false); setJourF(+e.target.value) }} />
           <button type="button" onClick={() => setCycleJoue((x) => !x)} className="rounded-[2px] border border-ink bg-ink px-2.5 py-[5px] text-[12px] text-canvas">{cycleJoue ? 'Pause' : 'Lire'}</button>
           <span className="text-[11px] text-ink-faint">Survole l’utérus, un ovaire ou une trompe</span>
+        </V3Dessus>
+      )}
+      {(organ.key === 'peau' || organ.key === 'vaisseaux') && (
+        <V3Dessus>
+          {[['Vue en coupe', false], ['Le corps entier', true]].map(([l, c]) => (
+            <button key={String(l)} type="button" onClick={() => setCorps(c as boolean)}
+              className={`rounded-[2px] border px-2.5 py-[5px] text-[12px] ${corps === c ? 'border-ink bg-ink text-canvas' : 'border-hairline-strong text-ink'}`}>{l as string}</button>
+          ))}
+          <span className="text-[11px] text-ink-faint">{corps ? (organ.key === 'peau' ? 'la peau couvre tout le corps' : 'artères en rouge, veines en bleu') : organ.key === 'peau' ? 'épiderme, derme, hypoderme · le sang circule, la couche cornée desquame' : 'artère et veine ouvertes sur leurs tuniques, lit capillaire entre les deux'}</span>
         </V3Dessus>
       )}
       {organ.key === 'gonades' && appareil === 'masculin' && (
@@ -161,6 +208,41 @@ export function Organ() {
             </Go>
           )}
         </div>
+        {regions && (
+          <div className="mt-4 border-t border-hairline pt-3">
+            <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Régions · survoler pour colorer</div>
+            <ul className="flex flex-col gap-[3px]">
+              {regions.map((rg, i) => (
+                <li key={rg.key}>
+                  <button type="button" onMouseEnter={() => survolRegion(i)} onMouseLeave={() => survolRegion(-1)}
+                    onFocus={() => survolRegion(i)} onBlur={() => survolRegion(-1)}
+                    onClick={(e) => descendreRegion(i, e.clientX, e.clientY)}
+                    className="flex w-full items-center gap-2 rounded-[2px] border px-2 py-[5px] text-left text-[13px]"
+                    style={{ borderColor: i === regionI ? rg.couleur : 'transparent', background: i === regionI ? 'var(--color-well)' : 'transparent' }}>
+                    <span aria-hidden className="h-[11px] w-[11px] flex-none rounded-[2px]" style={{ background: rg.couleur }} />
+                    <span className={i === regionI ? 'font-semibold text-ink' : 'text-ink'}>{rg.label}</span>
+                    <span className="ml-auto text-[11px] text-ink-faint">{rg.tissu ? 'tissu ↓' : 'bientôt'}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {(organ.key === 'gonades' || organ.key === 'fleur') && (organ.key === 'fleur' || appareil) && (
+          <Go to={organ.key === 'fleur' ? '/division?mode=meiose&regne=vegetal' : '/division?mode=meiose'} dir="down" label="La méiose" scale="chromosomes"
+            className="mt-3 block rounded-[2px] border border-ink bg-ink px-3 py-2.5 text-canvas">
+            <div className="text-[13px] font-medium">La méiose, ici → phase par phase</div>
+            <div className="mt-0.5 text-[11.5px] text-[rgba(251,250,247,0.75)]">{organ.key === 'fleur'
+              ? 'Dans l’anthère et dans l’ovule : une réplication, deux divisions, quatre cellules à n chromosomes.'
+              : appareil === 'feminin'
+                ? 'Arrêtée avant la naissance, reprise à chaque cycle : un ovocyte et des globules polaires.'
+                : 'En continu dès la puberté : une réplication, deux divisions, quatre spermatides.'}</div>
+          </Go>
+        )}
+        {organ.key === 'gonades' && appareil === 'feminin' && (
+          <Go to="/developpement" dir="down" label="Du zygote au fœtus" className="mt-2 inline-block text-[12.5px] text-accent">Après la fécondation : du zygote au fœtus →</Go>
+        )}
+        <LiensFonctions cles={FONCTIONS_DE_ORGANE[organ.key] ?? []} />
         {organ.key === 'gonades' && (
           <div className="mt-4 border-t border-hairline pt-3">
             <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Appareil</div>
@@ -195,12 +277,16 @@ export function Organ() {
             </div>
           </div>
         )}
-        {pathologiesOf(organ.key, appareil).length > 0 && (organ.key !== 'gonades' || appareil) && (
+        {pathologiesOf(organ.key, appareil).length > 0 && (
           <div className="mt-4 border-t border-hairline pt-3">
             <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#B4472F]">Pathologies</div>
             <div className="flex flex-col gap-1.5">
-              {pathologiesOf(organ.key, appareil).map((pa) => {
-                const lien = pa.nom === 'Endométriose' ? '/planche/endometriose' : `/pathologie/${organ.key}/${(PATHOLOGIES[organ.key] ?? []).indexOf(pa)}`
+              {pathologiesOf(organ.key, appareil).map((pa, n, tout) => {
+                // gonades sans appareil choisi : on range les pathologies sous « féminines » et « masculines »
+                const groupe = organ.key === 'gonades' && !appareil && pa.appareil && pa.appareil !== tout[n - 1]?.appareil
+                  ? <div key={`g-${pa.appareil}`} className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-muted">{pa.appareil === 'feminin' ? 'Gonades féminines' : 'Gonades masculines'}</div>
+                  : null
+                const lien = `/pathologie/${organ.key}/${(PATHOLOGIES[organ.key] ?? []).indexOf(pa)}`
                 const en3d = true // toutes les pathologies ont maintenant leur scène 3D
                 const corps = (
                   <>
@@ -211,10 +297,11 @@ export function Organ() {
                       ))}</span>
                     </div>
                     <div className="mt-[2px] text-[11px] leading-snug text-ink-muted">{pa.macro} · <span className="font-mono text-[10.5px] text-[#1E6B57]">{pa.genes}</span></div>
-                    <div className="mt-[2px] text-[10.5px] text-ink-faint">{pa.nom === 'Endométriose' ? 'en 3D, dans la planche du cycle' : en3d ? 'en 3D, interactive' : 'texte en place · 3D en construction'}</div>
+                    <div className="mt-[2px] text-[10.5px] text-ink-faint">{en3d ? 'en 3D, interactive' : 'texte en place · 3D en construction'}</div>
                   </>
                 )
-                return <Go key={pa.nom} to={lien} dir="down" label={pa.nom} className="block rounded-[2px] border border-hairline bg-canvas px-3 py-2 hover:bg-well" style={{ borderLeft: `3px solid ${en3d ? '#B4472F' : 'rgba(180,71,47,0.35)'}` }}>{corps}</Go>
+                const carte = <Go key={pa.nom} to={lien} dir="down" label={pa.nom} className="block rounded-[2px] border border-hairline bg-canvas px-3 py-2 hover:bg-well" style={{ borderLeft: `3px solid ${en3d ? '#B4472F' : 'rgba(180,71,47,0.35)'}` }}>{corps}</Go>
+                return groupe ? [groupe, carte] : carte
               })}
             </div>
           </div>
@@ -224,6 +311,46 @@ export function Organ() {
       </V3Panel>
 
       <V3Panel side="right" width={348}>
+        {regions && (
+          <div className="mb-4 border-b border-hairline pb-3">
+            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">{region ? 'Survol' : 'Régions'}</div>
+            {region ? (
+              <>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <span aria-hidden className="h-[12px] w-[12px] rounded-[2px]" style={{ background: region.couleur }} />
+                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">{region.label}</h2>
+                </div>
+                <p className="mt-1.5 text-[12.5px] leading-snug text-ink-soft">{region.role}</p>
+                <p className="mt-1.5 text-[12px] leading-snug text-ink-muted"><b className="font-medium text-[#A2342B]">Artères</b> · {region.vaisseaux}</p>
+              </>
+            ) : (
+              <p className="mt-1.5 text-[12.5px] leading-snug text-ink-soft">Survole l’organe ou la liste : chaque région prend sa couleur, et son tissu apparaît en aperçu. Clique pour y descendre.</p>
+            )}
+          </div>
+        )}
+        {vascu && (
+          <div className="mb-4 border-b border-hairline pb-3">
+            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Vascularisation</div>
+            <p className="mt-1.5 text-[12.5px] leading-snug text-ink-soft"><b className="font-medium text-[#A2342B]">Artères</b> · {vascu.arteres}</p>
+            <p className="mt-1 text-[12.5px] leading-snug text-ink-soft"><b className="font-medium text-[#2F5389]">Veines</b> · {vascu.veines}</p>
+          </div>
+        )}
+        {bilan && (
+          <div className="mb-4 border-b border-hairline pb-3">
+            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Bilan énergétique · au repos</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-[22px] font-bold tracking-[-0.02em] text-ink">{bilan.kcal}</span>
+              <span className="text-[12px] text-ink-muted">kcal par kg d’organe et par jour</span>
+            </div>
+            <div aria-hidden className="mt-1 h-[5px] w-full rounded-full bg-hairline">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(3, (bilan.kcal / KCAL_MAX) * 100)}%` }} />
+            </div>
+            <p className="mt-1.5 text-[12px] leading-snug text-ink-soft">{bilan.texte}</p>
+            <p className="mt-1 font-mono text-[10px] text-ink-faint">
+              {bilan.sources.map((src, i) => <span key={src.url}>{i > 0 ? ' · ' : ''}<a href={src.url} target="_blank" rel="noreferrer" className="underline">{src.label}</a></span>)}
+            </p>
+          </div>
+        )}
         <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Sur place</div>
         <div className="mt-2.5 flex flex-col gap-2.5">
           {organ.facts.map(([k, v]) => (
@@ -288,14 +415,20 @@ export function Organ() {
         ))}
       </V3Bar>
 
-      {human && (
+      {human && (organ.key === 'pancreas' || ((organ.key === 'peau' || organ.key === 'vaisseaux') && !corps)) && (
+        <p className="v3-flux absolute left-4 z-30"
+          style={{ bottom: 'calc(var(--v3-bas, 150px) + 7px)', margin: 0, whiteSpace: 'nowrap', font: '400 10px/1.5 "Spline Sans Mono", ui-monospace, monospace', color: '#8A908D', letterSpacing: '0.02em' }}>
+          Modèle 3D procédural, CellKit · schéma, proportions simplifiées
+        </p>
+      )}
+      {human && !(organ.key === 'pancreas' || ((organ.key === 'peau' || organ.key === 'vaisseaux') && !corps)) && (
         <p className="v3-flux absolute left-4 z-30"
           style={{
             bottom: 'calc(var(--v3-bas, 150px) + 7px)', margin: 0, whiteSpace: 'nowrap',
             font: '400 10px/1.5 "Spline Sans Mono", ui-monospace, monospace',
             color: '#8A908D', letterSpacing: '0.02em',
           }}>
-          {organ.body ? 'Corps : base MakeHuman, CC0 · ' : ''}Viscères :{' '}
+          {organ.body || organ.key === 'vaisseaux' ? 'Corps : base MakeHuman, CC0 · ' : ''}Viscères :{' '}
           <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noreferrer" style={{ color: '#6B716E' }}>BodyParts3D</a>,
           CC-BY-SA 2.1 JP, via{' '}
           <a href="https://www.z-anatomy.com/" target="_blank" rel="noreferrer" style={{ color: '#6B716E' }}>Z-Anatomy</a>, CC-BY-SA 4.0

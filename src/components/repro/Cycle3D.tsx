@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import {
@@ -45,15 +45,15 @@ const hasard = (i: number, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7)
 /* ----------------------------------------------------------- profils */
 
 type Profil = [number, number][] // [y, rayon]
-const interp = (p: Profil, y: number) => {
+export const interp = (p: Profil, y: number) => {
   if (y <= p[0][0]) return p[0][1]
   for (let i = 1; i < p.length; i++) if (y <= p[i][0]) { const [y0, r0] = p[i - 1], [y1, r1] = p[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0) }
   return p[p.length - 1][1]
 }
 /** Le contour extérieur : col, isthme, corps, fond. */
-const EXT: Profil = [[-2.3, 0.26], [-2.22, 0.44], [-1.95, 0.52], [-1.45, 0.53], [-1.05, 0.5], [-0.7, 0.64], [-0.2, 0.97], [0.4, 1.22], [0.9, 1.34], [1.3, 1.32], [1.6, 1.16], [1.82, 0.88], [1.94, 0.48], [1.99, 0.001]]
+export const EXT: Profil = [[-2.3, 0.26], [-2.22, 0.44], [-1.95, 0.52], [-1.45, 0.53], [-1.05, 0.5], [-0.7, 0.64], [-0.2, 0.97], [0.4, 1.22], [0.9, 1.34], [1.3, 1.32], [1.6, 1.16], [1.82, 0.88], [1.94, 0.48], [1.99, 0.001]]
 /** La limite myomètre / endomètre : canal du col, orifice interne, cavité triangulaire. */
-const BASAL: Profil = [[-2.3, 0.05], [-2.0, 0.09], [-1.6, 0.15], [-1.25, 0.11], [-1.02, 0.05], [-0.6, 0.18], [0.0, 0.42], [0.6, 0.66], [1.1, 0.86], [1.3, 0.83], [1.38, 0.45], [1.42, 0.001], [1.99, 0.001]]
+export const BASAL: Profil = [[-2.3, 0.05], [-2.0, 0.09], [-1.6, 0.15], [-1.25, 0.11], [-1.02, 0.05], [-0.6, 0.18], [0.0, 0.42], [0.6, 0.66], [1.1, 0.86], [1.3, 0.83], [1.38, 0.45], [1.42, 0.001], [1.99, 0.001]]
 const Y0 = -2.3, Y1 = 1.99, NY = 64, NPHI = 40
 const ZEXT = 0.62, ZINT = 0.22
 
@@ -134,7 +134,17 @@ function ovaireGeo(graine: number) {
 
 type Survol = { onPointerOver?: (e: ThreeEvent<PointerEvent>) => void; onPointerOut?: (e: ThreeEvent<PointerEvent>) => void; onClick?: (e: ThreeEvent<MouseEvent>) => void }
 
-export function Cycle3D({ jour, foyers, parties }: { jour: { current: number }; foyers: boolean; parties?: { uterus?: Survol; ovaire?: Survol; trompe?: Survol } }) {
+export function Cycle3D({ jour, foyers, parties, etiquettes = true, ovulation = true, ovaires: echelleOvaires = 1, uterusEchelle, enfants }: {
+  jour: { current: number }; foyers: boolean; etiquettes?: boolean; parties?: { uterus?: Survol; ovaire?: Survol; trompe?: Survol }
+  /** false : pas de follicule dominant ni d'ovocyte (ovaires polykystiques, ménopause). */
+  ovulation?: boolean
+  /** Échelle des ovaires (gros ovaires polykystiques). */
+  ovaires?: number
+  /** Échelle de l'utérus (gros utérus globuleux de l'adénomyose). */
+  uterusEchelle?: [number, number, number]
+  /** Ce qu'une pathologie ajoute, dans le même repère (lésions, nodules, masses). */
+  enfants?: ReactNode
+}) {
   const myometre = useMemo(() => coupe((y) => interp(EXT, y), (y) => interp(BASAL, y), ZEXT, ZINT), [])
   const endo = useRef<Mesh>(null)
   const derniere = useRef(-1)
@@ -195,11 +205,11 @@ export function Cycle3D({ jour, foyers, parties }: { jour: { current: number }; 
     // le follicule dominant (ovaire droit) : une cloque translucide qui soulève la surface jusqu'à J14
     const croissance = lisse(1, 14, j)
     if (follicule.current) {
-      follicule.current.visible = j <= 14.2
+      follicule.current.visible = ovulation && j <= 14.2
       follicule.current.scale.setScalar(0.08 + 0.3 * croissance)
     }
     if (corps.current) {
-      corps.current.visible = j > 14.2
+      corps.current.visible = ovulation && j > 14.2
       const vie = j <= 21 ? lisse(14.2, 18, j) : 1 - 0.6 * lisse(23, 28, j)
       corps.current.scale.setScalar(0.12 + 0.2 * vie)
       ;(corps.current.material as MeshPhysicalMaterial).color.setStyle(j > 25 ? '#E9E1D2' : '#E3B53E')
@@ -211,7 +221,7 @@ export function Cycle3D({ jour, foyers, parties }: { jour: { current: number }; 
     if (ovocyte.current) {
       // visible de la sortie du follicule (J14) jusqu'à sa dégénérescence (≈ J17,5) ; vu à travers la paroi de la trompe
       const g = ovocyte.current
-      g.visible = j > 13.9 && j < 17.5
+      g.visible = ovulation && j > 13.9 && j < 17.5
       const u = lisse(14, 16, j)
       g.position.copy(trompes[0].getPointAt(1 - 0.55 * u))
       const fin = lisse(16, 17.5, j)
@@ -263,7 +273,7 @@ export function Cycle3D({ jour, foyers, parties }: { jour: { current: number }; 
 
   return (
     <group rotation={[0.12, 0, 0]} position={[0, -0.1, 0]}>
-      <group {...stop(parties?.uterus)}>
+      <group {...stop(parties?.uterus)} scale={uterusEchelle ?? [1, 1, 1]}>
         {/* le myomètre en coupe : séreuse rosée dehors, muscle épais, cavité dedans */}
         <mesh geometry={myometre} castShadow>
           <meshPhysicalMaterial color="#D48A80" roughness={0.55} sheen={0.6} sheenColor="#F2C4B8" clearcoat={0.2} side={DoubleSide} />
@@ -318,15 +328,15 @@ export function Cycle3D({ jour, foyers, parties }: { jour: { current: number }; 
           <mesh renderOrder={22} userData={{ op: 1, c: '#FFF8EE' }}><sphereGeometry args={[0.15, 24, 18]} /><meshPhysicalMaterial color="#FFF8EE" emissive="#FFE2C8" emissiveIntensity={0.7} roughness={0.3} transparent depthTest={false} /></mesh>
           <mesh renderOrder={21} userData={{ op: 0.45, c: '#F6E7C9' }}><icosahedronGeometry args={[0.22, 1]} /><meshPhysicalMaterial color="#F6E7C9" roughness={0.8} transparent opacity={0.45} wireframe depthTest={false} /></mesh>
           <mesh renderOrder={20} userData={{ op: 0.22, c: '#FFE9D6' }}><sphereGeometry args={[0.3, 20, 14]} /><meshPhysicalMaterial color="#FFE9D6" roughness={1} transparent opacity={0.22} depthTest={false} depthWrite={false} /></mesh>
-          <Html position={[0, 0.36, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+          {etiquettes && <Html position={[0, 0.36, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
             <span ref={etiquette} style={{ width: 170, textAlign: 'center', font: '500 12px/1.2 Archivo, system-ui, sans-serif', color: '#151A1A', background: 'rgba(244,242,236,0.92)', border: '1px solid rgba(21,26,26,0.18)', borderLeft: '3px solid #E3B53E', borderRadius: 2, padding: '3px 7px', display: 'inline-block', transform: 'translate(-50%, -100%)' }}>Ovocyte</span>
-          </Html>
+          </Html>}
         </group>
       </group>
 
       <group {...stop(parties?.ovaire)}>
         {ovaires.map((p, i) => (
-          <mesh key={`o${i}`} geometry={geoOvaires[i]} position={p} rotation={[0.2, 0, i ? 0.35 : -0.35]} scale={[0.75, 0.42, 0.36]} castShadow>
+          <mesh key={`o${i}`} geometry={geoOvaires[i]} position={p} rotation={[0.2, 0, i ? 0.35 : -0.35]} scale={[0.75 * echelleOvaires, 0.42 * echelleOvaires, 0.36 * echelleOvaires]} castShadow>
             <meshPhysicalMaterial color="#EFD6C8" roughness={0.75} sheen={0.5} sheenColor="#FFF1E6" />
           </mesh>
         ))}
@@ -344,6 +354,7 @@ export function Cycle3D({ jour, foyers, parties }: { jour: { current: number }; 
         </mesh>
       </group>
 
+      {enfants}
       {/* endométriose : foyers sur le péritoine, l'ovaire gauche, derrière l'utérus */}
       <group ref={foyersG}>
         {([[-2.6, 0.1, 0.5], [1.5, -1.2, 0.5], [-1.2, -1.5, 0.45], [0.9, 1.95, 0.3], [-2.2, 1.15, 0.4]] as [number, number, number][]).map((p, i) => (

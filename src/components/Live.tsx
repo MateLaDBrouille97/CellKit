@@ -403,6 +403,25 @@ export function LiveCell({
         ms.forEach((m) => root.add(m))
       }
     })
+    // les taches nucléaires : là où se regroupent les machines de l'épissage ; on les survole pour le voir
+    const fNoyau = type === 'animale' ? 'nucleus' : type === 'bacterienne' ? null : 'noyau'
+    if (fNoyau && byFile[fNoyau]?.length) {
+      const bb = new Box3()
+      byFile[fNoyau].forEach((m) => bb.expandByObject(m))
+      const c = bb.getCenter(new Vector3()), t = bb.getSize(new Vector3())
+      const r = Math.max(t.x, t.y, t.z)
+      const mat = new MeshStandardMaterial({ color: '#6FCB8E', emissive: '#2F9B5A', emissiveIntensity: 0.7, roughness: 0.35 })
+      const geo = new SphereGeometry(1, 18, 14)
+      const taches = [[-0.18, 0.12, 0.2], [0.16, -0.1, 0.22], [0.05, 0.2, 0.18], [-0.08, -0.18, 0.24]]
+      taches.forEach(([dx, dy, dz], i) => {
+        const m = new Mesh(geo, mat)
+        m.position.set(c.x + dx * r, c.y + dy * r, c.z + dz * Math.max(t.z, r * 0.4))
+        m.scale.setScalar(r * (0.055 + 0.012 * (i % 2)))
+        m.userData.file = 'taches'
+        root.add(m)
+      })
+      byFile.taches = []
+    }
     return { root, byFile, movers, centers }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltfs])
@@ -518,6 +537,8 @@ export function LiveCell({
   // L'organite sous le curseur : le premier touché qui n'est pas un décor.
   const SKIP = new Set(CELL_FRAME[type])
   const fileAt = (e: { intersections: { object: Object3D }[] }) => {
+    // une tache nucléaire est dans le noyau : elle passe avant l'enveloppe qui l'entoure
+    if (!dimmed('taches') && e.intersections.some((i) => i.object.userData.file === 'taches')) return 'taches'
     for (const i of e.intersections) {
       const f = i.object.userData.file as string | undefined
       if (f && !SKIP.has(f) && !dimmed(f)) return f

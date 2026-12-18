@@ -728,10 +728,11 @@ export function CellSim({
     links.count = Math.min(ls.length, 900)
     for (let i = 0; i < links.count; i++) {
       const l = ls[i]
-      DIR.set(l.bx - l.ax, l.by - l.ay, 0)
+      const za = l.z ?? 0, zb = l.bz ?? za
+      DIR.set(l.bx - l.ax, l.by - l.ay, zb - za)
       const len = Math.max(0.01, DIR.length())
       Q.setFromUnitVectors(UP, DIR.normalize())
-      POS.set((l.ax + l.bx) / 2, (l.ay + l.by) / 2, l.z ?? 0)
+      POS.set((l.ax + l.bx) / 2, (l.ay + l.by) / 2, (za + zb) / 2)
       SCL.set(l.r * 2, len, l.r * 2)
       M4.compose(POS, Q, SCL)
       links.setMatrixAt(i, M4)

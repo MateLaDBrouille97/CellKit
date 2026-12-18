@@ -18,8 +18,12 @@ const Crispr = lazy(() => import('@/pages/Crispr').then((m) => ({ default: m.Cri
 const Livre = lazy(() => import('@/pages/Livre').then((m) => ({ default: m.Livre })))
 const Organism = lazy(() => import('@/pages/Organism').then((m) => ({ default: m.Organism })))
 const Division = lazy(() => import('@/pages/Division').then((m) => ({ default: m.Division })))
+const Developpement = lazy(() => import('@/pages/Developpement').then((m) => ({ default: m.Developpement })))
 const Organ = lazy(() => import('@/pages/Organ').then((m) => ({ default: m.Organ })))
 const Tissue = lazy(() => import('@/pages/Tissue').then((m) => ({ default: m.Tissue })))
+const Cortex = lazy(() => import('@/pages/Cortex').then((m) => ({ default: m.Cortex })))
+const Neurones = lazy(() => import('@/pages/Neurones').then((m) => ({ default: m.Neurones })))
+const Fonction = lazy(() => import('@/pages/Fonction').then((m) => ({ default: m.Fonction })))
 const CellLevel = lazy(() => import('@/pages/CellLevel').then((m) => ({ default: m.CellLevel })))
 
 // Les méthodes : l'autre entrée de l'application, à côté de la descente.
@@ -64,16 +68,24 @@ export default function App() {
         <Route path="/organisme" element={<Organism />} />
         <Route path="/organe/:key" element={<Organ />} />
         <Route path="/tissu/:key" element={<Tissue />} />
+        <Route path="/cortex" element={<Cortex />} />
+        <Route path="/neurones" element={<Neurones />} />
+        <Route path="/fonction/:key" element={<Fonction />} />
         <Route path="/cellule" element={<CellLevel />} />
         <Route path="/division" element={<Division />} />
+        <Route path="/developpement" element={<Developpement />} />
         <Route path="/methodes" element={<Methods />} />
         <Route path="/mentions" element={<Mentions />} />
         <Route path="/methode/:key" element={<MethodPage />} />
+        {/* l'endométriose a sa page de pathologie ; l'ancienne planche reprenait la scène du cycle */}
+        <Route path="/planche/endometriose" element={<Navigate to="/pathologie/gonades/0" replace />} />
         <Route path="/planche/:id" element={<Planche />} />
         <Route path="/pathologie/:organe/:n" element={<Pathologie />} />
         <Route path="/molecule" element={<Molecule />} />
         {/* le catalogue a été réparti dans la descente : son adresse mène au niveau Molécule */}
         <Route path="/catalogue" element={<Navigate to="/molecule" replace />} />
+        <Route path="/chromosome" element={<Navigate to="/molecule?niveau=4" replace />} />
+        <Route path="/etabli" element={<Navigate to="/demonter" replace />} />
         <Route path="/" element={<Layout />}>
           <Route path="demonter" element={<Workbench />} />
           <Route path="neurone" element={<Neurone />} />
@@ -84,12 +96,10 @@ export default function App() {
           <Route path="anticorps" element={<C.Anticorps />} />
           <Route path="petase" element={<B.Petase />} />
           <Route path="crispr" element={<Crispr />} />
-          <Route path="chromosome" element={<B.Chromosome />} />
           <Route path="virus" element={<C.Virus />} />
           <Route path="bacterie" element={<B.Bacterie />} />
           <Route path="proteines" element={<ProteinLab />} />
           {/* L'ancienne adresse de l'établi reste valable. */}
-          <Route path="etabli" element={<Workbench />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

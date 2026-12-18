@@ -1,3 +1,4 @@
+import { SansEtiquettes } from '@/components/cortex/Cortex3D'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Stage3D } from '@/components/Stage3D'
 
@@ -19,6 +20,8 @@ export interface LensContent {
   img?: string
   /** Recadrer la caméra sur la scène (tissus, cellules). */
   fit?: boolean
+  /** Couper les étiquettes de la scène : trop petites dans la loupe. */
+  sansNoms?: boolean
 }
 
 export function HoverLens({ content }: { content: LensContent | null }) {
@@ -49,7 +52,7 @@ export function HoverLens({ content }: { content: LensContent | null }) {
           transition: 'transform 180ms ease',
         }}>
         <Stage3D key={content?.fit ? 'fit' : 'free'} fit={!!content?.fit} controls={false} shadows={false} background="#FBFAF7" className="h-full w-full">
-          {content?.scene ?? null}
+          <SansEtiquettes.Provider value={!!content?.sansNoms}>{content?.scene ?? null}</SansEtiquettes.Provider>
         </Stage3D>
         {content && !content.scene && content.img && (
           <img src={content.img} alt="" className="absolute inset-0 h-full w-full object-contain p-6" />

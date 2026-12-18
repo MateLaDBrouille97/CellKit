@@ -1,0 +1,5 @@
+# Sources Blender : utiles pour régénérer les modèles, inutiles au site publié.
+blender/
+dist/
+*.blend
+*.log

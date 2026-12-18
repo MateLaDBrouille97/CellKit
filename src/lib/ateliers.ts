@@ -35,9 +35,6 @@ const base = (route: string, lieu: Atelier['lieu'], parent: Lien, liens: Lien[])
 }
 
 export const ATELIERS_KITS: Atelier[] = [
-  base('/chromosome', 'Noyau', { to: '/cellule?type=animale&focus=noyau', label: 'Le noyau' }, [
-    { to: '/division', label: 'La division' }, { to: '/planche/xx-xy', label: 'XX ou XY' }, { to: '/pathologie/gonades/6', label: 'Klinefelter (47,XXY)' },
-  ]),
   base('/crispr', 'Noyau', { to: '/cellule?type=animale&focus=noyau', label: 'Le noyau' }, [
     { to: '/methodes', label: 'Les méthodes' }, { to: '/pathologie/sternum/1', label: 'Drépanocytose (une lettre de HBB)' }, { to: '/pathologie/poumon/0', label: 'Mucoviscidose (CFTR)' },
   ]),
@@ -75,19 +72,20 @@ export const ATELIERS_KITS: Atelier[] = [
 ]
 
 export const atelierDe = (pathname: string) =>
-  ATELIERS_KITS.find((a) => pathname === a.route || (a.route === '/demonter' && pathname === '/etabli'))
+  ATELIERS_KITS.find((a) => pathname === a.route || false)
 
 /** Chaque organite de la cellule ouvre son atelier, au lieu d'un établi générique. */
 export const ATELIER_DE_L_ELEMENT: Record<string, { to: string; label: string }> = {
-  noyau: { to: '/chromosome', label: 'Chromosome' },
-  nucleoide: { to: '/bacterie', label: 'Bactérie' },
+  noyau: { to: '/fonction/replication', label: 'La réplication de l’ADN' },
+  taches: { to: '/fonction/gene?etape=2', label: 'L’épissage' },
+  nucleoide: { to: '/fonction/replication', label: 'La réplication de l’ADN' },
   plasmide: { to: '/bacterie', label: 'Bactérie' },
   mito: { to: '/mitochondrie', label: 'Mitochondrie' },
   chloro: { to: '/chloroplaste', label: 'Chloroplaste' },
   membrane: { to: '/membrane', label: 'Membrane et canaux' },
-  er: { to: '/proteines', label: 'Atelier protéique' },
-  ribosomes: { to: '/proteines', label: 'Atelier protéique' },
-  golgi: { to: '/proteines', label: 'Atelier protéique' },
+  er: { to: '/fonction/traduction?option=2', label: 'La traduction' },
+  ribosomes: { to: '/fonction/traduction', label: 'La traduction' },
+  golgi: { to: '/fonction/golgi', label: 'La maturation dans le Golgi' },
   paroi: { to: '/bacterie', label: 'Bactérie' },
   flagelles: { to: '/bacterie', label: 'Bactérie' },
   pili: { to: '/bacterie', label: 'Bactérie' },
@@ -97,13 +95,14 @@ export const ATELIER_DE_L_ELEMENT: Record<string, { to: string; label: string }>
 /** Les ateliers utiles depuis une planche. */
 export const ATELIERS_DE_LA_PLANCHE: Record<string, Lien[]> = {
   vaccin: [{ to: '/anticorps', label: 'Anticorps' }, { to: '/virus', label: 'Virus' }],
-  'xx-xy': [{ to: '/chromosome', label: 'Chromosome' }],
-  spermatogenese: [{ to: '/chromosome', label: 'Chromosome' }, { to: '/division', label: 'La méiose' }],
-  ovocytes: [{ to: '/division', label: 'La méiose' }],
-  divisions: [{ to: '/division', label: 'La mitose en détail' }],
-  differenciation: [{ to: '/planche/divisions', label: 'Les premières divisions' }],
+  'xx-xy': [{ to: '/molecule?niveau=4', label: 'Le chromosome' }],
+  spermatogenese: [{ to: '/molecule?niveau=4', label: 'Le chromosome' }, { to: '/division?mode=meiose', label: 'La méiose' }],
+  ovocytes: [{ to: '/division?mode=meiose', label: 'La méiose' }],
+  divisions: [{ to: '/division?mode=mitose', label: 'La mitose en détail' }, { to: '/developpement', label: 'Du zygote au fœtus' }],
+  differenciation: [{ to: '/planche/divisions', label: 'Les premières divisions' }, { to: '/developpement', label: 'Du zygote au fœtus' }],
+  implantation: [{ to: '/developpement', label: 'Du zygote au fœtus' }],
   doliprane: [{ to: '/pathologie/foie/2', label: 'Surdosage en paracétamol' }, { to: '/organe/cerveau', label: 'Le cerveau' }],
-  pollen: [{ to: '/tissu/sporogene', label: 'Le tissu sporogène' }, { to: '/division', label: 'La méiose' }],
+  pollen: [{ to: '/tissu/sporogene', label: 'Le tissu sporogène' }, { to: '/division?mode=meiose', label: 'La méiose' }],
 }
 
 /** Les ateliers utiles depuis une pathologie (clé organe/indice). */
@@ -116,12 +115,12 @@ export const ATELIERS_DE_LA_PATHOLOGIE: Record<string, Lien[]> = {
   'feuille/1': [{ to: '/virus', label: 'Virus' }],
   'estomac/0': [{ to: '/bacterie', label: 'Bactérie' }],
   'intestin/0': [{ to: '/bacterie', label: 'Bactérie' }],
-  'sternum/1': [{ to: '/chromosome', label: 'Gènes et chromosomes' }, { to: '/crispr', label: 'Modifier un gène (CRISPR)' }],
-  'sternum/0': [{ to: '/chromosome', label: 'La translocation 9;22' }],
-  'gonades/0': [{ to: '/planche/endometriose', label: 'Les foyers au fil du cycle' }, { to: '/planche/cycle', label: 'Le cycle menstruel' }],
+  'sternum/1': [{ to: '/molecule?niveau=4', label: 'Gènes et chromosomes' }, { to: '/crispr', label: 'Modifier un gène (CRISPR)' }],
+  'sternum/0': [{ to: '/molecule?niveau=4', label: 'La translocation 9;22' }],
+  'gonades/0': [{ to: '/planche/cycle?foyers=1', label: 'Les foyers au fil du cycle' }],
   'gonades/1': [{ to: '/tissu/ovaire', label: 'Le développement d’un follicule' }, { to: '/planche/cycle', label: 'Le cycle menstruel' }],
   'gonades/3': [{ to: '/planche/cycle', label: 'L’endomètre au fil du cycle' }],
-  'gonades/6': [{ to: '/chromosome', label: 'Le chromosome en trop' }],
-  'gonades/5': [{ to: '/chromosome', label: 'Le chromosome Y' }],
+  'gonades/6': [{ to: '/molecule?niveau=4', label: 'Le chromosome en trop' }],
+  'gonades/5': [{ to: '/molecule?niveau=4', label: 'Le chromosome Y' }],
   'foie/2': [{ to: '/planche/doliprane', label: 'Le trajet d’un Doliprane' }],
 }

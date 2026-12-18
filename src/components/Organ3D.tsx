@@ -1,6 +1,6 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Etiquettes, Pastille } from '@/components/Parcours3D'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Box3, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Vector3, type Object3D } from 'three'
 
@@ -39,6 +39,8 @@ export function tissueMaterial(mesh: Mesh, src?: MeshStandardMaterial) {
   return new MeshPhysicalMaterial({
     vertexColors: true, color: '#ffffff', roughness: r,
     clearcoat: cc, clearcoatRoughness: ccr,
+    // relief cuit dans Blender (épiderme, fibres…), s'il y en a un
+    normalMap: src?.normalMap ?? null, ...(src?.normalMap ? { normalScale: src.normalScale.clone() } : {}),
     sheen: 0.25, sheenRoughness: 0.6, sheenColor: '#ffe6e0',
     side: src?.side,
   })
@@ -66,9 +68,17 @@ function namesOf(o: Object3D): string[] {
  */
 export interface PartieNommee { noms: string[]; label: string; frac?: [number, number, number]; cote?: 1 | -1 }
 
+/** Des régions colorées : `noms` sont des préfixes de pièces ; la région survolée prend sa couleur. */
+export interface RegionCouleur { noms: string[]; couleur: string }
+
 export function Organ3D({
   meshes, url = VISCERES, size = 5, spin = 0.18, parties, actif = -1, onPartie,
-}: { meshes: string[]; url?: string; size?: number; spin?: number; parties?: PartieNommee[]; actif?: number; onPartie?: (i: number) => void }) {
+  regions, regionActive = -1, onRegion, onRegionClic,
+}: {
+  meshes: string[]; url?: string; size?: number; spin?: number; parties?: PartieNommee[]; actif?: number; onPartie?: (i: number) => void
+  regions?: RegionCouleur[]; regionActive?: number; onRegion?: (i: number) => void
+  onRegionClic?: (i: number, e: ThreeEvent<MouseEvent>) => void
+}) {
   const { scene } = useGLTF(url)
   const ref = useRef<Group>(null)
   const key = meshes.join('|')
@@ -86,6 +96,21 @@ export function Organ3D({
       copy.material = tissueMaterial(child, src)
       copy.castShadow = true
       copy.receiveShadow = false
+      if (regions) {
+        const noms = copy.userData.noms as string[]
+        // le chargeur glTF remplace les espaces des noms par « _ » : on compare sur la même forme
+        const net = (x: string) => x.replace(/\s/g, '_')
+        const r = regions.findIndex((rg) => noms.some((n) => rg.noms.some((m) => net(n).startsWith(net(m)))))
+        copy.userData.region = r
+        copy.userData.base = copy.material
+        if (r >= 0) {
+          // la couleur de la région, sur le relief du tissu
+          copy.userData.vive = new MeshPhysicalMaterial({
+            color: regions[r].couleur, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4,
+            emissive: regions[r].couleur, emissiveIntensity: 0.12, side: src?.side,
+          })
+        }
+      }
       out.add(copy)
     })
     const box = new Box3().setFromObject(out)
@@ -98,7 +123,54 @@ export function Organ3D({
     wrap.scale.setScalar(k)
     return wrap
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, key, size])
+  }, [scene, key, size, regions])
+
+  // la région survolée prend sa couleur ; les autres gardent l'aspect du tissu
+  useEffect(() => {
+    if (!regions) return
+    group.traverse((o) => {
+      if (!(o instanceof Mesh) || o.userData.base === undefined) return
+      o.material = o.userData.region === regionActive && o.userData.vive ? o.userData.vive : o.userData.base
+    })
+  }, [group, regions, regionActive])
+  // le cap de chaque région : l'angle qui la tourne vers la caméra
+  const caps = useMemo(() => {
+    if (!regions) return []
+    const out = group.children[0]
+    return regions.map((_, ri) => {
+      const b = new Box3()
+      out.children.forEach((c) => {
+        if (c.userData.region !== ri) return
+        const m = c as Mesh
+        m.updateMatrix()
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox()
+        b.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix))
+      })
+      if (b.isEmpty()) return null
+      const c = b.getCenter(new Vector3()).add(out.position)
+      // trop près de l'axe (région médiane) : on ne tourne pas
+      return Math.hypot(c.x, c.z) < 1e-3 ? null : Math.atan2(-c.x, c.z)
+    })
+  }, [group, regions])
+  const survolee = useRef(-1)
+  const evenements = regions ? {
+    onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation()
+      const r = (e.object.userData.region as number | undefined) ?? -1
+      if (r !== survolee.current) { survolee.current = r; onRegion?.(r) }
+    },
+    onPointerOut: (e: ThreeEvent<PointerEvent>) => {
+      // on ne quitte la région que si le pointeur ne retombe pas sur une autre pièce
+      if (e.intersections.length === 0) { survolee.current = -1; onRegion?.(-1) }
+    },
+    onPointerLeave: () => { survolee.current = -1; onRegion?.(-1) },
+    onClick: (e: ThreeEvent<MouseEvent>) => {
+      e.stopPropagation()
+      if (e.delta > 4) return
+      const r = (e.object.userData.region as number | undefined) ?? -1
+      if (r >= 0) onRegionClic?.(r, e)
+    },
+  } : {}
 
   // où poser chaque partie nommée, dans le repère des pièces copiées
   const ancres = useMemo(() => {
@@ -122,13 +194,19 @@ export function Organ3D({
   const centreEcran = useRef(0.5)
   const vc = useMemo(() => new Vector3(), [])
   useFrame(({ camera }, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * spin
+    const cap = regionActive >= 0 ? caps[regionActive] : null
+    if (ref.current && cap != null) {
+      // on tourne doucement, par le plus court chemin, pour montrer la région survolée
+      let d = cap - ref.current.rotation.y
+      d = Math.atan2(Math.sin(d), Math.cos(d))
+      ref.current.rotation.y += d * Math.min(1, dt * 3)
+    } else if (ref.current) ref.current.rotation.y += dt * spin
     if (parties?.length && ref.current) { ref.current.getWorldPosition(vc).project(camera); centreEcran.current = (vc.x + 1) / 2 }
   })
 
   return (
     <group ref={ref}>
-      <primitive object={group} />
+      <primitive object={group} {...evenements} />
       {parties && parties.length > 0 && (
         <Etiquettes n={parties.length} deps={[actif, parties]}
           ou={(i, v) => { const a = ancres[i]; if (!a) return false; v.copy(a); group.children[0].localToWorld(v); return true }}

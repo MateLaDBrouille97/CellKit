@@ -1,3 +1,5 @@
+import { FONCTIONS_DE_TISSU } from '@/lib/fonctions'
+import { LiensFonctions } from '@/components/LiensFonctions'
 import { useRetiens } from '@/lib/chemin'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -12,6 +14,12 @@ import { useGo } from '@/lib/transition'
 import { CHROMO_LEGEND, CellSim, type SimView } from '@/components/CellSim'
 import { CellCard } from '@/components/CellCard'
 import { GutDecor, SIM_VIEWS, SkinDecor } from '@/components/SimDecor'
+import { CortexTissuDecor } from '@/components/cortex/CortexTissuDecor'
+import { CerveletDecor } from '@/components/cortex/CerveletDecor'
+import { HippocampeDecor } from '@/components/cortex/HippocampeDecor'
+import { BlancheDecor } from '@/components/cortex/BlancheDecor'
+import { TroncDecor } from '@/components/cortex/TroncDecor'
+import { AIRES, type Aire } from '@/sim/cortex'
 import { SIMS } from '@/sim'
 import { PATHOLOGIES, pathologiesOf } from '@/lib/planches'
 import { CortexOvarien, phraseOvaire } from '@/components/repro/Ovaire3D'
@@ -146,6 +154,8 @@ export function Tissue() {
           </Stage3D>
         ) : sim && view ? (
           <Stage3D key={'sim-' + tissue.key} fit={false} controls maxDistance={900} shadows={false} background="#FBFAF7" className="h-full w-full">
+            {/* le cortex se lit en volume, comme le bloc à six couches : on le voit de trois quarts */}
+            <group rotation={tissue.sim?.startsWith('cortex') || tissue.sim === 'cervelet' ? [0.12, -0.5, 0] : tissue.sim === 'hippocampe' ? [0.1, -0.32, 0] : tissue.sim === 'blanche' || tissue.sim === 'tronc' ? [0.15, -0.55, 0] : [0, 0, 0]}>
             <CellSim model={sim} view={view} gene={gene} playing={playing} speed={speed}
               focus={parcours && recit.etape >= 0 ? parcours.etapes[recit.etape].types : null}
               onHover={setHovered}
@@ -157,6 +167,11 @@ export function Tissue() {
               {parcours && <ParcoursSim key={tissue.key} model={sim} parcours={parcours} actif={recit.etape} onChoisir={recit.choisir} />}
               {tissue.sim === 'peau' && <SkinDecor />}
               {tissue.sim === 'intestin' && <GutDecor />}
+              {tissue.sim === 'cervelet' && <CerveletDecor model={sim} gene={gene} />}
+              {tissue.sim === 'hippocampe' && <HippocampeDecor model={sim} gene={gene} />}
+              {tissue.sim === 'blanche' && <BlancheDecor model={sim} />}
+              {tissue.sim === 'tronc' && <TroncDecor />}
+              {tissue.sim?.startsWith('cortex') && <CortexTissuDecor model={sim} gene={gene} aire={tissue.sim === 'cortex' ? 'moteur' : tissue.sim.slice(7) as Aire} />}
               {tissue.sim === 'xyleme' && (
                 <>
                   {/* Le sens des sèves, au niveau des cellules qui les portent */}
@@ -167,6 +182,7 @@ export function Tissue() {
                 </>
               )}
             </CellSim>
+            </group>
           </Stage3D>
         ) : tissue.model ? (
           <Stage3D key={tissue.key} fit margin={1.55} controls background="#FBFAF7" className="h-full w-full">
@@ -215,6 +231,52 @@ export function Tissue() {
           </Go>
         </div>
 
+        <LiensFonctions cles={FONCTIONS_DE_TISSU[tissue.key] ?? []} />
+        {tissue.sim?.startsWith('cortex') && (
+          <div className="mt-[16px] border-t border-hairline pt-[13px]">
+            <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Même plan, autres épaisseurs</div>
+            <p className="mb-2 text-[11.5px] leading-snug text-ink-muted">La couche IV (en bleu) reçoit le thalamus ; la couche V (en corail) envoie vers la moelle.</p>
+            <div className="grid grid-cols-4 gap-1.5">
+              {(Object.entries(AIRES) as [Aire, (typeof AIRES)[Aire]][]).map(([a, d]) => {
+                const cle = a === 'moteur' ? 'cortex' : 'cortex-' + a
+                const ici = tissue.key === cle
+                return (
+                  <Go key={a} to={route.tissu(cle)} dir="side" label={d.nom}
+                    className={`flex flex-col items-center gap-1 rounded-[2px] border px-1 pb-1.5 pt-1 ${ici ? 'border-ink bg-well' : 'border-hairline bg-canvas hover:bg-well'}`}>
+                    <div className="flex h-[64px] w-[26px] flex-col overflow-hidden rounded-[1px] border border-hairline-strong" aria-hidden>
+                      {d.h.map((f, i) => (
+                        <div key={i} style={{ flexGrow: f, background: i === 3 ? '#9DB4E8' : i === 4 ? '#EFA98C' : i % 2 ? '#F1DCD0' : '#F8EEE8', borderTop: i ? '1px solid rgba(21,26,26,0.12)' : undefined }} />
+                      ))}
+                    </div>
+                    <span className={`text-center text-[10.5px] leading-tight ${ici ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{d.nom.replace('Cortex ', '')}</span>
+                  </Go>
+                )
+              })}
+            </div>
+          </div>
+        )}
+        {organ.key === 'cerveau' && (
+          <div className="mt-[14px] border-t border-hairline pt-[12px]">
+            <Go to="/neurones" dir="down" label="Les types de neurones" className="flex items-center justify-between rounded-[2px] border border-hairline bg-canvas px-3 py-2 hover:bg-well">
+              <span><span className="block text-[13px] font-medium text-ink">Les types de neurones</span><span className="block text-[11px] text-ink-muted">onze formes, chacune là où elle vit</span></span>
+              <span aria-hidden className="text-ink-muted">↓</span>
+            </Go>
+          </div>
+        )}
+        {tissue.key === 'cortex' && (
+          <div className="mt-[16px] border-t border-hairline pt-[13px]">
+            <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Le cortex moteur, de près</div>
+            <div className="flex flex-col gap-1.5">
+              {([['couches', 'Les six couches', 'types cellulaires, cellules de Betz'], ['neurone', 'Un neurone agrandi', 'dendrites, myéline, nœuds de Ranvier'], ['synapse', 'La synapse en action', 'six étapes, potentiels synchronisés']] as const).map(([v, l, sub]) => (
+                <Go key={v} to={`/cortex?vue=${v}`} dir="down" label={l}
+                  className="block rounded-[2px] border border-hairline bg-canvas px-3 py-2 hover:bg-well" style={{ borderLeft: '3px solid #D4542A' }}>
+                  <div className="text-[13px] font-medium text-ink">{l}</div>
+                  <div className="text-[11px] text-ink-muted">{sub}</div>
+                </Go>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="mt-[18px] border-t border-hairline pt-[15px]">
           <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Le voisinage</div>
           <p className="text-[12.5px] leading-normal text-ink-soft">{tissue.neighbour}</p>
@@ -236,7 +298,7 @@ export function Tissue() {
             <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#B4472F]">Quand ça tourne mal</div>
             {pathologiesOf(organ.key, tissue.key === 'ovaire' ? 'feminin' : tissue.key === 'germinal' ? 'masculin' : undefined).map((pa) => (
               <Link key={pa.nom} className="mt-0.5 block text-[12.5px] text-accent"
-                to={pa.nom === 'Endométriose' ? '/planche/endometriose' : `/pathologie/${organ.key}/${(PATHOLOGIES[organ.key] ?? []).indexOf(pa)}`}>{pa.nom} <Fleche taille="s" /></Link>
+                to={`/pathologie/${organ.key}/${(PATHOLOGIES[organ.key] ?? []).indexOf(pa)}`}>{pa.nom} <Fleche taille="s" /></Link>
             ))}
           </div>
         )}

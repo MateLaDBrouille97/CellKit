@@ -1,4 +1,4 @@
-import { useRetiens } from '@/lib/chemin'
+import { regneRetenu, useRetiens } from '@/lib/chemin'
 import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Go, V3Bar, V3Frame, V3Header, V3Ladder, V3Panel, V3Pill, V3Strip } from '@/components/V3Shell'
@@ -8,6 +8,8 @@ import { Stage3D } from '@/components/Stage3D'
 import { LiveCell } from '@/components/Live'
 import { HoverLens } from '@/components/HoverLens'
 import { moleculeLens } from '@/components/lenses'
+import type { LensContent } from '@/components/HoverLens'
+import { LoupeEpissage, LoupeGolgi, LoupeReplication, LoupeTraduction } from '@/components/loupes/LoupesCellule'
 import { ATELIER_DE_L_ELEMENT } from '@/lib/ateliers'
 import { useGo } from '@/lib/transition'
 import {
@@ -28,6 +30,51 @@ const BACT_PROCESSES = [
 ]
 
 const TYPES: CellType[] = ['animale', 'vegetale', 'bacterienne', 'fongique']
+
+/** Ce qui se passe dans chaque organite, et où le voir en détail. */
+const PROCESSUS: Record<string, { titre: string; liens: { label: string; to: string }[]; apres?: string }> = {
+  noyau: { titre: 'Noyau · ce qui s’y passe', liens: [
+    { label: 'Réplication de l’ADN, avant de se diviser', to: '/fonction/replication' },
+    { label: 'Transcription : un gène devient ARN', to: '/fonction/transcription' },
+    { label: 'Épissage : retirer les introns (taches nucléaires)', to: '/fonction/gene?etape=2' },
+    { label: 'L’ADN, de la double hélice au chromosome', to: '/molecule' },
+    { label: 'Quand ce noyau se divise : la mitose', to: '/division?mode=mitose&phase=Prophase' },
+  ], apres: 'puis l’ARN messager sort par un pore et rejoint les ribosomes' },
+  taches: { titre: 'Taches nucléaires · ce qui s’y passe', liens: [
+    { label: 'Épissage : retirer les introns', to: '/fonction/gene?etape=2' },
+    { label: 'Maturation : coiffe et queue poly-A', to: '/fonction/gene?etape=3' },
+  ], apres: 'les machines de l’épissage s’y regroupent, dans le noyau' },
+  er: { titre: 'Réticulum · ce qui s’y passe', liens: [
+    { label: 'Traduction : le ribosome lit l’ARN messager', to: '/fonction/traduction?option=2' },
+    { label: 'Vers le Golgi : mûrir et trier', to: '/fonction/golgi' },
+    { label: 'Replier une protéine (atelier)', to: '/proteines' },
+  ] },
+  golgi: { titre: 'Golgi · ce qui s’y passe', liens: [
+    { label: 'La maturation des protéines, molécule par molécule', to: '/fonction/golgi' },
+    { label: 'D’où viennent ses protéines : la traduction', to: '/fonction/traduction?option=2' },
+    { label: 'Où elles servent : SGLT1 dans l’intestin', to: '/fonction/villosite?etape=3' },
+  ], apres: 'il reçoit les protéines du réticulum, les retouche et les envoie en vésicules vers la membrane, le lysosome ou dehors' },
+  lyso: { titre: 'Lysosome · ce qui s’y passe', liens: [{ label: 'Comment ses enzymes y arrivent : le tri du Golgi', to: '/fonction/golgi?etape=4' }, { label: 'Démonter et recycler', to: '/demonter' }] },
+  mito: { titre: 'Mitochondrie · ce qui s’y passe', liens: [{ label: 'Respiration : fabriquer l’ATP', to: '/mitochondrie' }] },
+  chloro: { titre: 'Chloroplaste · ce qui s’y passe', liens: [{ label: 'Photosynthèse : capter la lumière', to: '/chloroplaste' }] },
+  membrane: { titre: 'Membrane · ce qui s’y passe', liens: [{ label: 'Laisser entrer, garder dehors', to: '/membrane' }] },
+  nucleoide: { titre: 'Nucléoïde · ce qui s’y passe', liens: [
+    { label: 'Réplication de l’ADN bactérien', to: '/fonction/replication' },
+    { label: 'Transcription, sans épissage', to: '/fonction/transcription?option=2' },
+  ], apres: 'pas d’enveloppe : les ribosomes lisent l’ARN pendant qu’il est écrit' },
+  ribosomes: { titre: 'Ribosomes · ce qui s’y passe', liens: [{ label: 'Traduction : le ribosome lit l’ARN messager', to: '/fonction/traduction' }] },
+}
+/** La loupe joue la scène 3D de l'étape qui se déroule dans l'organite survolé. */
+const LOUPES: Record<string, Omit<LensContent, 'key'>> = {
+  noyau: { title: 'Réplication de l’ADN', sub: 'dans le noyau, avant chaque division', hint: 'Clique pour y descendre ↓', scene: <LoupeReplication />, fit: true, sansNoms: true },
+  nucleoide: { title: 'Réplication de l’ADN', sub: 'dans le nucléoïde', hint: 'Clique pour y descendre ↓', scene: <LoupeReplication />, fit: true, sansNoms: true },
+  taches: { title: 'Épissage', sub: 'les introns partent en lasso', hint: 'Clique pour y descendre ↓', scene: <LoupeEpissage />, fit: true, sansNoms: true },
+  er: { title: 'Traduction', sub: 'un ribosome lit l’ARN messager', hint: 'Clique pour y descendre ↓', scene: <LoupeTraduction />, fit: true, sansNoms: true },
+  ribosomes: { title: 'Traduction', sub: 'un ribosome lit l’ARN messager', hint: 'Clique pour y descendre ↓', scene: <LoupeTraduction />, fit: true, sansNoms: true },
+  golgi: { title: 'Mûrir et trier', sub: 'de la face cis à la face trans', hint: 'Clique pour y descendre ↓', scene: <LoupeGolgi />, fit: true, sansNoms: true },
+}
+/** Les taches nucléaires ne sont pas un fichier du modèle : un élément de plus, que l'on peut survoler et cliquer. */
+const TACHES = { key: 'taches', label: 'Taches nucléaires', note: 'Dans le noyau, les machines de l’épissage se regroupent en taches : c’est là que les introns sont retirés.', file: 'taches', scope: 'deux' as const }
 const PILL: Record<CellType, string> = { animale: 'Animale', vegetale: 'Végétale', bacterienne: 'Bactérienne', fongique: 'Fongique' }
 
 /**
@@ -41,7 +88,11 @@ const PILL: Record<CellType, string> = { animale: 'Animale', vegetale: 'Végéta
 
 export function CellLevel() {
   const [params, setParams] = useSearchParams()
-  const type: CellType = (TYPES as string[]).includes(params.get('type') ?? '') ? params.get('type') as CellType : 'animale'
+  // le règne vient du parcours : descendu depuis un humain, on ne montre que la cellule humaine
+  const regne = regneRetenu()
+  const celluleDuRegne: CellType | null = regne && regne in KINDS ? KINDS[regne as Kind].cell : null
+  const type: CellType = (TYPES as string[]).includes(params.get('type') ?? '') ? params.get('type') as CellType : celluleDuRegne ?? 'animale'
+  const comparer = params.get('comparer') === '1' || !celluleDuRegne || type !== celluleDuRegne
   useRetiens({ cellule: type })
   const kind: Kind = (Object.keys(KINDS) as Kind[]).find((k) => KINDS[k].cell === type) ?? 'humain'
   const meta = CELLS[type]
@@ -56,10 +107,12 @@ export function CellLevel() {
   const focusFile = el?.file
   const dimmed = useCallback((f: string) => {
     if (type === 'vegetale' && f === 'membrane') return true          // voile : elle n'est pas coupée
-    return !!focusFile && f !== focusFile && f !== 'membrane' && f !== 'paroi'
+    const g = f === 'taches' ? (type === 'animale' ? 'nucleus' : 'noyau') : f
+    return !!focusFile && g !== focusFile && f !== 'membrane' && f !== 'paroi'
   }, [type, focusFile])
-  const overEl = els.find((e) => e.file === over || e.key === over) ?? null
-  const lens = overEl ? moleculeLens(overEl) : null
+  const overEl = over === 'taches' ? (TACHES as unknown as typeof els[number]) : els.find((e) => e.file === over || e.key === over) ?? null
+  const loupe = overEl ? LOUPES[overEl.key] : undefined
+  const lens: LensContent | null = overEl ? (loupe ? { key: 'loupe-' + overEl.key + type, ...loupe } : moleculeLens(overEl)) : null
   // un organite ouvre son propre atelier ; à défaut, le niveau Molécule
   const toMolecule = (x?: number, y?: number, label = 'Molécule', cle?: string) => {
     const at = cle ? ATELIER_DE_L_ELEMENT[cle] : undefined
@@ -67,7 +120,10 @@ export function CellLevel() {
   }
   const atelierFocus = el ? ATELIER_DE_L_ELEMENT[el.key] : undefined
 
-  const swap = (t: CellType) => { setFocus(null); setParams({ type: t }) }
+  const swap = (t: CellType) => { setFocus(null); setParams({ type: t, comparer: '1' }) }
+  const retour = () => { setFocus(null); setParams({}) }
+  const carteEl = overEl ?? el
+  const carte = carteEl ? PROCESSUS[carteEl.key] : undefined
   const commun = els.filter((e) => e.scope === 'deux')
   const propre = els.filter((e) => e.scope === 'propre')
 
@@ -78,6 +134,7 @@ export function CellLevel() {
           <LiveCell type={type} files={files} dir={CELL_DIR[type]} dimmed={dimmed} playing={playing}
             onHover={setOver}
             onPick={(f, p) => {
+              if (f === 'taches') { toMolecule(p.x, p.y, 'Épissage', 'taches'); return }
               const e = els.find((x) => x.file === f)
               toMolecule(p.x, p.y, e?.molecule?.label ?? e?.label, e?.key)
             }} />
@@ -119,7 +176,7 @@ export function CellLevel() {
             {meta.motion}
           </p>
           <p className="mt-1.5 text-[11px] leading-snug text-ink-faint">
-            Survole un organite : la loupe montre sa molécule. Clique : son atelier s’ouvre (noyau → chromosome, mitochondrie, membrane…).
+            Survole un organite : la loupe joue ce qui s’y passe (noyau → réplication, taches vertes du noyau → épissage, réticulum → traduction, Golgi → tri). Clique : tu descends à sa page.
           </p>
         </div>
         <MethodLinks methods={methodsForCell(type)} dense />
@@ -127,6 +184,28 @@ export function CellLevel() {
       </V3Panel>
 
       <V3Panel side="right" width={348}>
+        {carte && (
+          <div className="mb-3 border border-ink bg-canvas px-3 py-2.5 shadow-[0_8px_20px_rgba(21,26,26,0.10)]">
+            <div className="text-[13.5px] font-semibold text-ink">{carte.titre}</div>
+            <div className="mt-1.5 flex flex-col gap-1">
+              {carte.liens.map((l) => (
+                <Go key={l.to + l.label} to={l.to} dir="down" label={l.label} scale="10 nm" className="text-[12.5px] text-accent underline-offset-2 hover:underline">{l.label} →</Go>
+              ))}
+            </div>
+            {carte.apres && <p className="mt-1.5 text-[11.5px] leading-snug text-ink-muted">{carte.apres}</p>}
+          </div>
+        )}
+        {type === 'animale' || type === 'vegetale' ? (
+          <Go to={`/division?mode=mitose&regne=${type === 'vegetale' ? 'vegetal' : 'animal'}&phase=Prophase`} dir="down" label="Mitose" scale="chromosomes"
+            className="mb-3 block rounded-[2px] border border-ink bg-ink px-3 py-2.5 text-canvas">
+            <div className="text-[13px] font-medium">Quand le noyau se divise → la mitose, phase par phase</div>
+            <div className="mt-0.5 text-[11.5px] text-[rgba(251,250,247,0.75)]">Fuseau, kinétochores, enveloppe du noyau, {type === 'vegetale' ? 'phragmoplaste' : 'anneau contractile'}, en 3D.</div>
+          </Go>
+        ) : (
+          <p className="mb-3 text-[11.5px] leading-normal text-ink-faint">
+            {type === 'bacterienne' ? 'Pas de mitose chez une bactérie : elle se coupe en deux (scission binaire), à voir dans la colonie.' : 'La levure fait une mitose fermée, dans le col du bourgeon : à voir au niveau de la population.'}
+          </p>
+        )}
         <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Ce qui s’y joue</div>
         <div className="mt-2.5 flex flex-col gap-[7px]">
           {(type === 'bacterienne' ? BACT_PROCESSES : CELL_PROCESSES).map((p) => (
@@ -141,17 +220,6 @@ export function CellLevel() {
             </Go>
           ))}
         </div>
-        {type === 'animale' || type === 'vegetale' ? (
-          <Go to={`/division?mode=mitose&regne=${type === 'vegetale' ? 'vegetal' : 'animal'}&phase=Prophase`} dir="down" label="Mitose" scale="chromosomes"
-            className="mt-3 block rounded-[2px] border border-ink bg-ink px-3 py-2.5 text-canvas">
-            <div className="text-[13px] font-medium">Quand cette cellule se divise → la mitose, phase par phase</div>
-            <div className="mt-0.5 text-[11.5px] text-[rgba(251,250,247,0.75)]">Fuseau, kinétochores, enveloppe du noyau, {type === 'vegetale' ? 'phragmoplaste' : 'anneau contractile'}, en 3D.</div>
-          </Go>
-        ) : (
-          <p className="mt-3 text-[11.5px] leading-normal text-ink-faint">
-            {type === 'bacterienne' ? 'Pas de mitose chez une bactérie : elle se coupe en deux (scission binaire), à voir dans la colonie.' : 'La levure fait une mitose fermée, dans le col du bourgeon : à voir au niveau de la population.'}
-          </p>
-        )}
 
         <div className="mt-[16px] border-t border-hairline pt-[14px]">
           <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
@@ -186,9 +254,20 @@ export function CellLevel() {
       </V3Panel>
 
       <V3Bar>
-        {TYPES.map((t) => (
-          <V3Pill key={t} on={type === t} onClick={() => swap(t)}>{PILL[t]}</V3Pill>
-        ))}
+        {comparer ? (
+          <>
+            {TYPES.map((t) => (
+              <V3Pill key={t} on={type === t} onClick={() => swap(t)}>{PILL[t]}</V3Pill>
+            ))}
+            {celluleDuRegne && <V3Pill on={false} onClick={retour}>Revenir au parcours</V3Pill>}
+          </>
+        ) : (
+          <>
+            <V3Pill on onClick={() => undefined}>{regne && regne in KINDS ? KINDS[regne as Kind].label : PILL[type]}</V3Pill>
+            <span className="px-1 text-[11.5px] text-ink-muted">fixé par le parcours</span>
+            <V3Pill on={false} onClick={() => setParams({ type, comparer: '1' })}>Comparer avec les autres règnes</V3Pill>
+          </>
+        )}
         <span className="mx-1 h-5 w-px bg-hairline" />
         <V3Pill on={playing} onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Reprendre'}</V3Pill>
       </V3Bar>

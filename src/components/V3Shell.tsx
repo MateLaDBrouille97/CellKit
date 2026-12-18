@@ -2,7 +2,7 @@ import { choisirLangue, useLangue, type Langue } from '@/lib/langue'
 import { choisirVitesse, LIBELLE_VITESSE, useVitesse, vitesseSuivante } from '@/lib/vitesse'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useGo, useTransition, type Dir } from '@/lib/transition'
-import { adresses } from '@/lib/chemin'
+import { useAdresses } from '@/lib/chemin'
 import { Link } from 'react-router-dom'
 
 /**
@@ -67,6 +67,7 @@ const NAV_AUX = [
 ]
 
 export function V3Header({ active, meta }: { active: string; meta?: ReactNode }) {
+  const ici = useAdresses()
   return (
     <header data-v3="header"
       className={`absolute left-4 right-4 top-4 z-30 flex h-[52px] items-center gap-6 px-5 ${PANEL} shadow-[0_2px_10px_rgba(21,26,26,0.07)]`}
@@ -75,7 +76,6 @@ export function V3Header({ active, meta }: { active: string; meta?: ReactNode })
       <nav aria-label="Niveaux" className="v3-nav flex flex-1 items-center gap-[22px] text-[13.5px]">
         {NAV.map((n, i) => {
           const here = NAV.findIndex((x) => x.label === active)
-          const ici = adresses()
           const to = n.label === 'Organisme' ? ici.organisme : n.to === 'organe' ? ici.organe : n.to === 'tissu' ? ici.tissu : n.to === 'cellule' ? ici.cellule : n.to
           return (
             <Go

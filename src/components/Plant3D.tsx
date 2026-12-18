@@ -55,6 +55,8 @@ export function Plant3D({
         roughness: src.roughness ?? 0.55, side: src.side,
         transparent: src.transparent, opacity: src.opacity, depthWrite: !src.transparent,
         emissive: vc ? '#000000' : src.color, emissiveIntensity: 0.04,
+        // relief cuit dans Blender (épiderme, fibres, poils absorbants)
+        normalMap: src.normalMap ?? null, ...(src.normalMap ? { normalScale: src.normalScale.clone() } : {}),
       })
       child.userData.base = (child.material as MeshStandardMaterial).emissive.clone()
       // Pas d'ombre reçue : sur des lames minces à double face, elle fait

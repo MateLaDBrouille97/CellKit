@@ -35,6 +35,8 @@ interface Stage3DProps {
   margin?: number
   /** Recul maximal de la caméra (les coupes de tissu se regardent de loin). */
   maxDistance?: number
+  /** Position de départ de la caméra (sans recadrage automatique). */
+  camera?: [number, number, number]
 }
 
 /**
@@ -65,12 +67,13 @@ export function Stage3D({
   controls = true,
   margin = 1.15,
   maxDistance = 40,
+  camera = [6, 4, 9],
 }: Stage3DProps) {
   return (
     <div className={`relative overflow-hidden ${className}`}
       style={{ background: background.toUpperCase() === '#FBFAF7' ? 'var(--ck-scene, #FBFAF7)' : background }}>
       <Canvas
-        camera={{ position: [6, 4, 9], fov: 42, far: 4000 }}
+        camera={{ position: camera, fov: 42, far: 4000 }}
         dpr={[1, 1.75]}
         performance={{ min: 0.6 }}
         gl={{ antialias: true, alpha: true }}

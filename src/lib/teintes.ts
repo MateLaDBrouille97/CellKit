@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ORGANE_DE_FONCTION } from '@/lib/fonctionsOrganes'
 import { useLocation } from 'react-router-dom'
 import { organOf, tissueOf, type CellType, type Kind } from '@/lib/descent'
 import { plancheOf } from '@/lib/planches'
@@ -38,6 +39,8 @@ export function organismeDe(chemin: string, recherche: string): { kind: Kind | n
   else if (seg[0] === 'tissu') k = organOf(tissueOf(seg[1])?.organ)?.kind
   else if (seg[0] === 'cellule') k = CELLULE[(q.get('type') as CellType) ?? 'animale'] ?? 'humain'
   else if (seg[0] === 'pathologie') k = organOf(seg[1])?.kind
+  else if (seg[0] === 'cortex') k = 'humain'
+  else if (seg[0] === 'fonction') k = organOf(ORGANE_DE_FONCTION[seg[1]] ?? '')?.kind ?? 'humain'
   else if (seg[0] === 'planche') k = organOf(plancheOf(seg[1])?.organe)?.kind
   if (k && KINDS.includes(k)) return { kind: k, propre: true }
   if (PARTAGEES.test(chemin)) {

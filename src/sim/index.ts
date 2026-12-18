@@ -8,6 +8,10 @@ import { yeastModel } from '@/sim/yeast'
 import { antherModel } from '@/sim/anther'
 import { bundleModel } from '@/sim/bundle'
 import { cortexModel } from '@/sim/cortex'
+import { cerveletModel } from '@/sim/cervelet'
+import { hippocampeModel } from '@/sim/hippocampe'
+import { blancheModel } from '@/sim/blanche'
+import { troncModel } from '@/sim/tronc'
 import { gutModel } from '@/sim/gut'
 import { heartModel } from '@/sim/heart'
 import { marrowModel } from '@/sim/marrow'
@@ -34,6 +38,13 @@ export const SIMS: Record<string, () => SimModel> = {
   meristeme: rootModel,
   myocarde: heartModel,
   cortex: warm(cortexModel, 60),
+  'cortex-somesthesique': warm(() => cortexModel('somesthesique'), 60),
+  'cortex-auditif': warm(() => cortexModel('auditif'), 60),
+  'cortex-visuel': warm(() => cortexModel('visuel'), 60),
+  cervelet: warm(cerveletModel, 20),
+  hippocampe: warm(hippocampeModel, 30),
+  blanche: warm(blancheModel, 6),
+  tronc: warm(troncModel, 4),
   germinal: warm(testisModel, 75),
   bronche: warm(airwayModel, 45),
   tubulaire: warm(nephronModel, 25),

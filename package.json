@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/spline-sans-mono": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",

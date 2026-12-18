@@ -140,6 +140,9 @@ function frameFor(name: string, plant: boolean, t: number, T: number): Frame {
   return dansLaCellule(frameBrut(name, plant, t, T))
 }
 
+/** Le chromosome qu'on a décroché du fuseau (−1 : aucun). Posé par la scène avant chaque image. */
+let DECROCHE = -1
+
 function frameBrut(name: string, plant: boolean, t: number, T: number): Frame {
   const f: Frame = { chromatids: [], poles: [], mts: [], envelopes: [], nucleoli: [], cells: [], plates: [], ppb: false, sc: [], label: name }
   const meiosisI = name.endsWith(' I')
@@ -270,6 +273,11 @@ function frameBrut(name: string, plant: boolean, t: number, T: number): Frame {
           cen = ch.terr.clone().lerp(spot.pos, g); cen.x += osc * (att ? 1 : 0.3)
           a = ch.ax.clone().lerp(spot.radial, g).normalize()
           sAxis = perp(a).lerp(V(1, 0, 0), g).normalize()
+        } else if (isMeta && i === DECROCHE) {
+          // décroché : il reste à l'écart de la plaque, son kinétochore rouge retient l'anaphase
+          c = 1; att = 0
+          cen = spot.pos.clone().lerp(ch.terr, 0.55); cen.x = 1.6 + Math.sin(T * 2.2) * 0.25
+          a = spot.radial; sAxis = V(1, 0, 0)
         } else if (isMeta) {
           c = 1; att = 1
           cen = spot.pos.clone(); cen.x += Math.sin(T * 1.6 + i * 1.3) * 0.08   // oscillations autour de la plaque
@@ -367,7 +375,7 @@ function frameBrut(name: string, plant: boolean, t: number, T: number): Frame {
     if (!meiosisI && !f.label.includes('—')) {
       f.label = isProphase ? (plant ? 'Prophase : condensation ; la bande préprophasique marque le futur plan de division' : 'Prophase : condensation, les centrosomes migrent autour du noyau')
         : isPrometa ? 'Prométaphase : l’enveloppe se fragmente, les microtubules capturent les kinétochores (rouge : pas encore attaché)'
-        : isMeta ? 'Métaphase : tous les chromosomes sur la plaque, chaque kinétochore attaché à un pôle'
+        : isMeta ? (DECROCHE >= 0 ? 'Métaphase bloquée : un kinétochore n’est pas accroché ; il émet le signal d’attente, l’anaphase ne part pas' : 'Métaphase : tous les chromosomes sur la plaque, chaque kinétochore attaché à un pôle')
         : isAna ? 'Anaphase : la séparase coupe la cohésine ; A : les chromatides montent, B : les pôles s’écartent'
         : isTelo ? 'Télophase : les enveloppes se reforment, la chromatine se décondense'
         : plant ? 'Cytodiérèse : le phragmoplaste bâtit la plaque cellulaire du centre vers la paroi ; deux cellules filles séparées par une nouvelle paroi' : 'Cytodiérèse : l’anneau d’actine-myosine étrangle la cellule, puis l’abscission sépare deux cellules filles identiques'
@@ -436,8 +444,14 @@ function matOf(color: string, o: Partial<MeshStandardMaterial> = {}) {
   return new MeshStandardMaterial({ color, roughness: 0.45, ...o })
 }
 
-export function DivisionScene({ scene, kingdom, onLabel, temps = 0, onTemps }: {
+export function DivisionScene({ scene, kingdom, onLabel, temps = 0, onTemps, decroche = -1, onAccroches, onFin }: {
   scene: SceneState; kingdom: Kingdom; onLabel?: (s: string) => void
+  /** Un chromosome décroché du fuseau en métaphase (−1 : aucun). */
+  decroche?: number
+  /** Combien de chromosomes ont leurs deux kinétochores accrochés, et sur combien. */
+  onAccroches?: (n: number, total: number) => void
+  /** Appelé une fois quand la phase a fini de se jouer. */
+  onFin?: () => void
   /** Le nombre de temps forts de la phase (la liste du panneau) : la scène dit lequel elle montre. */
   temps?: number; onTemps?: (i: number) => void
 }) {
@@ -467,7 +481,9 @@ export function DivisionScene({ scene, kingdom, onLabel, temps = 0, onTemps }: {
   const lastLabel = useRef('')
   const dernierTemps = useRef(-1)
   const clock = useRef(0)
-  useEffect(() => { clock.current = 0; dernierTemps.current = -1 }, [scene.name, kingdom])
+  const dernierAcc = useRef(-1)
+  const finie = useRef(false)
+  useEffect(() => { clock.current = 0; dernierTemps.current = -1; dernierAcc.current = -1; finie.current = false }, [scene.name, kingdom])
 
   const M = useMemo(() => new Matrix4(), [])
   const Q = useMemo(() => new Quaternion(), [])
@@ -492,7 +508,15 @@ export function DivisionScene({ scene, kingdom, onLabel, temps = 0, onTemps }: {
     const cyc = T % (D + 2.5)
     // ?debogT=0.98 fige l'instant (vérification des états de fin)
     const t = debogT != null ? debogT : clamp(cyc / D)
+    DECROCHE = decroche
     const fr = frameFor(scene.name, plant, t, T)
+    if (onAccroches) {
+      // un chromosome compte quand ses deux chromatides sont accrochées
+      const att = fr.chromatids.filter((c) => c.kin && c.attached).length
+      const n = Math.floor(att / 2), total = Math.max(1, Math.floor(fr.chromatids.length / 2))
+      if (n * 1000 + total !== dernierAcc.current) { dernierAcc.current = n * 1000 + total; onAccroches(n, total) }
+    }
+    if (t >= 1 && !finie.current) { finie.current = true; onFin?.() }
     if (fr.label !== lastLabel.current) { lastLabel.current = fr.label; onLabel?.(fr.label) }
     if (temps > 0) {
       const k = Math.min(temps - 1, Math.floor(t * temps))

@@ -350,3 +350,97 @@ export const PARCOURS: Record<string, Parcours> = {
     ],
   },
 }
+
+// Les aires sensorielles du néocortex racontent la même lignée ; leur premier pas ajoute les neurones étoilés de la couche IV.
+const cortexSensoriel: Parcours = {
+  ...PARCOURS.cortex,
+  etapes: PARCOURS.cortex.etapes.map((e, i) => i === 0 ? {
+    ...e, types: [...e.types, 'etoile'],
+    texte: 'Pyramidaux (excitateurs), interneurones (inhibiteurs) et, en couche IV, petits neurones étoilés qui reçoivent le thalamus : tous sont là depuis la naissance. Une décharge (éclair jaune) part du corps et file le long de l’axone.',
+  } : e),
+}
+PARCOURS['cortex-somesthesique'] = cortexSensoriel
+PARCOURS['cortex-auditif'] = cortexSensoriel
+PARCOURS['cortex-visuel'] = cortexSensoriel
+
+PARCOURS.cervelet = {
+  titre: 'Ce qui entre par les grains et les fibres grimpantes ne ressort que par les cellules de Purkinje, et sous forme de frein.',
+  etapes: [
+    { label: 'Fibres moussues', types: ['grain'], choix: 'bas',
+      texte: 'Les messages du corps et du cortex (relayés par la moelle et le pont) arrivent par les fibres moussues, qui se terminent en rosettes parmi les grains.' },
+    { label: 'Grains', types: ['grain'], choix: 'centre',
+      texte: 'Les grains sont les neurones les plus nombreux de l’encéphale. Leur axone monte vers la surface et s’y divise en T : ce sont les fibres parallèles, qui courent le long de la lamelle.' },
+    { label: 'Cellules de Purkinje', types: ['purkinje'], choix: 'centre',
+      texte: 'Chaque fibre parallèle traverse les arbres plats de nombreuses cellules de Purkinje, et chaque cellule de Purkinje en reçoit une multitude : de petits pics simples, en continu.' },
+    { label: 'Fibre grimpante', types: ['purkinje'], choix: 'centre',
+      texte: 'Une seule fibre grimpante, venue de l’olive inférieure, s’enroule sur chaque arbre. Quand elle décharge, toute la cellule s’embrase : le pic complexe. C’est le signal qui corrige et fait apprendre.' },
+    { label: 'Les freins', types: ['panier', 'golgi'], choix: 'centre',
+      texte: 'Les cellules en panier et étoilées freinent les cellules de Purkinje ; les cellules de Golgi freinent les grains. La glie de Bergmann tend ses fibres jusqu’à la surface.' },
+    { label: 'La seule sortie', types: ['purkinje'], choix: 'bas',
+      texte: 'L’axone de Purkinje est la seule sortie du cortex cérébelleux, et il inhibe (GABA) les noyaux profonds. Le cervelet ne commande pas les gestes : il les ajuste.' },
+  ],
+  sources: [
+    { titre: 'Ransdell & Nerbonne 2018 : les cellules de Purkinje, seule sortie du cortex cérébelleux, inhibent les noyaux profonds', doi: '10.1007/s00018-018-2868-y' },
+    { titre: 'Azevedo et al. 2009 : 86 milliards de neurones, dont 19 % seulement dans le cortex cérébral', doi: '10.1002/cne.21974' },
+  ],
+}
+
+PARCOURS.hippocampe = {
+  titre: 'Un circuit à sens unique : du cortex entorhinal au gyrus denté, puis CA3, CA1 et le subiculum.',
+  etapes: [
+    { label: 'Voie perforante', types: ['grain'], choix: 'gauche',
+      texte: 'Le cortex entorhinal, la porte de l’hippocampe, envoie ses axones à travers le subiculum jusqu’aux dendrites des grains du gyrus denté : c’est la voie perforante.' },
+    { label: 'Gyrus denté', types: ['grain'], choix: 'centre',
+      texte: 'Les grains, serrés en V, répondent rarement : ils séparent des souvenirs proches en motifs bien distincts. Leurs axones, les fibres moussues, gagnent CA3.' },
+    { label: 'CA3', types: ['ca3'], choix: 'droite',
+      texte: 'Les pyramidaux de CA3 se recontactent entre eux : un réseau qui peut compléter un souvenir à partir d’un fragment.' },
+    { label: 'CA1', types: ['ca1'], choix: 'haut',
+      texte: 'Les collatérales de Schaffer portent le message de CA3 à CA1. C’est sur ces synapses qu’a été décrite la potentialisation à long terme, un modèle de la mémoire.' },
+    { label: 'Sortie', types: ['ca1'], choix: 'gauche',
+      texte: 'CA1 sort par le subiculum, qui renvoie vers le cortex entorhinal : la boucle se referme sur le cortex.' },
+    { label: 'Nouveaux grains ?', types: ['souche', 'jeune'], choix: 'centre',
+      texte: 'Sous la couche des grains, une niche de cellules souches fabrique de nouveaux grains chez le rongeur. Chez l’humain adulte, c’est débattu : les résultats dépendent de la façon dont les cerveaux donnés sont préparés.' },
+  ],
+  sources: [
+    { titre: 'Sorrells et al. 2018 : jeunes neurones indétectables dans le gyrus denté de l’adulte', doi: '10.1038/nature25975' },
+    { titre: 'Moreno-Jiménez et al. 2021 : neurogenèse jusqu’au grand âge, si les tissus sont bien préparés', doi: '10.1523/JNEUROSCI.0675-20.2020' },
+    { titre: 'Tosoni et al. 2023 : le séquençage cellule unique ne tranche pas encore', doi: '10.1016/j.neuron.2023.03.010' },
+  ],
+}
+
+PARCOURS.blanche = {
+  titre: 'Des câbles gainés, et une glie qui entretient leurs gaines toute la vie.',
+  etapes: [
+    { label: 'Oligodendrocytes en files', types: ['oligo'], choix: 'centre',
+      texte: 'Entre les faisceaux d’axones, les oligodendrocytes s’alignent en files. Ici, presque aucun corps de neurone : la substance blanche, ce sont des câbles.' },
+    { label: 'Une cellule, plusieurs gaines', types: ['oligo'], choix: 'gauche',
+      texte: 'Chaque oligodendrocyte enroule sa membrane autour de segments de plusieurs axones à la fois. C’est cette myéline, riche en lipides, qui donne la couleur blanche.' },
+    { label: 'Nœuds de Ranvier', types: ['oligo'], choix: 'droite',
+      texte: 'Entre deux gaines, un nœud de Ranvier. L’influx saute de nœud en nœud : regarde-le filer sur les axones gainés.' },
+    { label: 'Une gaine perdue', types: ['microglie'], choix: 'centre',
+      texte: 'Quand une gaine est détruite, l’influx ralentit sur le segment nu. La microglie accourt et nettoie les débris de myéline.' },
+    { label: 'Les précurseurs réparent', types: ['opc', 'premyel'], choix: 'centre',
+      texte: 'Un précurseur se divise ; une fille devient oligodendrocyte et regaine l’axone, avec une gaine plus fine. Dans la sclérose en plaques, cette réparation finit par échouer.' },
+    { label: 'Astrocytes fibreux', types: ['astrocyte'], choix: 'centre',
+      texte: 'Les astrocytes de la substance blanche ont de longs prolongements, qui courent entre les faisceaux et touchent les nœuds de Ranvier.' },
+  ],
+}
+
+PARCOURS.tronc = {
+  titre: 'Pas de couches ici : des noyaux de neurones mêlés aux faisceaux qui relient le cerveau à la moelle.',
+  etapes: [
+    { label: 'Le faisceau corticospinal', types: ['oligo'], choix: 'bas',
+      texte: 'Dans les pédoncules descendent les axones du cortex moteur, vers la moelle : la commande des mouvements volontaires passe par ici.' },
+    { label: 'Le noyau oculomoteur', types: ['moto'], choix: 'centre',
+      texte: 'Sous l’aqueduc, les motoneurones du nerf III commandent la plupart des muscles qui bougent l’œil. Leurs axones sortent en avant, entre les deux pédoncules.' },
+    { label: 'La formation réticulée', types: ['reticule'], choix: 'centre',
+      texte: 'Des neurones épars aux longues dendrites, qui reçoivent un peu de tout et règlent la vigilance : veille, sommeil, attention.' },
+    { label: 'La substance noire', types: ['dopamine'], choix: 'centre',
+      texte: 'Une bande sombre : ses neurones fabriquent la dopamine et se chargent de neuromélanine. Ils battent seuls, lentement, et envoient la dopamine au striatum.' },
+    { label: 'Quand elle disparaît', types: ['dopamine'], choix: 'gauche',
+      texte: 'Dans la maladie de Parkinson, ces neurones meurent peu à peu ; la substance noire pâlit et le striatum manque de dopamine : les gestes ralentissent.' },
+  ],
+  sources: [
+    { titre: 'Chinta & Andersen 2005 : les neurones à dopamine de la substance noire, et leur perte dans la maladie de Parkinson', doi: '10.1016/j.biocel.2004.09.009' },
+  ],
+}

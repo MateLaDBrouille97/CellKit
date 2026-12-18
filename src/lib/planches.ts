@@ -179,6 +179,56 @@ export const REPRODUCTION: Planche[] = [
     scene3d: true, verifie: true,
     sources: [{ titre: 'Yang et al. 2017 : formation des bulbilles chez le lis tigré', doi: '10.3389/fpls.2017.01508' }, { titre: 'Koltunow et Grossniklaus 2003 : l’apomixie', doi: '10.1146/annurev.arplant.54.110901.160842' }, { titre: 'Takayama et Isogai 2005 : l’auto-incompatibilité chez les plantes', doi: '10.1146/annurev.arplant.56.032604.144249' }, { titre: 'Akagi et al. 2019 : deux gènes du chromosome Y déterminent le sexe du kiwi', doi: '10.1038/s41477-019-0489-6' }],
   },
+  /* ------------------------------------------------------------ bactéries */
+  {
+    id: 'division-bacterienne', code: 'B1', titre: 'La division d’une bactérie', lieu: 'E. coli', organe: 'colonie', onglet: 'Reproduction',
+    lede: 'Une bactérie ne fait ni mitose ni méiose : elle copie son chromosome circulaire, s’allonge, sépare les deux copies et se coupe en deux au milieu, sous un anneau de protéine FtsZ.',
+    etapes: ['Une bactérie juste née', 'Réplication du chromosome depuis oriC', 'Les deux copies se séparent', 'L’anneau FtsZ se forme au milieu', 'Deux cellules filles identiques'],
+    genes: 'ftsZ · minC, minD, minE · dnaA (origine oriC)', geste: 'Curseur d’étape : suivre la copie du chromosome puis la constriction de l’anneau.',
+    scene3d: true, verifie: true,
+    sources: [{ titre: 'Bi et Lutkenhaus 1991 : FtsZ forme un anneau au futur site de division chez E. coli', doi: '10.1038/354161a0' }, { titre: 'Cooper et Helmstetter 1968 : réplication du chromosome et cycle de division d’E. coli', doi: '10.1016/0022-2836(68)90425-7' }],
+  },
+  {
+    id: 'conjugaison', code: 'B2', titre: 'La conjugaison : passer un plasmide', lieu: 'E. coli', organe: 'colonie', onglet: 'Reproduction',
+    lede: 'Sans reproduction sexuée, les bactéries échangent quand même des gènes. Par la conjugaison, une donneuse passe à une voisine une copie d’un plasmide, par exemple porteur d’une résistance aux antibiotiques.',
+    etapes: ['Une donneuse (plasmide F) et une receveuse', 'Le pilus sexuel accroche la receveuse', 'Le pilus se rétracte : contact', 'Un seul brin du plasmide passe', 'Les deux cellules ont le plasmide'],
+    genes: 'gènes tra du plasmide F · traI (relaxase) · oriT', geste: 'Curseur d’étape : suivre le brin d’ADN de la donneuse à la receveuse.',
+    scene3d: true, verifie: true,
+    sources: [{ titre: 'Virolle et al. 2020 : le transfert de plasmides par conjugaison chez les bactéries Gram négatif', doi: '10.3390/genes11111239' }],
+  },
+  {
+    id: 'biofilm-formation', code: 'B3', titre: 'Construire un biofilm', lieu: 'surface', organe: 'biofilm', onglet: 'Reproduction',
+    lede: 'La plupart des bactéries ne vivent pas seules en nageant : elles se fixent, se multiplient et s’enferment dans une matrice qu’elles fabriquent. Ce biofilm les protège, puis libère des cellules qui vont s’installer ailleurs.',
+    etapes: ['Des bactéries libres', 'Adhésion à la surface', 'Une microcolonie', 'La matrice les enferme', 'Dispersion'],
+    genes: 'B. subtilis : epsA–O (polysaccharide) · tasA (fibres) · bslA (couche hydrophobe)', geste: 'Curseur d’étape : de la cellule libre au biofilm mûr, puis la dispersion.',
+    scene3d: true, verifie: true,
+    sources: [{ titre: 'Flemming et Wingender 2010 : la matrice du biofilm', doi: '10.1038/nrmicro2415' }, { titre: 'Vlamakis et al. 2013 : le biofilm de Bacillus subtilis', doi: '10.1038/nrmicro2960' }],
+  },
+  /* ------------------------------------------------------------ champignons */
+  {
+    id: 'bourgeonnement', code: 'F1', titre: 'Le bourgeonnement de la levure', lieu: 'Saccharomyces cerevisiae', organe: 'levure', onglet: 'Reproduction',
+    lede: 'La levure se multiplie sans se couper en deux moitiés égales : un bourgeon pousse sur la mère, reçoit un noyau, puis se détache. La mère garde une cicatrice à chaque fois et ne bourgeonne qu’un nombre limité de fois.',
+    etapes: ['La cellule mère', 'Un bourgeon pousse', 'Mitose à travers le col', 'La fille se détache', 'Cicatrices de bourgeonnement'],
+    genes: 'CDC28 (Cdk1) · CDC42 (polarité) · septines CDC3, CDC10, CDC11, CDC12', geste: 'Curseur d’étape : un cycle de bourgeonnement, puis les cicatrices qui s’accumulent.',
+    scene3d: true, verifie: true,
+    sources: [{ titre: 'Mortimer et Johnston 1959 : la durée de vie des cellules de levure', doi: '10.1038/1831751a0' }],
+  },
+  {
+    id: 'spores-champignon', code: 'F2', titre: 'Les spores du champignon', lieu: 'lames du chapeau', organe: 'carpophore', onglet: 'Reproduction',
+    lede: 'Le chapeau n’est que l’organe qui fabrique les spores. Sur ses lames, des basides font la méiose, portent quatre spores et les catapultent grâce à une goutte d’eau.',
+    etapes: ['Les lames sous le chapeau', 'Fusion des deux noyaux dans la baside', 'Méiose : quatre noyaux', 'Quatre spores sur leurs stérigmates', 'Envol des spores'],
+    genes: 'gènes du type sexuel (MAT) · gènes de méiose (SPO11, DMC1)', geste: 'Curseur d’étape : de la baside à la spore catapultée.',
+    scene3d: true, verifie: true,
+    sources: [{ titre: 'Fischer et al. 2010 : jusqu’où et à quelle vitesse volent les spores (goutte de Buller)', doi: '10.1016/j.funbio.2010.06.002' }],
+  },
+  {
+    id: 'croissance-hyphe', code: 'F3', titre: 'Le mycélium pousse par la pointe', lieu: 'sol', organe: 'mycelium', onglet: 'Reproduction',
+    lede: 'Une spore germe en un filament, l’hyphe, qui ne grandit que par sa pointe. En se ramifiant et en fusionnant, les hyphes tissent le mycélium, le vrai corps du champignon.',
+    etapes: ['Une spore', 'Germination', 'Croissance par la pointe', 'Cloisons et ramifications', 'Un réseau : le mycélium'],
+    genes: 'chitine synthases (CHS) · myosines et kinésines du transport polarisé', geste: 'Curseur d’étape : de la spore au réseau, avec un zoom sur la pointe.',
+    scene3d: true, verifie: true,
+    sources: [{ titre: 'Riquelme 2013 : la croissance par la pointe des champignons filamenteux', doi: '10.1146/annurev-micro-092412-155652' }],
+  },
 ]
 
 export interface Pathologie {
@@ -201,11 +251,13 @@ export const PATHOLOGIES: Record<string, Pathologie[]> = {
     { nom: 'Maladie d’Alzheimer', macro: 'hippocampe atrophié, sillons élargis', cellule: 'plaques amyloïdes hors des neurones, enchevêtrements de tau dedans, synapses perdues', genes: 'APP · PSEN1 · PSEN2 · APOE ε4 · MAPT', gestes: ['P', 'U'] },
     { nom: 'Maladie de Parkinson', macro: 'substance noire qui se décolore', cellule: 'neurones à dopamine qui meurent, corps de Lewy', genes: 'SNCA · LRRK2 · PRKN · GBA1', gestes: ['P', 'M'] },
     { nom: 'Épilepsie', macro: 'souvent rien de visible', cellule: 'décharges synchronisées ; relie la page Neurone et son couplage « trop fort »', genes: 'SCN1A (syndrome de Dravet) · KCNQ2', gestes: ['U', 'T'] },
+    { nom: 'Sclérose en plaques', macro: 'plaques dans la substance blanche, autour des ventricules et sous le cortex ; plus tard, atrophie', cellule: 'lymphocytes et macrophages détruisent la myéline ; l’influx ralentit puis se bloque ; à terme, les axones meurent', genes: 'HLA-DRB1*15:01 et de nombreux variants à petit effet · facteurs d’environnement', gestes: ['U', 'T'] },
   ],
   coeur: [
     { nom: 'Infarctus du myocarde', macro: 'coronaire bouchée, zone pâle puis cicatrice', cellule: 'cardiomyocytes privés d’oxygène qui meurent, remplacés par de la fibrose', genes: 'LDLR · APOB · PCSK9 (cholestérol)', gestes: ['P', 'F', 'T'] },
     { nom: 'Cardiomyopathie hypertrophique', macro: 'paroi du ventricule gauche épaissie', cellule: 'cardiomyocytes désorganisés, sarcomères anormaux', genes: 'MYH7 · MYBPC3', gestes: ['U', 'M'] },
     { nom: 'Syndrome du QT long', macro: 'cœur d’aspect normal', cellule: 'repolarisation retardée ; l’ECG s’affiche en direct', genes: 'KCNQ1 · KCNH2 · SCN5A', gestes: ['U', 'E'] },
+    { nom: 'Arythmie ventriculaire', macro: 'ventricules qui battent trop vite (tachycardie) ou tremblent sans pomper (fibrillation)', cellule: 'l’onde tourne autour d’une cicatrice (réentrée) ou des cellules s’activent seules', genes: 'le plus souvent acquise (cicatrice d’infarctus) · SCN5A (Brugada) · KCNQ1, KCNH2 (QT long)', gestes: ['U', 'T'] },
   ],
   poumon: [
     { nom: 'Mucoviscidose', macro: 'bronches encombrées de mucus épais', cellule: 'canal chlorure absent ou mal replié : le mucus se déshydrate', genes: 'CFTR (F508del)', gestes: ['U', 'T'] },
@@ -250,6 +302,31 @@ export const PATHOLOGIES: Record<string, Pathologie[]> = {
     { nom: 'Leucémie myéloïde chronique', macro: 'moelle envahie de globules blancs', cellule: 'translocation entre les chromosomes 9 et 22', genes: 'BCR-ABL1', gestes: ['U', 'T'] },
     { nom: 'Drépanocytose', macro: 'rate et os touchés par les occlusions', cellule: 'globules rouges qui se déforment en faucille quand l’oxygène baisse', genes: 'HBB (Glu6Val)', gestes: ['U', 'F'] },
   ],
+  pancreas: [
+    { nom: 'Diabète de type 1', macro: 'pancréas d’aspect normal, îlots vidés de leurs cellules β', cellule: 'lymphocytes T qui détruisent les cellules β (insulite)', genes: 'HLA-DR3/DR4-DQ8 · INS · PTPN22', gestes: ['P', 'T'] },
+    { nom: 'Diabète de type 2', macro: 'souvent rien de visible ; îlots chargés d’amyloïde', cellule: 'tissus qui répondent mal à l’insuline, cellules β qui s’épuisent', genes: 'TCF7L2 et de nombreux variants à petit effet · surpoids, sédentarité', gestes: ['F', 'P'] },
+    { nom: 'Adénocarcinome du pancréas', macro: 'masse dure, souvent dans la tête du pancréas', cellule: 'cellules des canaux qui accumulent les mutations', genes: 'KRAS · CDKN2A · TP53 · SMAD4', gestes: ['P', 'U'] },
+  ],
+  vaisseaux: [
+    { nom: 'Athérosclérose', macro: 'plaques jaunes dans la paroi des grosses artères', cellule: 'LDL piégées dans l’intima, macrophages gorgés de lipides, chape fibreuse', genes: 'LDLR · APOB · PCSK9 · tabac, hypertension, diabète', gestes: ['P', 'F', 'T'] },
+    { nom: 'Anévrisme de l’aorte abdominale', macro: 'aorte dilatée en poche', cellule: 'élastine dégradée, cellules musculaires lisses qui meurent', genes: 'tabac · sexe masculin · antécédents familiaux · âge', gestes: ['P', 'F'] },
+  ],
+  colonie: [
+    { nom: 'Résistance aux antibiotiques', macro: 'colonies qui poussent malgré l’antibiotique', cellule: 'un plasmide porte une enzyme qui détruit l’antibiotique, et passe d’une bactérie à l’autre', genes: 'blaNDM-1 (carbapénémase) sur plasmide', gestes: ['P', 'T'] },
+    { nom: 'Infection urinaire', macro: 'vessie enflammée', cellule: 'E. coli s’accroche à l’urothélium et y entre', genes: 'fimH (adhésine des fimbriae de type 1)', gestes: ['P', 'T'] },
+  ],
+  biofilm: [
+    { nom: 'Infection sur cathéter', macro: 'un dispositif médical colonisé', cellule: 'bactéries protégées dans leur matrice, dont des cellules dormantes que l’antibiotique épargne', genes: 'Staphylococcus, Pseudomonas… · matrice d’exopolysaccharides', gestes: ['P', 'T'] },
+  ],
+  levure: [
+    { nom: 'Candidose des muqueuses', macro: 'plaques blanches dans la bouche ou le vagin', cellule: 'la levure passe en filaments et abîme l’épithélium', genes: 'Candida albicans · ECE1 (candidalysine)', gestes: ['P', 'F'] },
+  ],
+  mycelium: [
+    { nom: 'Aspergillose invasive', macro: 'nodules dans le poumon', cellule: 'des filaments qui traversent la paroi des alvéoles et entrent dans les vaisseaux', genes: 'Aspergillus fumigatus · immunité affaiblie', gestes: ['P', 'F'] },
+  ],
+  carpophore: [
+    { nom: 'Intoxication par l’amanite phalloïde', macro: 'le foie, pas le champignon : nécrose qui part du centre des lobules', cellule: 'l’α-amanitine bloque l’ARN polymérase II', genes: 'toxine : α-amanitine · cible : POLR2A', gestes: ['P', 'T'] },
+  ],
   feuille: [
     { nom: 'Mildiou', macro: 'taches brunes, duvet blanc sous la feuille', cellule: 'l’oomycète enfonce ses suçoirs dans les cellules du mésophylle', genes: 'Phytophthora infestans · gènes de résistance R', gestes: ['P', 'F'] },
     { nom: 'Mosaïque du tabac', macro: 'feuille marbrée', cellule: 'le virus passe de cellule en cellule par les plasmodesmes', genes: 'TMV · gène N du tabac (mort cellulaire locale)', gestes: ['U', 'M'] },
@@ -272,12 +349,14 @@ export const plancheOf = (id?: string) => REPRODUCTION.find((p) => p.id === id)
  * qui chemine et s'implante, puis le développement), pour que « suivante » mène à l'étape d'après.
  */
 export const ORDRE_LECTURE = [
-  'ovocytes', 'spermatogenese', 'fecondation', 'divisions', 'implantation', 'xx-xy', 'differenciation', 'cycle', 'endometriose',
+  'ovocytes', 'spermatogenese', 'fecondation', 'divisions', 'implantation', 'xx-xy', 'differenciation', 'cycle',
   'pollen', 'sac-embryonnaire', 'double-fecondation', 'fruit', 'sexualites', 'doliprane', 'vaccin',
+  'division-bacterienne', 'conjugaison', 'biofilm-formation', 'bourgeonnement', 'spores-champignon', 'croissance-hyphe',
 ]
 const rang = (id: string) => { const i = ORDRE_LECTURE.indexOf(id); return i < 0 ? 99 : i }
 export const planchesOf = (organe: string, appareil?: Appareil) =>
-  REPRODUCTION.filter((p) => p.organe === organe && (!appareil || !p.appareil || p.appareil === appareil || p.appareil === 'les deux'))
+  // l'endométriose n'est plus une planche : c'est une pathologie (même scène que le cycle, avec les foyers)
+  REPRODUCTION.filter((p) => p.id !== 'endometriose' && p.organe === organe && (!appareil || !p.appareil || p.appareil === appareil || p.appareil === 'les deux'))
     .sort((a, b) => rang(a.id) - rang(b.id))
 export const pathologiesOf = (organe: string, appareil?: Appareil) =>
   (PATHOLOGIES[organe] ?? []).filter((p) => !appareil || !p.appareil || p.appareil === appareil)

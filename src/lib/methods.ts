@@ -64,6 +64,11 @@ export interface Method {
   cells?: CellType[]
   /** L'étape finale : la simulation, colorée comme sous le microscope. */
   result?: { sim: string; stain: StainKey; text: string }
+  /**
+   * Une vraie image du résultat, sous licence libre, affichée à côté de la
+   * simulation. Fichier dans public/images/methodes/ ; crédit et licence obligatoires.
+   */
+  photo?: { src: string; legende: string; auteur: string; licence: string; lien: string }
   steps: Step[]
   /** Rappel de cadre : encadrement, précautions générales. */
   cadre: string[]
@@ -404,7 +409,15 @@ export function methodsForCell(type: CellType): Method[] {
 export const ATELIERS: { to: string; label: string; note: string }[] = [
   { to: '/crispr', label: 'Atelier CRISPR', note: 'Concevoir un guide, voir la coupure et la réparation.' },
   { to: '/proteines', label: 'Laboratoire de protéines', note: 'Replier une chaîne, voir la forme décider de la fonction.' },
-  { to: '/etabli', label: 'Établi', note: 'Assembler les pièces d’une cellule et les mettre en marche.' },
+  { to: '/demonter', label: 'Établi', note: 'Assembler les pièces d’une cellule et les mettre en marche.' },
   { to: '/neurone', label: 'Neurone', note: 'Suivre un potentiel d’action le long de l’axone.' },
-  { to: '/molecule', label: 'Toutes les molécules', note: 'Chaque atelier rangé là où il vit dans la cellule.' },
+  { to: '/molecule', label: 'L’ADN, de l’hélice au chromosome', note: 'Les cinq niveaux de repliement, et les machines qui lisent l’ADN.' },
+  { to: '/mitochondrie', label: 'Mitochondrie', note: 'Fabriquer l’ATP, et ce qui l’arrête.' },
+  { to: '/chloroplaste', label: 'Chloroplaste', note: 'Capter la lumière.' },
+  { to: '/membrane', label: 'Membrane et canaux', note: 'Laisser entrer, garder dehors.' },
+  { to: '/insuline', label: 'Insuline', note: 'Une hormone, sa forme, son récepteur.' },
+  { to: '/anticorps', label: 'Anticorps', note: 'Reconnaître une cible.' },
+  { to: '/virus', label: 'Virus', note: 'Entrer dans une cellule et s’y copier.' },
+  { to: '/bacterie', label: 'Bactérie', note: 'Une cellule sans noyau.' },
+  { to: '/petase', label: 'PETase', note: 'Une enzyme qui digère le plastique.' },
 ]

@@ -1,7 +1,7 @@
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Titres } from '@/components/Parcours3D'
-import { CatmullRomCurve3, Color, DoubleSide, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three'
+import { CatmullRomCurve3, Color, DoubleSide, Object3D, TubeGeometry, Vector3, type Group, type InstancedMesh, type Mesh, type MeshStandardMaterial } from 'three'
 
 /**
  * L'appareil génital masculin (schéma) : testicule ouvert sur ses tubes
@@ -64,91 +64,185 @@ export function Masculin3D({ petit = false, masse = 0, nodule = 0, fibrose = 0 }
 
 const STADES = ['spermatogonie', 'spermatocyte I', 'spermatocytes II', 'spermatides', 'spermatozoïdes'] as const
 
+const hasard = (i: number, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
+/** Rayons du tube : membrane basale, lumière ; épaisseur de la tranche. */
+const RB = 1.72, RL = 0.42, EP = 0.56
+
+/** Une couche de cellules de même type, en instances : corps + noyau, posés en volume dans la tranche. */
+function Couche({ n, r, dr, taille, allonge = 1, couleur, noyau, tn = 0.55, decal = 0, graine, visible = true }: {
+  n: number; r: number; dr: number; taille: number; allonge?: number; couleur: string; noyau: string; tn?: number; decal?: number; graine: number; visible?: boolean
+}) {
+  const corps = useRef<InstancedMesh>(null)
+  const noyaux = useRef<InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const o = new Object3D()
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + hasard(i, graine) * 0.25
+      const rr = r + (hasard(i, graine + 1) - 0.5) * dr
+      const z = (hasard(i, graine + 2) - 0.5) * (EP - 0.12)
+      const t = taille * (0.85 + 0.3 * hasard(i, graine + 3))
+      o.position.set(Math.cos(a) * rr, Math.sin(a) * rr, z)
+      o.rotation.set(0, 0, a)
+      o.scale.set(t * allonge, t, t)
+      o.updateMatrix(); corps.current?.setMatrixAt(i, o.matrix)
+      // le noyau, un peu vers la base ou vers la lumière selon le type, et vers l'avant pour se voir
+      o.position.set(Math.cos(a) * (rr + decal * t), Math.sin(a) * (rr + decal * t), z + t * 0.62)
+      o.scale.set(t * tn * allonge, t * tn, t * tn)
+      o.updateMatrix(); noyaux.current?.setMatrixAt(i, o.matrix)
+    }
+    if (corps.current) corps.current.instanceMatrix.needsUpdate = true
+    if (noyaux.current) noyaux.current.instanceMatrix.needsUpdate = true
+  }, [n, r, dr, taille, allonge, tn, decal, graine])
+  return (
+    <group visible={visible}>
+      <instancedMesh ref={corps} args={[undefined, undefined, n]}><sphereGeometry args={[1, 16, 12]} /><meshPhysicalMaterial color={couleur} roughness={0.55} clearcoat={0.25} /></instancedMesh>
+      <instancedMesh ref={noyaux} args={[undefined, undefined, n]}><sphereGeometry args={[1, 12, 10]} /><meshStandardMaterial color={noyau} roughness={0.35} /></instancedMesh>
+    </group>
+  )
+}
+
 /**
- * Une coupe de tube séminifère. `v` : jours depuis l'entrée en spermatogenèse
- * (0 à 64). `arret` : stade auquel la lignée s'arrête (microdélétions AZF),
- * 0 = aucune cellule germinale (cellules de Sertoli seules), 5 = pas d'arrêt.
- * `fibrose` : épaississement de la paroi, tube sans cellules (Klinefelter).
+ * Une tranche de tube séminifère, vue en volume. De la paroi vers la lumière :
+ * membrane basale et cellules myoïdes, spermatogonies, (barrière
+ * hémato-testiculaire), spermatocytes I, spermatides rondes puis allongées,
+ * spermatozoïdes libérés. Les cellules de Sertoli traversent toute
+ * l'épaisseur. Dehors, l'interstitium : capillaires et cellules de Leydig.
+ * `v` : jours depuis l'entrée en spermatogenèse (0 à 64). La cohorte suivie
+ * est en couleur vive ; les autres générations, en pâle, coexistent en couches.
+ * `arret` : stade auquel la lignée s'arrête (0 = plus de cellules germinales,
+ * 5 = pas d'arrêt). `fibrose` : paroi épaissie, tube vidé (Klinefelter).
  */
 export function TubeSeminifere({ v, arret = 5, fibrose = 0, titres = true }: { v: Pilote; arret?: number; fibrose?: number; titres?: boolean }) {
   const cohorte = useRef<Group>(null)
-  const paroi = useRef<MeshStandardMaterial>(null)
-  const N = 14
-  const angles = useMemo(() => Array.from({ length: N }).map((_, i) => (i / N) * Math.PI * 2), [])
-  useFrame(() => {
-    const j = v.current
+  const tranche = useRef<Group>(null)
+  const N = 12
+  const germes = arret > 0 && fibrose < 0.5
+  const paroi = 0.09 + 0.22 * fibrose
+  const couleurEpi = useMemo(() => new Color('#F4E4DA').lerp(new Color('#E4DDD3'), fibrose), [fibrose])
+  // la queue des spermatozoïdes dans la lumière : des filaments qui ondulent
+  const queues = useMemo(() => Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2 + hasard(i, 9) * 0.2
+    const z = (hasard(i, 10) - 0.5) * (EP - 0.15)
+    const pts = Array.from({ length: 8 }, (_, k) => new Vector3(Math.cos(a) * (0.66 - k * 0.07), Math.sin(a) * (0.66 - k * 0.07), z))
+    return { a, z, geo: new TubeGeometry(new CatmullRomCurve3(pts), 16, 0.009, 4, false) }
+  }), [])
+  // les capillaires de l'interstitium, et les cellules de Leydig groupées autour
+  const capillaires = useMemo(() => [[2.25, 1.0], [-2.15, -1.05], [0.75, -2.25], [-1.0, 2.2]].map(([x, y], i) => ({
+    x, y, geo: new TubeGeometry(new CatmullRomCurve3([new Vector3(x - 0.5, y + 0.25, -0.3), new Vector3(x, y, 0.05), new Vector3(x + 0.45, y - 0.3, -0.2)].map((p) => p.applyAxisAngle(new Vector3(0, 0, 1), i * 0.4))), 20, 0.06, 8, false),
+  })), [])
+
+  useFrame(({ clock }) => {
+    const j = v.current, t = clock.elapsedTime
+    if (tranche.current) tranche.current.rotation.y = Math.sin(t * 0.25) * 0.12
+    const g = cohorte.current
+    if (!g) return
+    g.visible = germes
     // le stade atteint par la cohorte au jour j (≈ 16 jours par stade)
     const st = Math.min(arret === 5 ? 4.99 : Math.max(0, arret - 0.01), j / 16)
-    if (paroi.current) paroi.current.color.set(new Color('#D8B7A8').lerp(new Color('#CFC8BC'), fibrose))
-    if (!cohorte.current) return
-    cohorte.current.children.forEach((g, i) => {
-      g.visible = arret > 0 && fibrose < 0.5
-      const a = angles[i % N]
-      const k = Math.floor(st)
-      const f = st - k
-      // la cellule monte de la base (r = 1,55) vers la lumière (r = 0,45) en mûrissant
-      const r = 1.5 - 0.8 * (st / 5)
-      const deux = (k >= 2 ? 1 : 0) * (i >= N ? 1 : 0)
-      g.position.set(Math.cos(a + deux * 0.12) * r, Math.sin(a + deux * 0.12) * r, 0)
-      g.visible = g.visible && (i < N || k >= 2)
-      const corps = g.children[0] as Mesh
-      const queue = g.children[1] as Mesh
-      const tailles = [0.16, 0.22, 0.15, 0.11, 0.07]
-      const t = tailles[k] + (tailles[Math.min(4, k + 1)] - tailles[k]) * f
-      corps.scale.set(t, k >= 3 ? t * (1 + 1.2 * lisse(3.2, 4, st)) : t, t)
-      corps.rotation.z = a + Math.PI / 2
-      ;(corps.material as MeshStandardMaterial).color.set(['#C9A0D6', '#A77BC4', '#8E6AB8', '#6C86C4', '#3A6FB0'][k])
-      queue.visible = st > 3.6
-      queue.position.set(-Math.cos(a) * 0.28, -Math.sin(a) * 0.28, 0)
-      queue.rotation.z = a - Math.PI / 2
+    const k = Math.floor(st)
+    // nombre de cellules filles : 1, puis 2 après la méiose I, 4 après la méiose II
+    const filles = st < 1.85 ? 1 : st < 2.25 ? 2 : 4
+    const lib = lisse(4.45, 4.95, st) // libération dans la lumière
+    g.children.forEach((c, i) => {
+      const lignee = i % N, f = Math.floor(i / N)
+      const a0 = (lignee / N) * Math.PI * 2 + 0.13
+      c.visible = f < filles
+      if (!c.visible) return
+      const ecart = filles === 1 ? 0 : (f - (filles - 1) / 2) * 0.09
+      const r = 1.56 - 1.06 * lisse(0, 4.4, st) - 0.42 * lib
+      const a = a0 + ecart * (1 + 0.6 * lib) + lib * 0.1 * Math.sin(t * 3 + i)
+      c.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.16 + (f % 2) * 0.05)
+      c.rotation.z = a
+      const corps = c.children[0] as Mesh, noyau = c.children[1] as Mesh, queue = c.children[2] as Mesh
+      const tailles = [0.12, 0.19, 0.14, 0.085, 0.06]
+      const tt = tailles[k] + (tailles[Math.min(4, k + 1)] - tailles[k]) * (st - k)
+      const allong = lisse(3.1, 4.1, st)
+      // le corps cellulaire se réduit quand la spermatide s'allonge (le cytoplasme est éliminé)
+      corps.scale.set(tt * (1 + 0.4 * allong), tt * (1 - 0.35 * allong), tt)
+      corps.visible = st < 4.3
+      ;(corps.material as MeshStandardMaterial).color.set(['#C59BDD', '#A77BC4', '#8E6AB8', '#6C86C4', '#3A6FB0'][k])
+      // le noyau se compacte en tête allongée, pointée vers la paroi
+      noyau.position.set(0.02 * allong, 0, tt * 0.4 * (1 - allong))
+      noyau.scale.set(tt * (0.6 + 0.55 * allong), tt * (0.6 - 0.25 * allong), tt * (0.6 - 0.2 * allong))
+      ;(noyau.material as MeshStandardMaterial).color.set(allong > 0.5 ? '#21457A' : ['#5B3D86', '#4E2F78', '#45306E', '#2F4F8C', '#21457A'][k])
+      // le flagelle pousse vers la lumière puis bat
+      queue.visible = st > 3.4
+      const lq = 0.5 * lisse(3.4, 4.3, st)
+      queue.scale.set(1, Math.max(0.01, lq), 1)
+      queue.position.set(-lq / 2 - 0.05, 0, 0)
+      queue.rotation.z = Math.PI / 2 + lib * 0.25 * Math.sin(t * 8 + i)
     })
   })
+
   return (
     <group position={[0, 0.3, 0]}>
-      {/* la paroi du tube et sa membrane basale */}
-      <mesh><torusGeometry args={[1.75, 0.1 + 0.1 * fibrose, 16, 64]} /><meshStandardMaterial ref={paroi} color="#D8B7A8" roughness={0.6} /></mesh>
-      <mesh position={[0, 0, -0.08]}><circleGeometry args={[1.7, 64]} /><meshStandardMaterial color={new Color('#F6EBE4').lerp(new Color('#E6D6D6'), fibrose)} roughness={0.8} /></mesh>
-      {/* les cellules de Sertoli : des colonnes de la base vers la lumière */}
-      {Array.from({ length: 10 }).map((_, i) => {
-        const a = (i / 10) * Math.PI * 2 + 0.15
-        return (
-          <mesh key={i} position={[Math.cos(a) * 1.05, Math.sin(a) * 1.05, -0.02]} rotation={[0, 0, a]} scale={[0.55, 0.1, 0.05]}>
-            <sphereGeometry args={[1, 16, 10]} /><meshStandardMaterial color="#EBD3C3" roughness={0.6} />
-          </mesh>
-        )
-      })}
-      {/* les cellules de Leydig, entre les tubes : elles font la testostérone */}
-      {[[2.3, 0.8], [-2.2, -0.9], [0.6, -2.3], [-0.9, 2.25]].map(([x, y], i) => (
-        <mesh key={i} position={[x, y, 0]}><sphereGeometry args={[0.16, 14, 10]} /><meshStandardMaterial color="#E39C2E" /></mesh>
-      ))}
-      {/* les autres générations, pâles : dans un tube, toutes les étapes coexistent, en couches de la paroi vers la lumière
-          (une nouvelle génération démarre environ tous les 16 jours : Heller et Clermont 1963) */}
-      {arret > 0 && fibrose < 0.5 && [
-        { r: 1.55, n: 22, t: 0.13, c: '#E4D3EA', k: 1 },
-        { r: 1.27, n: 16, t: 0.17, c: '#DCCBE6', k: 2 },
-        { r: 0.98, n: 22, t: 0.1, c: '#D3DDEF', k: 4 },
-        { r: 0.74, n: 20, t: 0.065, c: '#C6D5EC', k: 5 },
-      ].filter((g) => g.k <= arret).map((g, gi) => Array.from({ length: g.n }).map((_, i) => {
-        const a = (i / g.n) * Math.PI * 2 + gi * 0.4
-        return <mesh key={gi + '-' + i} position={[Math.cos(a) * g.r, Math.sin(a) * g.r, -0.03]} scale={g.k === 5 ? [g.t, g.t * 1.6, g.t] : g.t} rotation={[0, 0, a + Math.PI / 2]}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color={g.c} roughness={0.6} /></mesh>
-      }))}
-      {/* la barrière hémato-testiculaire : les jonctions serrées entre cellules de Sertoli, près de la base */}
-      <mesh position={[0, 0, 0.01]}><torusGeometry args={[1.42, 0.012, 6, 96]} /><meshStandardMaterial color="#8E6AB8" transparent opacity={0.7} /></mesh>
-      {titres && <Titres items={[
-        { pos: [-1.95, 1.3, 0], titre: 'Lame basale', sous: 'paroi du tube, cellules myoïdes' },
-        { pos: [1.75, -1.45, 0], titre: 'Barrière hémato-testiculaire', sous: 'jonctions entre cellules de Sertoli' },
-        { pos: [0.05, 0.05, 0.2], titre: 'Lumière du tube', sous: 'les spermatozoïdes y sont libérés' },
-        { pos: [2.3, 1.15, 0], titre: 'Cellules de Leydig', sous: 'entre les tubes : testostérone' },
-        { pos: [-1.1, -1.9, 0], titre: 'En couleur : la cohorte suivie', sous: 'en pâle : les générations suivantes et précédentes' },
-      ]} />}
-      <group ref={cohorte}>
-        {Array.from({ length: N * 2 }).map((_, i) => (
-          <group key={i}>
-            <mesh><sphereGeometry args={[1, 14, 10]} /><meshStandardMaterial color="#C9A0D6" /></mesh>
-            <mesh><cylinderGeometry args={[0.012, 0.006, 0.45, 5]} /><meshStandardMaterial color="#3A6FB0" /></mesh>
-          </group>
-        ))}
+      <group ref={tranche} rotation={[-0.18, 0, 0]}>
+        {/* la paroi : membrane basale, cellules myoïdes ; elle s'épaissit dans la fibrose */}
+        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[RB + paroi, RB + paroi, EP, 96, 1, true]} /><meshPhysicalMaterial color={new Color('#D9B3A4').lerp(new Color('#CBC4B8'), fibrose)} roughness={0.55} side={DoubleSide} /></mesh>
+        <mesh position={[0, 0, EP / 2]}><ringGeometry args={[RB, RB + paroi, 96]} /><meshPhysicalMaterial color={new Color('#E7C6B8').lerp(new Color('#D8D1C6'), fibrose)} roughness={0.6} side={DoubleSide} /></mesh>
+        <mesh position={[0, 0, EP / 2 + 0.002]}><ringGeometry args={[RB - 0.012, RB + 0.012, 96]} /><meshStandardMaterial color="#B98575" /></mesh>
+        {Array.from({ length: 16 }, (_, i) => {
+          const a = (i / 16) * Math.PI * 2 + 0.2
+          return <mesh key={`m${i}`} position={[Math.cos(a) * (RB + paroi * 0.55), Math.sin(a) * (RB + paroi * 0.55), EP / 2 + 0.01]} rotation={[0, 0, a + Math.PI / 2]} scale={[0.22, 0.03, 0.03]}><sphereGeometry args={[1, 12, 8]} /><meshStandardMaterial color="#B87C6C" /></mesh>
+        })}
+        {/* le fond de la tranche : le cytoplasme des cellules de Sertoli qui remplit l'épithélium */}
+        <mesh position={[0, 0, -EP / 2]}><ringGeometry args={[RL, RB, 96]} /><meshPhysicalMaterial color={couleurEpi} roughness={0.8} side={DoubleSide} /></mesh>
+        <mesh position={[0, 0, -EP / 2 + 0.01]}><circleGeometry args={[RL, 48]} /><meshStandardMaterial color="#FBF4EF" /></mesh>
+        {/* les cellules de Sertoli : des colonnes de la base à la lumière, noyau clair près de la base */}
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * Math.PI * 2 + 0.38
+          const h = RB - RL - 0.15
+          const rm = RL + 0.1 + h / 2
+          return (
+            <group key={`s${i}`} rotation={[0, 0, a]}>
+              <mesh position={[rm, 0, -0.06]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.045, 0.13, h, 12]} /><meshPhysicalMaterial color="#F1DCCD" roughness={0.6} transparent opacity={0.92} /></mesh>
+              <mesh position={[RB - 0.32, 0, 0.02]} scale={[0.13, 0.08, 0.07]}><sphereGeometry args={[1, 14, 10]} /><meshStandardMaterial color="#D9C2B5" /></mesh>
+              <mesh position={[RB - 0.32, 0, 0.09]} scale={0.022}><sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#6F4E44" /></mesh>
+            </group>
+          )
+        })}
+        {/* les générations qui coexistent, en couches de la base vers la lumière (en pâle) */}
+        <Couche visible={germes && arret >= 1} n={40} r={1.58} dr={0.08} taille={0.095} couleur="#DCC6EA" noyau="#6B4E98" tn={0.62} graine={1} />
+        <Couche visible={germes && arret >= 2} n={26} r={1.3} dr={0.14} taille={0.15} couleur="#D6C2EA" noyau="#8466B4" tn={0.62} graine={2} />
+        <Couche visible={germes && arret >= 4} n={50} r={0.98} dr={0.14} taille={0.07} couleur="#CAD8F0" noyau="#4F70AE" tn={0.55} graine={3} />
+        <Couche visible={germes && arret >= 5} n={48} r={0.66} dr={0.1} taille={0.07} allonge={1.9} couleur="#BFD0EC" noyau="#2E5596" tn={0.7} decal={0.35} graine={4} />
+        {germes && arret >= 5 && queues.map((q, i) => <mesh key={`q${i}`} geometry={q.geo}><meshStandardMaterial color="#8FA6CC" /></mesh>)}
+        {/* la barrière hémato-testiculaire : les jonctions serrées entre cellules de Sertoli, au-dessus des spermatogonies */}
+        <mesh position={[0, 0, EP / 2 - 0.02]}><torusGeometry args={[1.44, 0.01, 6, 120]} /><meshStandardMaterial color="#8E6AB8" transparent opacity={0.8} /></mesh>
+
+        {/* la cohorte suivie */}
+        <group ref={cohorte}>
+          {Array.from({ length: N * 4 }).map((_, i) => (
+            <group key={i}>
+              <mesh><sphereGeometry args={[1, 18, 14]} /><meshPhysicalMaterial color="#C59BDD" roughness={0.35} clearcoat={0.4} emissive="#3A2550" emissiveIntensity={0.12} /></mesh>
+              <mesh><sphereGeometry args={[1, 14, 10]} /><meshStandardMaterial color="#5B3D86" roughness={0.3} /></mesh>
+              <mesh><cylinderGeometry args={[0.008, 0.004, 1, 5]} /><meshStandardMaterial color="#3A6FB0" /></mesh>
+            </group>
+          ))}
+        </group>
       </group>
+
+      {/* l'interstitium : capillaires et cellules de Leydig */}
+      {capillaires.map((c, i) => (
+        <group key={`c${i}`}>
+          <mesh geometry={c.geo}><meshPhysicalMaterial color="#B83A35" roughness={0.4} clearcoat={0.4} /></mesh>
+          {Array.from({ length: 4 }, (_, k) => (
+            <group key={k} position={[c.x + (hasard(i * 4 + k, 5) - 0.5) * 0.5, c.y + (hasard(i * 4 + k, 6) - 0.5) * 0.5, 0.1]}>
+              <mesh scale={0.13}><icosahedronGeometry args={[1, 1]} /><meshPhysicalMaterial color="#E9A53A" roughness={0.5} sheen={0.4} sheenColor="#FFE2A8" /></mesh>
+              <mesh scale={0.05} position={[0, 0, 0.1]}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color="#8A5A1E" /></mesh>
+            </group>
+          ))}
+        </group>
+      ))}
+
+      {titres && <Titres items={[
+        { pos: [-2.05, 1.35, 0], titre: 'Lame basale', sous: 'paroi du tube, cellules myoïdes' },
+        { pos: [1.85, -1.5, 0], titre: 'Barrière hémato-testiculaire', sous: 'jonctions entre cellules de Sertoli' },
+        { pos: [0.05, 0.05, 0.4], titre: 'Lumière du tube', sous: 'les spermatozoïdes y sont libérés' },
+        { pos: [2.45, 1.4, 0], titre: 'Cellules de Leydig', sous: 'entre les tubes, près des capillaires : testostérone' },
+        { pos: [-1.55, -1.95, 0], titre: 'En couleur : la cohorte suivie', sous: 'en pâle : les générations suivantes et précédentes' },
+        { pos: [-2.3, 0.1, 0], titre: 'Cellules de Sertoli', sous: 'de la paroi à la lumière, elles nourrissent la lignée' },
+      ]} />}
     </group>
   )
 }

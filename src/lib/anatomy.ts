@@ -86,6 +86,17 @@ export const ORGAN_LAYERS: Record<string, Layer[]> = {
     { name: 'Musculeuse (3 couches)', kind: 'muscle', cells: 'Myocytes lisses obliques, circulaires, longitudinaux' },
     { name: 'Séreuse', kind: 'épithélium', cells: 'Mésothélium' },
   ],
+  pancreas: [
+    { name: 'Capsule', kind: 'conjonctif', cells: 'Fine couche de tissu conjonctif qui sépare les lobules' },
+    { name: 'Acini (pancréas exocrine)', kind: 'épithélium', cells: 'Cellules acineuses chargées de grains de zymogène (trypsinogène, amylase, lipase) ; cellules centro-acineuses' },
+    { name: 'Canaux pancréatiques', kind: 'épithélium', cells: 'Cellules canalaires qui ajoutent le bicarbonate ; le canal principal rejoint le duodénum' },
+    { name: 'Îlots de Langerhans', kind: 'épithélium', cells: 'Cellules β (insuline), α (glucagon), δ (somatostatine), mélangées chez l’humain le long des capillaires' },
+  ],
+  vaisseaux: [
+    { name: 'Adventice', kind: 'conjonctif', cells: 'Fibroblastes, collagène, petits vaisseaux de la paroi (vasa vasorum), nerfs' },
+    { name: 'Média', kind: 'muscle', cells: 'Cellules musculaires lisses en couches, lames élastiques ; épaisse dans les artères, mince dans les veines' },
+    { name: 'Intima', kind: 'vasculaire', cells: 'Endothélium (une seule couche de cellules plates) posé sur sa lame basale ; seule tunique des capillaires' },
+  ],
   gonades: [
     { name: 'Tube séminifère', kind: 'épithélium', tissue: 'germinal', cells: 'Cellules de Sertoli, spermatogonies, spermatocytes, spermatides' },
     { name: 'Interstitium', kind: 'conjonctif', cells: 'Cellules de Leydig (testostérone), vaisseaux, macrophages' },

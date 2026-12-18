@@ -27,10 +27,11 @@ export interface Mitosis {
   noCyto?: boolean
 }
 
-export interface Particle { x: number; y: number; z: number; r: number; color: string; vx?: number; vy?: number; life?: number; kind?: string }
+export interface Particle { x: number; y: number; z: number; r: number; color: string; vx?: number; vy?: number; vz?: number; life?: number; kind?: string }
 
 /** Un segment : axone, gaine de myéline, prolongement, vaisseau. */
-export interface Link { ax: number; ay: number; bx: number; by: number; z?: number; r: number; color: string }
+/** `z` : profondeur du début ; `bz` : celle de la fin, si le segment traverse l'épaisseur (sinon `z`). */
+export interface Link { ax: number; ay: number; bx: number; by: number; z?: number; bz?: number; r: number; color: string }
 
 /** Un fond fixe : lame basale, lumière, capillaire, sinusoïde. */
 export interface Rect { x: number; y: number; w: number; h: number; z?: number; d?: number; color: string; opacity?: number; label?: string }
@@ -108,7 +109,7 @@ export interface SimModel {
 export function moveParticles(ps: Particle[], dt: number) {
   for (let i = ps.length - 1; i >= 0; i--) {
     const p = ps[i]
-    p.x += (p.vx ?? 0) * dt; p.y += (p.vy ?? 0) * dt
+    p.x += (p.vx ?? 0) * dt; p.y += (p.vy ?? 0) * dt; p.z += (p.vz ?? 0) * dt
     if (p.life !== undefined) { p.life -= dt; if (p.life <= 0) ps.splice(i, 1) }
   }
 }

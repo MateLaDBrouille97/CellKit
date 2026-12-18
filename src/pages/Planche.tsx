@@ -1,6 +1,6 @@
 import { useRetiens } from '@/lib/chemin'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ATELIERS_DE_LA_PLANCHE } from '@/lib/ateliers'
 import { Go, useCompact, V3Frame, V3Header, V3Legende, V3Panel, V3Strip, V3Suite, V3Vitesse } from '@/components/V3Shell'
 import { DUREES, facteurVitesse, useVitesse } from '@/lib/vitesse'
@@ -11,11 +11,12 @@ import { CortexOvarien } from '@/components/repro/Ovaire3D'
 import { Endometre3D } from '@/components/repro/Endometre3D'
 import { SceneSexe, expressionSexe } from '@/components/repro/Scenes'
 import { TubeSeminifere } from '@/components/repro/Masculin3D'
-import { SceneDoubleFecondationLis, SceneFruitLis, SceneSacLis } from '@/components/repro/Plantes3D'
-import { SceneDivisionsVivante, SceneFecondationVivante, SceneSexualiteVivante } from '@/components/repro/Vivant'
+import { SceneBiofilm, SceneBourgeonnement, SceneConjugaison, SceneDivisionBacterie, SceneMycelium, SceneSporesChampignon } from '@/components/repro/PlanchesMicrobes'
+import { SceneDoubleFecondationPistil, ScenePollenAnthere, SceneFruit, SceneSacOvule, SceneSexualite } from '@/components/repro/PlanchesVegetales'
+import { SceneDivisionsVivante, SceneFecondationVivante } from '@/components/repro/Vivant'
 import { FEUILLETS, ORGANES, SceneDifferenciation, type Feuillet } from '@/components/repro/Differenciation'
 import { CorpsDoliprane, CorpsVaccin, LEGENDE_DOLIPRANE, LEGENDE_VACCIN, SceneDoliprane, SceneVaccin } from '@/components/trajets/Trajets'
-import { SceneImplantation, SceneOvocytes, ScenePollen, SceneSac, reserve } from '@/components/repro/Scenes2'
+import { SceneImplantation, SceneOvocytes, reserve } from '@/components/repro/Scenes2'
 import { useGo } from '@/lib/transition'
 import { organOf, route } from '@/lib/descent'
 import { REPRODUCTION, plancheOf, planchesOf } from '@/lib/planches'
@@ -39,9 +40,11 @@ export function Planche() {
   const [jour, setJour] = useState(14)
   const jourRef = useRef(14)
   const [lecture, setLecture] = useState(false)
-  const [foyers, setFoyers] = useState(p.id === 'endometriose')
+  // ?foyers=1 : le cycle avec les foyers d'endométriose (lien depuis la page de la pathologie)
+  const [params] = useSearchParams()
+  const [foyers, setFoyers] = useState(p.id === 'endometriose' || params.get('foyers') === '1')
   useEffect(() => { jourRef.current = jour }, [jour])
-  useEffect(() => { setFoyers(p.id === 'endometriose') }, [p.id])
+  useEffect(() => { setFoyers(p.id === 'endometriose' || params.get('foyers') === '1') }, [p.id, params])
   const vitesse = useVitesse()
   useEffect(() => {
     if (!lecture) return
@@ -140,11 +143,17 @@ export function Planche() {
               </>)}
               {p.id === 'spermatogenese' && <group scale={0.85}><TubeSeminifere v={valRef} /></group>}
               {p.id === 'implantation' && <SceneImplantation v={valRef} egaree={sry} />}
-              {p.id === 'pollen' && <ScenePollen v={valRef} />}
-              {p.id === 'sac-embryonnaire' && (sry ? <SceneSacLis v={valRef} /> : <SceneSac v={valRef} />)}
-              {p.id === 'double-fecondation' && <SceneDoubleFecondationLis v={valRef} />}
-              {p.id === 'fruit' && <SceneFruitLis v={valRef} graines={sry} />}
-              {p.id === 'sexualites' && <SceneSexualiteVivante v={valRef} sexuee={sry} />}
+              {p.id === 'pollen' && <ScenePollenAnthere v={valRef} />}
+              {p.id === 'sac-embryonnaire' && <SceneSacOvule v={valRef} lis={sry} />}
+              {p.id === 'double-fecondation' && <SceneDoubleFecondationPistil v={valRef} />}
+              {p.id === 'fruit' && <SceneFruit v={valRef} graines={sry} />}
+              {p.id === 'sexualites' && <SceneSexualite v={valRef} sexuee={sry} />}
+              {p.id === 'division-bacterienne' && <SceneDivisionBacterie v={valRef} />}
+              {p.id === 'conjugaison' && <SceneConjugaison v={valRef} />}
+              {p.id === 'biofilm-formation' && <SceneBiofilm v={valRef} />}
+              {p.id === 'bourgeonnement' && <SceneBourgeonnement v={valRef} />}
+              {p.id === 'spores-champignon' && <SceneSporesChampignon v={valRef} />}
+              {p.id === 'croissance-hyphe' && <SceneMycelium v={valRef} />}
             </group>
           </Stage3D>
         ) : (
@@ -379,6 +388,66 @@ interface Reglage { inter?: { label: string; defaut: boolean }; nom: string; min
 const valRepere = (r: Reglage, i: number) => r.valeurs?.[i] ?? r.min + (i / Math.max(1, r.reperes.length - 1)) * (r.max - r.min)
 
 const REGLAGES: Record<string, Reglage> = {
+  'division-bacterienne': {
+    nom: 'Étape', min: 0, max: 4, depart: 0, reperes: ['née', 'réplication', 'séparation', 'anneau FtsZ', 'deux cellules'],
+    etape: (s) => s < 0.7 ? 0 : s < 1.9 ? 1 : s < 2.6 ? 2 : s < 3.85 ? 3 : 4,
+    lit: (s) => ['née', 'réplication', 'séparation', 'anneau FtsZ', 'deux cellules'][Math.min(4, Math.floor(s + 0.001))],
+    phrase: (s) => s < 0.7 ? 'Une E. coli juste née : un seul chromosome circulaire, replié dans le cytoplasme. Pas de noyau.'
+      : s < 1.9 ? 'La réplication part d’une seule origine, oriC (en vert), et avance dans les deux sens autour du cercle ; la cellule s’allonge.'
+      : s < 2.6 ? 'Les deux copies s’écartent, chacune vers une moitié de la cellule.'
+      : s < 3.85 ? 'La protéine FtsZ s’assemble en anneau au milieu (Bi et Lutkenhaus 1991) ; les protéines Min, qui vont et viennent d’un pôle à l’autre, l’empêchent de se former près des pôles. L’anneau se resserre et la paroi se construit.'
+      : 'Deux cellules filles identiques. En milieu riche, E. coli peut se diviser toutes les 20 minutes environ ; copier le chromosome prend plus longtemps (≈ 40 min), alors une nouvelle copie commence avant la fin de la précédente (Cooper et Helmstetter 1968).',
+  },
+  conjugaison: {
+    nom: 'Étape', min: 0, max: 4, depart: 0, reperes: ['deux cellules', 'pilus', 'contact', 'transfert', 'deux donneuses'],
+    etape: (s) => s < 0.7 ? 0 : s < 1.5 ? 1 : s < 2.5 ? 2 : s < 3.6 ? 3 : 4,
+    lit: (s) => ['deux cellules', 'pilus', 'contact', 'transfert', 'deux donneuses'][Math.min(4, Math.floor(s + 0.001))],
+    phrase: (s) => s < 0.7 ? 'Une donneuse porte le plasmide F (orange), un petit ADN circulaire en plus de son chromosome ; la receveuse n’en a pas.'
+      : s < 1.5 ? 'La donneuse sort un pilus sexuel et accroche la receveuse.'
+      : s < 2.5 ? 'Le pilus se rétracte et rapproche les deux cellules jusqu’au contact ; un pore s’ouvre entre elles.'
+      : s < 3.6 ? 'Une enzyme, la relaxase, coupe un brin du plasmide et l’accompagne à travers le pore : un seul brin passe.'
+      : 'Chaque cellule refait le brin complémentaire : la receveuse a le plasmide et devient donneuse à son tour. C’est ainsi que voyagent, entre autres, les résistances aux antibiotiques (Virolle et al. 2020).',
+  },
+  'biofilm-formation': {
+    nom: 'Étape', min: 0, max: 4, depart: 0, reperes: ['libres', 'adhésion', 'microcolonie', 'matrice', 'dispersion'],
+    etape: (s) => s < 1 ? 0 : s < 1.9 ? 1 : s < 2.8 ? 2 : s < 3.55 ? 3 : 4,
+    lit: (s) => ['libres', 'adhésion', 'microcolonie', 'matrice', 'dispersion'][Math.min(4, Math.floor(s + 0.001))],
+    phrase: (s) => s < 1 ? 'Des bactéries nagent librement.'
+      : s < 1.9 ? 'Certaines se posent sur une surface et s’y fixent.'
+      : s < 2.8 ? 'Elles se divisent sur place : des microcolonies.'
+      : s < 3.55 ? 'Elles fabriquent une matrice de polysaccharides, de protéines et d’ADN qui les colle à la surface et les protège (Flemming et Wingender 2010).'
+      : 'Des cellules se libèrent du sommet et repartent coloniser ailleurs : le cycle recommence.',
+  },
+  bourgeonnement: {
+    nom: 'Étape', min: 0, max: 4, depart: 0, reperes: ['mère', 'bourgeon', 'mitose', 'séparation', 'cicatrices'],
+    etape: (s) => s < 0.6 ? 0 : s < 2.1 ? 1 : s < 2.95 ? 2 : s < 3.6 ? 3 : 4,
+    lit: (s) => ['mère', 'bourgeon', 'mitose', 'séparation', 'cicatrices'][Math.min(4, Math.floor(s + 0.001))],
+    phrase: (s) => s < 0.6 ? 'Une levure de boulanger : un noyau, une grande vacuole, des mitochondries, une paroi épaisse.'
+      : s < 2.1 ? 'Un bourgeon pousse en un point de la mère, marqué par un anneau de septines ; l’actine y envoie des vésicules qui construisent la paroi.'
+      : s < 2.95 ? 'Le noyau s’étire à travers le col : chez la levure, la mitose se fait sans que l’enveloppe du noyau disparaisse.'
+      : s < 3.6 ? 'Une cloison se forme au col ; la fille, plus petite que sa mère, se détache.'
+      : 'Chaque fille laisse une cicatrice sur la mère. Une levure ne bourgeonne qu’un nombre limité de fois, quelques dizaines (Mortimer et Johnston 1959) : c’est un modèle du vieillissement.',
+  },
+  'spores-champignon': {
+    nom: 'Étape', min: 0, max: 4, depart: 0, reperes: ['lames', 'fusion', 'méiose', 'spores', 'envol'],
+    etape: (s) => s < 1 ? 0 : s < 2 ? 1 : s < 3 ? 2 : s < 3.6 ? 3 : 4,
+    lit: (s) => ['lames', 'fusion', 'méiose', 'spores', 'envol'][Math.min(4, Math.floor(s + 0.001))],
+    phrase: (s) => s < 1 ? 'Sous le chapeau, les lames sont tapissées de basides. Chacune contient deux noyaux, un de chaque parent, hérités du mycélium.'
+      : s < 2 ? 'Les deux noyaux fusionnent : la baside devient la seule cellule diploïde du cycle.'
+      : s < 3 ? 'La méiose donne quatre noyaux haploïdes, tous différents.'
+      : s < 3.6 ? 'Quatre stérigmates poussent au sommet ; chaque noyau migre dans une spore.'
+      : 'Une goutte d’eau, la goutte de Buller, gonfle à la base de la spore, fusionne avec une autre et la catapulte (Fischer et al. 2010). La spore tombe entre les lames et le vent l’emporte.',
+  },
+  'croissance-hyphe': {
+    nom: 'Étape', min: 0, max: 4, depart: 0, reperes: ['spore', 'germination', 'pointe', 'ramifications', 'réseau'],
+    etape: (s) => s < 1 ? 0 : s < 1.8 ? 1 : s < 2.4 ? 2 : s < 3.4 ? 3 : 4,
+    lit: (s) => ['spore', 'germination', 'pointe', 'ramifications', 'réseau'][Math.min(4, Math.floor(s + 0.001))],
+    phrase: (s) => s < 1 ? 'Une spore se pose sur un sol humide.'
+      : s < 1.8 ? 'Elle germe : un tube sort, le premier filament, l’hyphe.'
+      : s < 2.4 ? 'L’hyphe ne grandit que par sa pointe : des vésicules y convergent vers un centre organisateur, le Spitzenkörper, et livrent de quoi construire la paroi (Riquelme 2013).'
+      : s < 3.4 ? 'Derrière la pointe, des cloisons percées (septums) se forment ; l’hyphe se ramifie.'
+      : 'Des hyphes fusionnent entre elles : un réseau, le mycélium, qui explore le sol et partage ses ressources.',
+  },
   differenciation: {
     nom: 'Semaines après la fécondation', min: 1, max: 8, depart: 1, reperes: ['S1', 'S3', 'S5', 'S8'],
     valeurs: [1, 3, 5, 8],

@@ -277,6 +277,18 @@ export function MethodPage() {
             </a>
           </div>
         )}
+        {resultat && method?.photo && (
+          <figure className="mt-3 border-t border-hairline pt-3">
+            <div className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#B8431F]">Le vrai résultat</div>
+            <img src={method.photo.src} alt={method.photo.legende} loading="lazy" className="w-full rounded-[2px] border border-hairline" />
+            <figcaption className="mt-1.5 text-[11.5px] leading-snug text-ink-soft">
+              {method.photo.legende}
+              <span className="mt-1 block font-mono text-[10px] text-ink-faint">
+                <a href={method.photo.lien} target="_blank" rel="noreferrer" className="underline">{method.photo.auteur}</a> · {method.photo.licence}
+              </span>
+            </figcaption>
+          </figure>
+        )}
       </V3Panel>
 
       <V3Panel side="right" width={352}>

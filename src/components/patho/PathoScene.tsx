@@ -1,5 +1,6 @@
 import { Suspense, useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { Pancreas3D } from '@/components/organes/Organes3D'
 import { Titres } from '@/components/Parcours3D'
 import {
   BoxGeometry, CanvasTexture, CatmullRomCurve3, Color, InstancedMesh, RepeatWrapping, MeshStandardMaterial, Object3D, Euler, Vector3,
@@ -62,7 +63,7 @@ export interface Macro {
   zone?: { pos: [number, number, number][]; taille: number; sain: string; malade: string }
 }
 
-function OrganeLese({ organe, v, couleur, taille, macro = {} }: { organe: Organ; v: Pilote; couleur?: string; taille: (s: number) => number; macro?: Macro }) {
+export function OrganeLese({ organe, v, couleur, taille, macro = {} }: { organe: Organ; v: Pilote; couleur?: string; taille: (s: number) => number; macro?: Macro }) {
   const tout = useRef<Group>(null)
   const modele = useRef<Group>(null)
   const lesions = useRef<Group>(null)
@@ -159,7 +160,7 @@ function OrganeLese({ organe, v, couleur, taille, macro = {} }: { organe: Organ;
     <group ref={tout}>
       <group ref={modele}>
         <Suspense fallback={null}>
-          {organe.body ? <PeauBloc /> : <Organ3D {...isolated(organe)} size={2.6} spin={0} />}
+          {organe.body ? <PeauBloc /> : organe.key === 'pancreas' ? <group scale={0.62} position={[0, -0.2, 0]}><Pancreas3D noms={false} /></group> : organe.kind === 'bacterie' ? <group rotation={[0.8, 0, 0]}><Organ3D {...isolated(organe)} size={3.0} spin={0} /></group> : <Organ3D {...isolated(organe)} size={2.6} spin={0} />}
         </Suspense>
       </group>
       <group ref={lesions} visible={!!couleur && nb > 0}>
@@ -926,6 +927,23 @@ const TISSU_VU: Record<string, string> = {
   galle: 'Cellules du collet',
   nematode: 'Le cylindre central de la racine',
   botrytis: 'Les cellules d’un pétale',
+}
+
+/** Le tissu seul, pour les gabarits en bandes. */
+export function TissuPatho({ v, mode, variante, on, lesion }: { v: Pilote; mode: ModePatho; variante: string; on: Record<string, boolean>; lesion?: string }) {
+  const couleurClone = useMemo(() => new Color(lesion ?? '#B4472F').getStyle(), [lesion])
+  return (
+    <>
+      {mode === 'tumeur' && <Tumeur v={v} variante={variante} couleur={couleurClone} />}
+      {mode === 'inflammation' && <Inflammation v={v} variante={variante} on={on} />}
+      {mode === 'neuro' && <Neuro v={v} variante={variante} />}
+      {mode === 'canal' && <Canal v={v} variante={variante} on={on} />}
+      {mode === 'muscle' && <Muscle v={v} variante={variante} />}
+      {mode === 'kystes' && <Kystes v={v} variante={variante} />}
+      {mode === 'alveoles' && <Alveoles v={v} on={on} />}
+      {mode === 'sang' && <Sang v={v} variante={variante} on={on} />}
+    </>
+  )
 }
 
 export function PathoScene({ organe, v, mode, variante, on, lesion, taille, macro }:

@@ -259,3 +259,15 @@
 @media (prefers-reduced-motion: reduce) {
   .livre-barre-entre, .livre-ouvre, .livre-texte, .livre-modele, .livre-ombre, .livre-feuille-av, .livre-feuille-ar { animation: none; }
 }
+/* « Comprendre », en aperçu dans le bandeau du récit : seulement le premier bloc, sans son cadre */
+.ck-apercu > div:not(:first-child) { display: none; }
+.ck-apercu > div:first-child { margin: 0; border: 0; padding: 0; }
+.ck-apercu > div:first-child > div:first-child { display: none; }
+@media (max-width: 1023px) {
+  .v3-cadre > section[data-v3='strip'] { height: auto !important; }
+}
+/* la scène des pages Fonction (gabarit v3) : sur tablette et téléphone, elle vient juste sous l'en-tête */
+@media (max-width: 1023px) {
+  .v3-cadre > [data-v3='scene'] { order: 1; height: min(64dvh, 620px); min-height: 320px; }
+  .v3-cadre > [data-v3='scene'].v3-libre { height: auto; min-height: 0; }
+}
