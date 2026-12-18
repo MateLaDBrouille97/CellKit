@@ -9,7 +9,7 @@ import { RECIT } from '@/lib/recit'
 import { BandeauRecit, BlocRail, Fond, Rail, Repere, Scene } from '@/components/Gabarit'
 
 /** Les pages dont la scène gère sa propre mise en page (3D, encarts) : pas de calque d'illustration autour. */
-const PLEIN_CADRE = new Set(['battement', 'echanges', 'replication', 'transcription', 'traduction', 'gene', 'golgi', 'bacterie', 'lobule', 'transit', 'artere', 'estomac'])
+const PLEIN_CADRE = new Set(['battement', 'echanges', 'stomates', 'seves', 'replication', 'transcription', 'traduction', 'gene', 'golgi', 'bacterie', 'lobule', 'transit', 'artere', 'estomac'])
 import { facteurVitesse, useVitesse } from '@/lib/vitesse'
 
 

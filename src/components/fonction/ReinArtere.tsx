@@ -5,6 +5,7 @@ import { Box3, BufferAttribute, CatmullRomCurve3, Mesh, MeshStandardMaterial, Ve
 import { Stage3D } from '@/components/Stage3D'
 import { tissueMaterial } from '@/components/Organ3D'
 import { Amorce, Etiquette, Lueur } from '@/components/cortex/Cortex3D'
+import { Glomerule3D } from '@/components/fonction/Rein3D'
 
 /**
  * L'artère rénale, jusqu'au filtre (planche R2 « Rein-artere ») : le rein réel,
@@ -105,27 +106,6 @@ function Rein({ etape, t }: { etape: number; t: number }) {
   )
 }
 
-/** Le glomérule, entre deux artérioles : la pression y pousse le plasma dans le tube. */
-function Glomerule({ etape, t }: { etape: number; t: number }) {
-  const actif = etape >= 5
-  return (
-    <svg viewBox="0 0 400 230" className="h-auto w-full" role="img" aria-label="Un glomérule : l’artériole afférente entre, la pelote de capillaires filtre le plasma dans la capsule de Bowman, l’artériole efférente sort.">
-      <path d="M30 70 L150 100" stroke="#C62A22" strokeWidth="14" strokeLinecap="round" />
-      <path d="M150 140 L40 175" stroke="#A2342B" strokeWidth="9" strokeLinecap="round" />
-      <circle cx="210" cy="120" r="78" fill="#FBF6EF" stroke="#151A1A" strokeWidth="2" />
-      {[[190, 100], [212, 92], [232, 108], [200, 124], [222, 132], [184, 132], [208, 150]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="15" fill={i % 2 ? '#C9473C' : '#B23A30'} stroke="#7A1E12" />)}
-      <path d="M286 120 L376 120" stroke="#EDD9B4" strokeWidth="16" strokeLinecap="round" />
-      {actif && [0, 1, 2, 3, 4].map((k) => { const f = (t * 0.7 + k / 5) % 1; return <circle key={k} cx={240 + f * 130} cy={112 + (k % 3) * 8} r="4" fill="#E2B23A" /> })}
-      <g fontSize="12.5" fill="#151A1A">
-        <text x="16" y="58">artériole afférente (large)</text>
-        <text x="16" y="200">artériole efférente (étroite)</text>
-        <text x="290" y="104">vers le tubule</text>
-        <text x="150" y="222" fill="#4A514E">capsule de Bowman</text>
-      </g>
-    </svg>
-  )
-}
-
 function Carte({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 rounded-[3px] border border-hairline bg-canvas px-4 pb-3 pt-3 shadow-[0_2px_10px_rgba(21,26,26,0.06)]">
@@ -135,7 +115,7 @@ function Carte({ titre, children }: { titre: string; children: ReactNode }) {
   )
 }
 
-export function ReinArtere({ etape, t, cadre }: { etape: number; t: number; cadre: (n: ReactNode) => ReactNode }) {
+export function ReinArtere({ etape, t }: { etape: number; t: number; cadre?: (n: ReactNode) => ReactNode }) {
   return (
     <div className="relative flex h-full w-full gap-4 max-[1023px]:flex-col">
       <div className="relative min-h-[360px] min-w-0 flex-[1.1] max-[1023px]:h-[380px] max-[1023px]:flex-none">
@@ -145,7 +125,11 @@ export function ReinArtere({ etape, t, cadre }: { etape: number; t: number; cadr
         <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[11px] text-ink-muted">3D · rein droit translucide ; l’arbre artériel se colore branche par branche</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 overflow-auto py-1">
-        <Carte titre="Zoom : un glomérule">{cadre(<Glomerule etape={etape} t={t} />)}</Carte>
+        <Carte titre="Zoom : un glomérule">
+          <div className="relative h-[260px] w-full">
+            <Stage3D className="h-full w-full" shadows={false} margin={0.95} camera={[0.6, 0.5, 6]} controls maxDistance={20}><Glomerule3D actif={etape >= 5} /></Stage3D>
+          </div>
+        </Carte>
         <Carte titre="Le fait">
           <p className="text-[13px] leading-snug text-ink-soft">Les reins reçoivent environ <b className="text-ink">un cinquième</b> du sang pompé par le cœur, bien plus que leurs besoins : ce sang vient pour être filtré.</p>
         </Carte>
