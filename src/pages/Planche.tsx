@@ -1,6 +1,6 @@
 import { useRetiens } from '@/lib/chemin'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { ATELIERS_DE_LA_PLANCHE } from '@/lib/ateliers'
 import { Go, useCompact, V3Frame, V3Header, V3Legende, V3Panel, V3Strip, V3Suite, V3Vitesse } from '@/components/V3Shell'
 import { DUREES, facteurVitesse, useVitesse } from '@/lib/vitesse'
@@ -11,8 +11,8 @@ import { CortexOvarien } from '@/components/repro/Ovaire3D'
 import { Endometre3D } from '@/components/repro/Endometre3D'
 import { SceneSexe, expressionSexe } from '@/components/repro/Scenes'
 import { TubeSeminifere } from '@/components/repro/Masculin3D'
-import { SceneBiofilm, SceneBourgeonnement, SceneConjugaison, SceneDivisionBacterie, SceneMycelium, SceneSporesChampignon } from '@/components/repro/PlanchesMicrobes'
-import { SceneDoubleFecondationPistil, ScenePollenAnthere, SceneFruit, SceneSacOvule, SceneSexualite } from '@/components/repro/PlanchesVegetales'
+import { SceneBiofilm, SceneBourgeonnement, SceneConjugaison, SceneDivisionBacterie, SceneSporesChampignon } from '@/components/repro/PlanchesMicrobes'
+import { ScenePollenAnthere, SceneFruit, SceneSacOvule, SceneSexualite } from '@/components/repro/PlanchesVegetales'
 import { SceneDivisionsVivante, SceneFecondationVivante } from '@/components/repro/Vivant'
 import { FEUILLETS, ORGANES, SceneDifferenciation, type Feuillet } from '@/components/repro/Differenciation'
 import { CorpsDoliprane, CorpsVaccin, LEGENDE_DOLIPRANE, LEGENDE_VACCIN, SceneDoliprane, SceneVaccin } from '@/components/trajets/Trajets'
@@ -27,6 +27,12 @@ import { REPRODUCTION, plancheOf, planchesOf } from '@/lib/planches'
  * féminin ou masculin, ou Fleur).
  */
 export function Planche() {
+  const { id } = useParams()
+  const fusion = plancheOf(id)?.vers
+  return fusion ? <Navigate to={fusion} replace /> : <PlancheSeule />
+}
+
+function PlancheSeule() {
   const { id } = useParams()
   const go = useGo()
   const p = plancheOf(id) ?? REPRODUCTION[0]
@@ -145,7 +151,6 @@ export function Planche() {
               {p.id === 'implantation' && <SceneImplantation v={valRef} egaree={sry} />}
               {p.id === 'pollen' && <ScenePollenAnthere v={valRef} />}
               {p.id === 'sac-embryonnaire' && <SceneSacOvule v={valRef} lis={sry} />}
-              {p.id === 'double-fecondation' && <SceneDoubleFecondationPistil v={valRef} />}
               {p.id === 'fruit' && <SceneFruit v={valRef} graines={sry} />}
               {p.id === 'sexualites' && <SceneSexualite v={valRef} sexuee={sry} />}
               {p.id === 'division-bacterienne' && <SceneDivisionBacterie v={valRef} />}
@@ -153,7 +158,6 @@ export function Planche() {
               {p.id === 'biofilm-formation' && <SceneBiofilm v={valRef} />}
               {p.id === 'bourgeonnement' && <SceneBourgeonnement v={valRef} />}
               {p.id === 'spores-champignon' && <SceneSporesChampignon v={valRef} />}
-              {p.id === 'croissance-hyphe' && <SceneMycelium v={valRef} />}
             </group>
           </Stage3D>
         ) : (
@@ -438,16 +442,6 @@ const REGLAGES: Record<string, Reglage> = {
       : s < 3.6 ? 'Quatre stérigmates poussent au sommet ; chaque noyau migre dans une spore.'
       : 'Une goutte d’eau, la goutte de Buller, gonfle à la base de la spore, fusionne avec une autre et la catapulte (Fischer et al. 2010). La spore tombe entre les lames et le vent l’emporte.',
   },
-  'croissance-hyphe': {
-    nom: 'Étape', min: 0, max: 4, depart: 0, reperes: ['spore', 'germination', 'pointe', 'ramifications', 'réseau'],
-    etape: (s) => s < 1 ? 0 : s < 1.8 ? 1 : s < 2.4 ? 2 : s < 3.4 ? 3 : 4,
-    lit: (s) => ['spore', 'germination', 'pointe', 'ramifications', 'réseau'][Math.min(4, Math.floor(s + 0.001))],
-    phrase: (s) => s < 1 ? 'Une spore se pose sur un sol humide.'
-      : s < 1.8 ? 'Elle germe : un tube sort, le premier filament, l’hyphe.'
-      : s < 2.4 ? 'L’hyphe ne grandit que par sa pointe : des vésicules y convergent vers un centre organisateur, le Spitzenkörper, et livrent de quoi construire la paroi (Riquelme 2013).'
-      : s < 3.4 ? 'Derrière la pointe, des cloisons percées (septums) se forment ; l’hyphe se ramifie.'
-      : 'Des hyphes fusionnent entre elles : un réseau, le mycélium, qui explore le sol et partage ses ressources.',
-  },
   differenciation: {
     nom: 'Semaines après la fécondation', min: 1, max: 8, depart: 1, reperes: ['S1', 'S3', 'S5', 'S8'],
     valeurs: [1, 3, 5, 8],
@@ -555,16 +549,6 @@ const REGLAGES: Record<string, Reglage> = {
         : s < 3 ? 'Trois dégénèrent ; une seule survit, la plus éloignée du micropyle (type Polygonum, celui d’Arabidopsis et de la majorité des plantes à fleurs).'
         : s < 3.9 ? 'Trois mitoses sans division de la cellule : 2, puis 4, puis 8 noyaux.'
         : 'Le sac embryonnaire : 7 cellules, 8 noyaux, tous haploïdes. Au micropyle, l’oosphère (rouge) entre deux synergides (bleu) ; au centre, la cellule centrale à deux noyaux polaires (orange) ; en haut, trois antipodes.'),
-  },
-  'double-fecondation': {
-    nom: 'Déroulement', min: 0, max: 1, depart: 0, reperes: ['pollinisation', 'tube', 'arrivée', 'fécondations'],
-    valeurs: [0, 0.3, 0.78, 1],
-    etape: (v) => v < 0.1 ? 0 : v < 0.7 ? 1 : v < 0.85 ? 2 : 3,
-    lit: (v) => `${Math.round(v * 100)} %`,
-    phrase: (v) => v < 0.1 ? 'Le grain de pollen se pose sur le stigmate et germe.'
-      : v < 0.7 ? 'Plusieurs tubes polliniques font la course. Chez le lis, le style est creux : ils glissent le long de son canal, collés à une matrice sécrétée par ses cellules, et emportent les deux gamètes mâles.'
-      : v < 0.85 ? 'Il entre dans l’ovule par le micropyle et libère les deux gamètes.'
-      : 'Double fécondation : un gamète féconde l’oosphère (l’embryon, 2n), l’autre la cellule centrale (l’albumen, qui nourrira l’embryon). L’albumen est 3n chez la plupart des plantes, 5n chez le lis.',
   },
   fruit: {
     inter: { label: 'Les ovules ont été fécondés', defaut: true },

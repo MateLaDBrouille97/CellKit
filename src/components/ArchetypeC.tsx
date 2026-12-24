@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { entry } from '@/lib/catalog'
 import { view, type CPage } from '@/lib/archetypeC'
+import { KitVivant } from '@/components/kits/KitVivant'
 import { Bench, Scene, Under } from '@/components/Bench'
 import {
   Bar,
@@ -78,16 +79,7 @@ export function ArchetypeC({ page }: { page: CPage }) {
       }
       scene={
         <Scene tag={page.sceneTag(v)} readout={`affinité ${v.aff} %`} readoutHot={v.bound}>
-          <img
-            src={meta.image!}
-            alt={meta.alt}
-            className="max-h-[80%] max-w-[84%] object-contain transition-transform duration-500"
-            style={{
-              // L'emboîtement se voit : la pièce se rapproche de sa cible.
-              transform: `scale(${(0.86 + v.aff / 320).toFixed(3)})`,
-              opacity: v.bound ? 1 : 0.78,
-            }}
-          />
+          <KitVivant id={page.id} vue={{ c, aff: v.aff }} />
         </Scene>
       }
       under={

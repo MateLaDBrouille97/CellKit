@@ -259,11 +259,11 @@ export function Organ() {
             </div>
           </div>
         )}
-        {planchesOf(organ.key, appareil).length > 0 && (organ.key !== 'gonades' || appareil) && (
+        {planchesOf(organ.key, appareil).filter((q) => !q.vers).length > 0 && (organ.key !== 'gonades' || appareil) && (
           <div className="mt-4 border-t border-hairline pt-3">
             <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">Reproduction · planches</div>
             <div className="flex flex-col gap-1.5">
-              {planchesOf(organ.key, appareil).map((pl) => (
+              {planchesOf(organ.key, appareil).filter((q) => !q.vers).map((pl) => (
                 <Go key={pl.id} to={`/planche/${pl.id}`} dir="down" label={pl.titre}
                   className="block rounded-[2px] border border-hairline bg-canvas px-3 py-2 transition-colors hover:bg-well"
                   style={{ borderLeft: `3px solid ${pl.scene3d ? '#1E6B57' : '#C98A12'}` }}>

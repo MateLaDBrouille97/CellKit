@@ -313,7 +313,7 @@ export function Pathologie() {
         ) : reglage?.scene === 'sep' ? (
           <Sep3D stade={stade} />
         ) : reglage?.scene === 'arythmie' ? (
-          <Arythmie3D stade={stade} choc={!!on.choc} tissu={<Illustre><PathoSvg scene="arythmie" stade={stade} on={on} tissu /></Illustre>} />
+          <Arythmie3D stade={stade} choc={!!on.choc} ecg={<Illustre><PathoSvg scene="arythmie" stade={stade} on={on} /></Illustre>} />
         ) : scene2D ? (
           <Illustre><PathoSvg scene={reglage!.scene as 'sep' | 'arythmie'} stade={stade} on={on} /></Illustre>
         ) : reglage ? (
@@ -342,7 +342,7 @@ export function Pathologie() {
         )}
       </Scene>
 
-      <V3Header active="Organe" meta={<span className="font-mono text-[12px] text-ink-muted">{org?.name} · pathologie {rang + 1} / {voisines.length}</span>} />
+      <V3Header active="Organe" meta={<span className="font-mono text-[12px] text-ink-muted">{org?.name} · <span>pathologie</span> {rang + 1} / {voisines.length}</span>} />
 
       <Rail fil={['Organisme', org?.name ?? organe, 'Pathologie']} actif={2} titre={pa.nom}
         sources={reglage ? reglage.sources.map((so, k) => <span key={so.doi}>{k > 0 ? ' · ' : ''}<a href={`https://doi.org/${so.doi}`} target="_blank" rel="noreferrer" className="underline">{so.titre}</a></span>) : undefined}>

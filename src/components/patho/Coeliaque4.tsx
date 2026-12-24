@@ -184,40 +184,35 @@ function Corps({ e, regime }: { e: EtatCoeliaque; regime: boolean }) {
 
 /* ============================================================ la cellule */
 
+/** Un rendu Blender (outils/blender/dessins.py), centré en (x, y). */
+const Rendu = ({ nom, x, y, w, h, tourne = 0 }: { nom: string; x: number; y: number; w: number; h: number; tourne?: number }) => (
+  <image href={`/images/dessins/${nom}.webp`} x={x - w / 2} y={y - h / 2} width={w} height={h} transform={tourne ? `rotate(${tourne} ${x} ${y})` : undefined} />
+)
+
 function Cellule({ e }: { e: EtatCoeliaque }) {
   const f = (x: number) => x > 0.05
   const tue = e.immun > 0.6
   const phrase = !e.gluten && e.immun < 0.2 ? 'Sans gluten, rien ne déclenche la réaction : les entérocytes vivent leurs quelques jours et se renouvellent normalement.'
     : e.immun < 0.5 ? 'Des fragments du gluten résistent à la digestion et passent l’épithélium. La transglutaminase les modifie ; une cellule qui porte HLA-DQ2 les présente à un lymphocyte T.'
     : 'Le lymphocyte T activé entretient l’inflammation ; des plasmocytes fabriquent les anticorps anti-transglutaminase, et les lymphocytes de l’épithélium tuent des entérocytes.'
-  const ent = [30, 76, 122, 168, 214, 260]
   return (
     <div className="flex h-full items-center gap-4 max-[1023px]:flex-col max-[1023px]:items-stretch">
       <svg viewBox="0 0 330 130" className="h-full max-h-[140px] w-[330px] flex-none max-[1023px]:h-auto max-[1023px]:w-full" role="img" aria-label={phrase}>
         <rect x="0" y="0" width="330" height="22" fill="#F6EBD3" />
         <text x="4" y="14" fontSize={10} fill="#7A5A00">lumière de l’intestin</text>
-        {e.gluten && [60, 150, 240].map((x) => <path key={x} d={`M${x} 9 l6 -4 l6 4 l-6 4 z`} fill="#D9A23A" />)}
-        {/* les entérocytes, serrés par leurs jonctions */}
-        {ent.map((x, i) => {
-          const mort = tue && i === 2
-          return (
-            <g key={x}>
-              <rect x={x - 20} y={24} width={40} height={56} rx={5} fill={mort ? '#E8E1D8' : '#F3C9BE'} stroke={mort ? '#B9ADA6' : '#B4705E'} strokeDasharray={mort ? '4 3' : undefined} />
-              <path d={`M${x - 18} 24 v-3 M${x - 12} 24 v-3 M${x - 6} 24 v-3 M${x} 24 v-3 M${x + 6} 24 v-3 M${x + 12} 24 v-3 M${x + 18} 24 v-3`} stroke="#B4705E" strokeWidth={1.2} />
-              <ellipse cx={x} cy={58} rx={7} ry={5} fill="#6A4C93" opacity={mort ? 0.2 : 0.75} />
-            </g>
-          )
-        })}
+        {/* les entérocytes, serrés par leurs jonctions : un rendu Blender, sain puis atteint */}
+        {['epithelium_sain', 'epithelium_atteint'].map((n, i) => <image key={n} href={`/images/dessins/${n}.webp`} x="0" y="16" width="330" height="72" style={{ opacity: Number(tue === (i === 1)), transition: 'opacity 0.5s' }} />)}
+        {e.gluten && [130, 200, 270].map((x) => <Rendu key={x} nom="gluten" x={x} y={11} w={20} h={12} />)}
         {/* un fragment passe entre deux cellules, la transglutaminase le modifie */}
-        {e.gluten && <path d="M99 26 l5 -3 l5 3 l-5 3 z" fill="#D9A23A" />}
-        {e.gluten && <path d="M99 86 l5 -3 l5 3 l-5 3 z" fill="#B8431F" />}
-        {f(e.immun) && <circle cx="122" cy="90" r={6} fill="#5FAE5F" stroke="#2F6B3A" />}
+        {e.gluten && <Rendu nom="gluten" x={99} y={48} w={18} h={11} tourne={90} />}
+        {e.gluten && <Rendu nom="gluten_modifie" x={99} y={98} w={20} h={12} />}
+        {f(e.immun) && <Rendu nom="enzyme" x={118} y={97} w={20} h={20} />}
         {/* sous l'épithélium : la cellule qui présente (HLA-DQ2) et le lymphocyte T */}
-        {f(e.immun) && <g><circle cx="170" cy="104" r={11} fill="#E3B53E" stroke="#8C6A10" /><circle cx="198" cy="104" r={10} fill="#6FA8D6" stroke="#2C4A7A" /><path d="M181 104 h7" stroke="#151A1A" strokeWidth={1.5} /></g>}
-        {e.immun > 0.5 && <g fill="none" stroke="#B8431F" strokeWidth={1.4}>{[0, 1, 2].map((k) => <path key={k} d={`M${232 + k * 18} 118 v-8 m0 0 l-5 -5 m5 5 l5 -5`} />)}</g>}
+        {f(e.immun) && <g><Rendu nom="dendritique" x={166} y={106} w={38} h={38} /><Rendu nom="lymphocyte_bleu" x={194} y={106} w={30} h={30} /></g>}
+        {e.immun > 0.5 && [0, 1, 2].map((k) => <Rendu key={k} nom="anticorps" x={232 + k * 20} y={106} w={18} h={21} />)}
         {/* un lymphocyte intra-épithélial, violet, contre la cellule qu'il tue */}
-        {e.immun > 0.3 && <circle cx="140" cy="48" r={7} fill="#6A4C93" stroke="#3D2B5E" />}
-        <text x="4" y="126" fontSize={9.5} fill="#4A514E">entérocytes · lymphocytes · anticorps</text>
+        {e.immun > 0.3 && <Rendu nom="lymphocyte_violet" x={143} y={50} w={24} h={24} />}
+        <text x="4" y="126" fontSize={9.5} fill="#4A514E">entérocytes</text>
       </svg>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p className="text-[13px] leading-snug text-ink">{phrase}</p>

@@ -5,6 +5,8 @@ import { Box3, BufferAttribute, CatmullRomCurve3, Color, Mesh, MeshStandardMater
 import { Stage3D } from '@/components/Stage3D'
 import { tissueMaterial } from '@/components/Organ3D'
 import { Amorce, Etiquette } from '@/components/cortex/Cortex3D'
+import { horlogeMol } from './KitMolecules'
+import { ParoiEstomac } from './Tissus3D'
 
 /**
  * L'estomac (planche R2 « Estomac-organe ») : le modèle réel redécoupé en
@@ -113,28 +115,6 @@ function Estomac3D({ etape, t, survol }: { etape: number; t: number; survol: num
   )
 }
 
-/** La paroi en coupe : muqueuse et glandes, puis trois couches de muscle. */
-function Paroi({ etape, t }: { etape: number; t: number }) {
-  const serre = etape >= 2 ? 0.5 + 0.5 * Math.sin(t * 2.1) : 0
-  return (
-    <svg viewBox="0 0 420 200" className="h-auto w-full" role="img" aria-label="La paroi de l’estomac en coupe : muqueuse et glandes, puis trois couches de muscle, oblique, circulaire et longitudinale.">
-      <rect x="0" y="16" width="420" height="58" fill="#F2CFC2" />
-      {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${12 + i * 30} 16 L${12 + i * 30} 66 Q${18 + i * 30} 74 ${24 + i * 30} 66 L${24 + i * 30} 16`} fill="#E9B7A6" stroke="#C99A88" strokeWidth="1" />)}
-      <rect x="0" y="74" width="420" height="18" fill="#F7E9DF" />
-      <rect x="0" y="92" width="420" height="26" fill="#E1A08E" />
-      {Array.from({ length: 16 }, (_, i) => <line key={i} x1={i * 28} y1="94" x2={i * 28 + 22} y2="116" stroke="#C0392B" strokeWidth="3" opacity={0.6} />)}
-      <rect x="0" y="118" width="420" height={30 - 6 * serre} fill={serre > 0.5 ? '#D46A55' : '#E7A99A'} />
-      {Array.from({ length: 22 }, (_, i) => <ellipse key={i} cx={10 + i * 19} cy={133 - 3 * serre} rx={6} ry={11 - 3 * serre} fill="#C0392B" opacity={0.55} />)}
-      <rect x="0" y={148 - 6 * serre} width="420" height="24" fill="#E7A99A" />
-      {Array.from({ length: 10 }, (_, i) => <rect key={i} x={6 + i * 42} y={153 - 6 * serre} width="36" height="12" rx="6" fill="#D98A7A" opacity="0.8" />)}
-      <g fontSize="11.5" fill="#151A1A">
-        <text x="4" y="11">lumière · muqueuse et glandes</text>
-        <text x="4" y="190">muscles : oblique · circulaire · longitudinal ; trois couches pour malaxer</text>
-      </g>
-    </svg>
-  )
-}
-
 function Carte({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 rounded-[3px] border border-hairline bg-canvas px-4 pb-3 pt-3 shadow-[0_2px_10px_rgba(21,26,26,0.06)]">
@@ -144,7 +124,8 @@ function Carte({ titre, children }: { titre: string; children: ReactNode }) {
   )
 }
 
-export function Estomac({ etape, t, cadre }: { etape: number; t: number; cadre: (n: ReactNode) => ReactNode }) {
+export function Estomac({ etape, t }: { etape: number; t: number }) {
+  horlogeMol.t = t; horlogeMol.etape = etape
   const [survol, setSurvol] = useState(-1)
   return (
     <div className="relative flex h-full w-full gap-4 max-[1023px]:flex-col">
@@ -166,7 +147,7 @@ export function Estomac({ etape, t, cadre }: { etape: number; t: number; cadre: 
             ))}
           </ul>
         </Carte>
-        <Carte titre="La paroi en coupe">{cadre(<Paroi etape={etape} t={t} />)}</Carte>
+        <Carte titre="La paroi, couche par couche"><div className="relative h-[260px] w-full"><ParoiEstomac etape={etape} /></div></Carte>
       </div>
     </div>
   )

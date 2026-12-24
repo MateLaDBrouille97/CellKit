@@ -12,11 +12,13 @@ import { CelluleProximale, CellulesTransit, Enterocyte } from '@/components/fonc
 import { Link } from 'react-router-dom'
 import { Vector3 } from 'three'
 import { Illustre } from '@/components/d2/Illustre'
-import { Tube, Sphere, Globule, Cellule, Molecule, Etiquette, Bandeau, OmbreSol } from '@/components/d2/kit'
+import { Sphere, Cellule, Molecule, OmbreSol } from '@/components/d2/kit'
 import { Fourche3D, horlogeFourche } from '@/components/Fourche3D'
 import { Transcription3D } from '@/components/fonction/Transcription3D'
 import { Traduction3D } from '@/components/fonction/Traduction3D'
 import { GolgiMoleculaire3D } from '@/components/fonction/GolgiMoleculaire3D'
+import { FabriqueDuSang, GlandeGastrique, JonctionMotrice, LobuleHepatique, ThymusLobule } from '@/components/fonction/CorpsHumain3D'
+import { DoubleFecondation, HyphePointe, MarcheDesRacines, RacineCoupe, SansFleurPage } from '@/components/fonction/Plantes3D'
 import { horlogeMol } from '@/components/fonction/KitMolecules'
 import { COULEURS_NEPHRON, Nephron3D } from '@/components/fonction/Rein3D'
 import { VillositeVivante } from '@/components/fonction/VillositeVivante'
@@ -51,10 +53,7 @@ export interface Fonction {
 
 const INK = '#151A1A'
 const CORAIL = '#D4542A'
-const ROUGE = '#C8453A'
-const BLEU = '#2F7FC1'
 const JAUNE = '#E2B23A'
-const VERT = '#4E9A4E'
 const VIOLET = '#7B5EA7'
 
 const doi = (label: string, d: string): Source => ({ label, url: d.startsWith('http') ? d : `https://doi.org/${d}` })
@@ -78,17 +77,6 @@ const S = {
 
 const lerp = (a: number, b: number, f: number) => a + (b - a) * f
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
-/** Un point le long d'une ligne brisée, s entre 0 et 1. */
-function surChemin(pts: [number, number][], s: number): [number, number] {
-  const L: number[] = [0]
-  for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
-  const d = clamp(s) * L[L.length - 1]
-  let i = 1
-  while (i < L.length - 1 && L[i] < d) i++
-  const f = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1])
-  return [lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f)]
-}
-const poly = (pts: [number, number][]) => pts.map((q) => q.join(',')).join(' ')
 function Sec({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <div className="mt-4 border-t border-hairline pt-3">
@@ -97,88 +85,32 @@ function Sec({ titre, children }: { titre: string; children: ReactNode }) {
     </div>
   )
 }
-function Legende({ items }: { items: [string, string][] }) {
-  return (
-    <g fontSize="12" fill="#4A514E">
-      {items.map(([c, l], i) => (
-        <g key={l} transform={`translate(20 ${400 + i * 20})`}>
-          <circle cx="5" cy="-4" r="5" fill={c} /><text x="16" y="0">{l}</text>
-        </g>
-      ))}
-    </g>
-  )
-}
 
 // ------------------------------------------------------------------ 1 · le battement du cœur
 
 // ------------------------------------------------------------------ 2 · les échanges gazeux
 
-function VueEchanges({ etape, p, t, paroi }: VueProps & { paroi?: boolean }) {
-  const inspire = etape === 0 ? p : etape === 4 ? 1 - p : 1
-  // la paroi : cellules plates (type I), une cellule à surfactant (type II)
-  const plates = [20, 140, 260, 380, 500, 620]
+/** La paroi alvéole-capillaire : le rendu Blender (outils/blender/dessins.py), et par-dessus les gaz et les globules. */
+function ParoiAirSang({ etape, t }: VueProps) {
   return (
-    <svg viewBox={paroi ? '12 176 776 236' : '0 0 800 520'} className={paroi ? 'h-auto w-full' : 'h-full w-full'} role="img" aria-label={`Une alvéole et son capillaire, étape ${etape + 1} : oxygène vers le sang, CO₂ vers l’air.`}>
-      <defs>
-        <linearGradient id="ech-air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3F8FC" /><stop offset="1" stopColor="#CFE1F0" /></linearGradient>
-        <linearGradient id="ech-plasma" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#E9C4C8" /><stop offset="1" stopColor="#F6D3CE" /></linearGradient>
-        <marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill={INK} /></marker>
-      </defs>
-      {!paroi && <>
-      {/* 1 · le fait : on respire */}
-      <Bandeau x={20} y={20}>1 · LE FAIT : RESPIRER</Bandeau>
-      <g transform={`translate(100 74) scale(${0.9 + 0.12 * inspire}) translate(-100 -74)`}>
-        <Tube d="M100 30 V52 M100 52 C92 60 82 64 74 72 M100 52 C108 60 118 64 126 72" couleur="#D9B3A8" largeur={7} />
-        <path d="M70 68 C46 74 42 112 54 124 C66 134 88 130 94 120 C98 104 92 80 70 68 Z" fill="#E59A8E" stroke={INK} strokeWidth="2" />
-        <path d="M130 68 C154 74 158 112 146 124 C134 134 112 130 106 120 C102 104 108 80 130 68 Z" fill="#E59A8E" stroke={INK} strokeWidth="2" />
-      </g>
-      <path d={`M40 ${142 - 8 * inspire} Q100 ${126 - 8 * inspire} 160 ${142 - 8 * inspire}`} fill="none" stroke="#C0553E" strokeWidth="5" strokeLinecap="round" />
-      <text x="190" y="66" fontSize="14" fill={INK}>{etape === 4 ? 'Expiration : le diaphragme remonte, l’air vicié ressort.' : 'Inspiration : le diaphragme descend, l’air entre'}</text>
-      <text x="190" y="86" fontSize="14" fill={INK}>{etape === 4 ? 'Le sang repart chargé d’oxygène.' : 'jusqu’aux alvéoles ; le cœur droit y envoie le sang.'}</text>
-      {(etape === 0 || etape === 4) && <path d={etape === 0 ? 'M100 2 L100 24' : 'M100 24 L100 2'} stroke={INK} strokeWidth="2.5" markerEnd="url(#fl)" />}
-      </>}
-      {/* 2 · la paroi alvéole-capillaire */}
-      <Bandeau x={20} y={168}>2 · LA PAROI ALVÉOLE-CAPILLAIRE, MOINS D’UN MICROMÈTRE</Bandeau>
-      <rect data-brut x="16" y="178" width="768" height="104" rx="10" fill="url(#ech-air)" />
-      {!paroi && <text x="30" y="202" fontSize="15" fontWeight="600" fill="#2C4A7A">air alvéolaire</text>}
-      {!paroi && <text x="30" y="220" fontFamily="'Spline Sans Mono', monospace" fontSize="12" fill="#2C4A7A">O₂ ≈ 100 mmHg · CO₂ ≈ 40</text>}
-      {plates.map((x, i) => i === 3
-        ? <Cellule key={i} x={x + 60} y={290} w={70} h={34} couleur="#EBC7BE" noyau="milieu" motif="grains" r={10} />
-        : <g key={i} data-brut>
-            <path d={`M${x} 284 C${x + 30} 276 ${x + 90} 276 ${x + 120} 284 L${x + 120} 294 C${x + 90} 298 ${x + 30} 298 ${x} 294 Z`} fill="#E7BDB3" stroke="#B98F86" strokeWidth="0.8" />
-            <ellipse cx={x + 60} cy={287} rx="16" ry="4.5" fill="#7B5EA7" />
-          </g>)}
-      <rect data-brut x="16" y="298" width="768" height="3" fill="#B98F86" />
-      {[16, 176, 336, 496, 656].map((x) => <path key={x} data-brut d={`M${x} 301 C${x + 30} 305 ${x + 130} 305 ${x + 160} 301 L${x + 160} 308 L${x} 308 Z`} fill="#E3B6AE" stroke="#B98F86" strokeWidth="0.6" />)}
-      <rect data-brut x="16" y="308" width="768" height="104" rx="10" fill="url(#ech-plasma)" />
+    <svg viewBox="12 176 776 236" className="h-auto w-full" role="img" aria-label={`Une alvéole et son capillaire, étape ${etape + 1} : oxygène vers le sang, CO₂ vers l’air.`}>
+      <defs><linearGradient id="ech-air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3F8FC" /><stop offset="1" stopColor="#CFE1F0" /></linearGradient></defs>
+      <rect data-brut x="12" y="176" width="776" height="116" rx="8" fill="url(#ech-air)" />
+      <image href="/images/dessins/paroi_air_sang.webp" x="12" y="256" width="776" height="156" />
       {Array.from({ length: 8 }, (_, i) => {
         const s = (t * 0.06 + i / 8) % 1
         // le globule se charge d'oxygène en avançant, et vite : l'équilibre est atteint tôt
         const charge = etape >= 2 ? clamp(s * 3) : etape >= 1 ? clamp(s * 1.2) : 0
-        const r = Math.round(lerp(0x7e, 0xc6, charge)), g = Math.round(lerp(0x2f, 0x2a, charge)), b = Math.round(lerp(0x4e, 0x22, charge))
-        return <Globule key={i} x={30 + s * 740} y={350 + (i % 2) * 26} angle={(i % 3 - 1) * 8} couleur={`#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`} />
+        const x = 30 + s * 740, y = 344 + (i % 2) * 32
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${(i % 3 - 1) * 12})`}>
+            <image href="/images/dessins/globule_sombre.webp" x="-27" y="-20" width="54" height="40" />
+            <image href="/images/dessins/globule_rouge.webp" x="-27" y="-20" width="54" height="40" opacity={charge} />
+          </g>
+        )
       })}
-      {etape >= 1 && Array.from({ length: 5 }, (_, i) => {
-        const f = (t * 0.5 + i / 5) % 1
-        return <Molecule key={'o' + i} x={120 + i * 130} y={lerp(236, 352, f)} type="o2" />
-      })}
-      {etape >= 3 && Array.from({ length: 4 }, (_, i) => {
-        const f = (t * 0.45 + i / 4) % 1
-        return <Molecule key={'c' + i} x={185 + i * 150} y={lerp(352, 236, f)} type="co2" />
-      })}
-      {!paroi && <Etiquette x={470} y={290} tx={520} ty={240}>pneumocyte II : surfactant</Etiquette>}
-      {!paroi && <Etiquette x={680} y={287} tx={700} ty={258}>cellule plate (I)</Etiquette>}
-      {!paroi && <text x="30" y="402" fontSize="15" fontWeight="600" fill="#7A1E12">sang du capillaire →</text>}
-      {!paroi && <>
-      {/* 3 · la preuve : l'O₂ du sang le long du capillaire */}
-      <Bandeau x={20} y={436}>3 · LA PREUVE : L’O₂ DU SANG LE LONG DU CAPILLAIRE</Bandeau>
-      <rect data-brut x="16" y="446" width="768" height="70" rx="10" fill="#FBFAF7" stroke="rgba(21,26,26,0.15)" />
-      <line x1="60" y1="462" x2="770" y2="462" stroke="#3E7CB1" strokeDasharray="4 4" />
-      <text x="690" y="458" fontSize="12" fill="#2C4A7A">air : 100</text>
-      <Tube d="M60 506 C120 490 170 466 250 463 C360 462 560 462 770 462" couleur="#C62A22" largeur={6} opacite={etape >= 1 ? 1 : 0.3} />
-      <text x="66" y="500" fontSize="12" fill={INK}>entrée ≈ 40 mmHg</text>
-      <text x="280" y="488" fontSize="12.5" fill={INK}>équilibre atteint tôt, au repos</text>
-      </>}
+      {etape >= 1 && Array.from({ length: 5 }, (_, i) => <Molecule key={'o' + i} x={120 + i * 130} y={lerp(210, 344, (t * 0.5 + i / 5) % 1)} type="o2" />)}
+      {etape >= 3 && Array.from({ length: 4 }, (_, i) => <Molecule key={'c' + i} x={185 + i * 150} y={lerp(344, 210, (t * 0.45 + i / 4) % 1)} type="co2" />)}
     </svg>
   )
 }
@@ -224,7 +156,7 @@ function ChaineNephron(v: VueProps) {
         <Vue3D><Organe3D url="/models/organes/rein.glb" garder={['O_rein_Kidneyr', 'A_artere_Right', 'V_veine_Right']} etiquette="un néphron"
           loupe={(b) => new Vector3(b.min.x + (b.max.x - b.min.x) * 0.38, b.min.y + (b.max.y - b.min.y) * 0.62, b.max.z)} /></Vue3D>
       ) },
-      { titre: '2 · Un néphron', facteur: '× 10', legende: 'filtrer d’abord, puis reprendre presque tout', contenu: (
+      { titre: '2 · Un néphron', facteur: '× 10', legende: 'filtrer d’abord, puis reprendre presque tout', hauteurMobile: 560, contenu: (
         <div className="relative h-full w-full">
           <Stage3D className="h-full w-full" shadows={false} margin={0.94} camera={[0.3, 0.4, 12]} controls maxDistance={40}><Nephron3D etape={v.etape} /></Stage3D>
           <LegendeNephron etape={v.etape} />
@@ -235,7 +167,7 @@ function ChaineNephron(v: VueProps) {
           </div>
         </div>
       ) },
-      { titre: '3 · Une cellule du tubule proximal', facteur: '× 1 000', legende: 'c’est elle qui reprend le glucose', contenu: <Illustre><CelluleProximale t={v.t} /></Illustre> },
+      { titre: '3 · Une cellule du tubule proximal', facteur: '× 1 000', legende: 'c’est elle qui reprend le glucose', hauteurMobile: 470, contenu: <div className="h-full max-[1023px]:pt-10"><Illustre><CelluleProximale t={v.t} /></Illustre></div> },
     ]} />
   )
 }
@@ -244,8 +176,8 @@ function ChaineVillosite(v: VueProps) {
   return (
     <Chaine actif={v.etape === 2 ? 2 : 1} poids={[0.55, 1.45, v.etape === 2 ? 1.25 : 0.95]} niveaux={[
       { titre: '1 · L’intestin', legende: '≈ 6 m d’intestin grêle', contenu: <IntestinOrgane /> },
-      { titre: '2 · Villosités et cryptes', facteur: '× 1 000', legende: 'chaque cellule naît au fond de la crypte et monte jusqu’au sommet : 3 à 5 jours', contenu: <VillositeVivante etape={v.etape} /> },
-      { titre: '3 · Un entérocyte', facteur: '× 50', legende: 'la cellule qui absorbe', contenu: <Illustre><Enterocyte t={v.t} option={v.option} /></Illustre> },
+      { titre: '2 · Villosités et cryptes', facteur: '× 1 000', legende: 'chaque cellule naît au fond de la crypte et monte jusqu’au sommet : 3 à 5 jours', hauteurMobile: 440, contenu: <VillositeVivante etape={v.etape} /> },
+      { titre: '3 · Un entérocyte', facteur: '× 50', legende: 'la cellule qui absorbe', hauteurMobile: 470, contenu: <div className="h-full max-[1023px]:pt-10"><Illustre><Enterocyte t={v.t} option={v.option} /></Illustre></div> },
     ]} />
   )
 }
@@ -271,6 +203,8 @@ function ChaineTransit(v: VueProps) {
   )
 }
 
+const LobuleEnScene = (v: VueProps) => { horlogeMol.t = v.t; horlogeMol.p = v.p; horlogeMol.etape = v.etape; return <LobuleHepatique etape={v.etape} option={v.option} /> }
+
 function ChaineFoie(v: VueProps) {
   const hex = (cx: number, cy: number, R: number) => Array.from({ length: 6 }, (_, i) => `${cx + R * Math.cos((60 * i - 90) * Math.PI / 180)},${cy + R * Math.sin((60 * i - 90) * Math.PI / 180)}`).join(' ')
   const cases: [number, number][] = []
@@ -289,307 +223,16 @@ function ChaineFoie(v: VueProps) {
       </div>
       <Fleche facteur="× 50" />
       <Maillon titre="3 · Ce lobule, agrandi" actif style={{ flex: 1 }}>
-        <Illustre><VueLobule {...v} /></Illustre>
+        <LobuleEnScene {...v} />
       </Maillon>
     </div>
   )
 }
 
-function VueLobule({ etape, p, t, option }: VueProps) {
-  const cx = 330, cy = 230, R = 200
-  const coins = Array.from({ length: 6 }, (_, i) => [cx + R * Math.cos((60 * i - 90) * Math.PI / 180), cy + R * Math.sin((60 * i - 90) * Math.PI / 180)] as [number, number])
-  const ureeEtape = Math.max(0, Math.min(3, etape - 2))
-  const boites = [['NH₃ + CO₂', 'ammoniac'], ['cycle de l’urée', 'mitochondrie'], ['urée', 'peu toxique'], ['sang → rein', 'urine']]
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Lobule hépatique, étape ${etape + 1} : le sang va des coins vers la veine centrale, la bile en sens inverse ; l’ammoniac devient urée.`}>
-      <defs><radialGradient id="zone"><stop offset="0" stopColor="#D79A85" /><stop offset="1" stopColor="#F6E4DC" /></radialGradient></defs>
-      <polygon points={poly(coins)} fill="url(#zone)" stroke={INK} strokeWidth="2" />
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = (30 * i) * Math.PI / 180
-        return Array.from({ length: 7 }, (_, k) => {
-          const r = 34 + k * 24
-          return <Cellule key={`${i}-${k}`} x={cx + r * Math.cos(a)} y={cy + r * Math.sin(a)} w={20} h={15} r={4} angle={30 * i} couleur={option === 2 && k < 3 ? '#A7A19B' : k < 2 ? '#C98E7B' : k < 5 ? '#DDA796' : '#EBC2B2'} noyau={option === 2 && k < 3 ? false : 'milieu'} />
-        })
-      })}
-      <Sphere x={cx} y={cy} r={20} couleur="#4A6FA8" />
-      {coins.map(([x, y], i) => <g key={i}><Sphere x={x - 9} y={y} r={8} couleur={VIOLET} /><Sphere x={x + 7} y={y - 7} r={5.5} couleur={ROUGE} /><Sphere x={x + 7} y={y + 8} r={5} couleur="#7FA36A" /></g>)}
-      {(etape <= 1 || option === 0) && coins.map(([x, y], i) => [0, 1].map((k) => {
-        const f = (t * 0.35 + k / 2 + i * 0.1) % 1
-        return <Sphere key={`b${i}${k}`} x={lerp(x, cx, f)} y={lerp(y, cy, f)} r={5} couleur={i % 2 ? VIOLET : ROUGE} />
-      }))}
-      {(etape === 5 || option === 1) && coins.map(([x, y], i) => {
-        const f = (t * 0.35 + i * 0.15) % 1
-        const a = Math.atan2(y - cy, x - cx) + 0.22
-        return <Sphere key={`g${i}`} x={cx + (R - 10) * f * Math.cos(a)} y={cy + (R - 10) * f * Math.sin(a)} r={5} couleur="#4E8A3A" />
-      })}
-      <g fontSize="13" fill={INK}>
-        <text x={cx + 26} y={cy + 5}>veine centrale</text>
-        <text x={coins[1][0] + 14} y={coins[1][1] - 10}>triade portale</text>
-        <text x="560" y="80">zone 1 · riche en O₂</text><text x="560" y="98">zone 3 · près du centre</text>
-        {option === 2 && <text x="560" y="124" fill="#8E3522" fontWeight="700">gris : zone 3, nécrose (paracétamol en excès)</text>}
-      </g>
-      <g transform="translate(20 440)">
-        {boites.map(([a, b], i) => (
-          <g key={a} transform={`translate(${i * 190} 0)`}>
-            <rect width="160" height="54" fill={etape >= 2 && i <= ureeEtape ? '#F4E2C8' : '#FBFAF7'} stroke={etape >= 2 && i === ureeEtape ? CORAIL : INK} strokeWidth={i === ureeEtape && etape >= 2 ? 2.5 : 1} />
-            <text x="10" y="22" fontSize="13" fontWeight="700" fill={INK}>{a}</text>
-            <text x="10" y="40" fontSize="11.5" fill="#4A514E">{b}</text>
-            {i < 3 && <path d="M164 27 L186 27" stroke={INK} strokeWidth="1.6" />}
-          </g>
-        ))}
-        {etape >= 2 && etape <= 4 && <circle cx={ureeEtape * 190 + 80 + p * 60} cy="-12" r="7" fill="#C9A227" stroke={INK} />}
-      </g>
-    </svg>
-  )
-}
-
-// ------------------------------------------------------------------ 5 · la jonction neuromusculaire
-
-function VueJonction({ etape, p, option }: VueProps) {
-  const axone: [number, number][] = [[110, 120], [200, 150], [260, 210], [300, 260]]
-  const branches: [number, number][][] = [[[300, 260], [330, 200]], [[300, 260], [330, 320]], [[300, 260], [330, 440]]]
-  const fibresUnite = [200, 320, 440]
-  const contracte = etape === 4 || (etape === 3 && p > 0.6)
-  const typeCouleur = ['#A84A3A', '#D9917D', '#F0D7CA'][option] ?? CORAIL
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Unité motrice et plaque motrice, étape ${etape + 1} sur 6.`}>
-      <rect x="20" y="40" width="160" height="200" rx="14" fill="#EEE7DA" stroke={INK} />
-      <text x="32" y="62" fontSize="11" fontFamily="'Spline Sans Mono', monospace" fill="#4A514E">MOELLE ÉPINIÈRE</text>
-      <polygon points="110,104 132,138 88,138" fill={JAUNE} stroke={INK} />
-      <polyline points={poly(axone)} fill="none" stroke={JAUNE} strokeWidth="5" />
-      {branches.map((b, i) => <polyline key={i} points={poly(b)} fill="none" stroke={JAUNE} strokeWidth="4" />)}
-      {[140, 200, 260, 320, 380, 440, 500].map((y) => {
-        const dansUnite = fibresUnite.includes(y)
-        const sx = dansUnite && contracte ? 0.92 : 1
-        return (
-          <g key={y} transform={`translate(330 ${y}) scale(${sx} 1)`}>
-            <rect x="0" y="-18" width="440" height="36" rx="16" fill={dansUnite ? (option >= 0 ? typeCouleur : CORAIL) : '#D9D2C8'} stroke={INK} strokeWidth="1.2" />
-            {Array.from({ length: 36 }, (_, k) => <line key={k} x1={14 + k * 12} y1="-15" x2={14 + k * 12} y2="15" stroke="#151A1A" strokeOpacity="0.12" strokeWidth="2" />)}
-            <rect data-brut x="10" y="-14" width="420" height="7" rx="3.5" fill="#FFFFFF" opacity="0.35" />
-            {dansUnite && etape === 3 && <circle cx={p * 440} cy="0" r="9" fill="#FBFAF7" opacity="0.9" />}
-          </g>
-        )
-      })}
-      {fibresUnite.map((y) => <ellipse key={y} cx="334" cy={y} rx="8" ry="6" fill={JAUNE} stroke={INK} />)}
-      {etape === 0 && (() => { const [x, y] = surChemin([...axone, [330, 320]], p); return <circle cx={x} cy={y} r="8" fill={CORAIL} /> })()}
-      {/* plaque motrice agrandie */}
-      <g transform="translate(20 270)">
-        <circle cx="140" cy="120" r="120" fill="#FBFAF7" stroke={INK} />
-        <path d="M60 50 C80 30 200 30 220 50 C236 86 220 104 140 108 C60 104 44 86 60 50 Z" fill="#F4E2C8" stroke={INK} />
-        {[[90, 66], [120, 82], [150, 64], [180, 84], [130, 96]].map(([x, y], i) => (
-          <g key={i}><circle cx={x} cy={etape === 1 && i < 3 ? y + p * 16 : y} r="9" fill="#FBFAF7" stroke={INK} /><circle cx={x} cy={etape === 1 && i < 3 ? y + p * 16 : y} r="3" fill={BLEU} /></g>
-        ))}
-        <path d="M30 140 L60 140 L66 160 L78 140 L100 140 L106 166 L118 140 L140 140 L146 168 L158 140 L180 140 L186 166 L198 140 L220 140 L226 160 L236 140 L250 140 L250 230 L30 230 Z" fill={etape >= 2 ? '#F08A62' : CORAIL} stroke={INK} opacity="0.9" />
-        {[56, 96, 136, 176, 216].map((x) => <rect key={x} x={x} y="136" width="6" height="8" fill={etape >= 2 && etape <= 4 ? VERT : VIOLET} />)}
-        {etape >= 1 && etape <= 3 && [0, 1, 2, 3, 4].map((k) => <circle key={k} cx={64 + k * 40} cy={112 + (etape === 1 ? p : 1) * 20} r="2.5" fill={BLEU} />)}
-        <g fontSize="11.5" fill={INK}><text x="66" y="24">bouton terminal · ACh</text><text x="40" y="214" fill="#FBFAF7">plaque motrice</text></g>
-      </g>
-      <g fontSize="13" fill={INK}>
-        <text x="350" y="100" fontWeight="700">Une unité motrice : un neurone, toutes ses fibres</text>
-        <text x="350" y="540" fill="#6B716E">fibres grises : un autre motoneurone</text>
-      </g>
-    </svg>
-  )
-}
-
-// ------------------------------------------------------------------ 6 · la villosité
-
-
-// ------------------------------------------------------------------ l'estomac : la glande gastrique (planche R2 « Estomac-glande »)
-
-function VueGlande({ etape, t, option }: VueProps) {
-  const antre = option === 1
-  // de haut en bas : fossette (mucus), isthme (souches), collet et corps (pariétales, endocrines), base (principales)
-  const rangs = Array.from({ length: 11 }, (_, k) => 70 + k * 36)
-  const type = (k: number): 'mucus' | 'souche' | 'parietale' | 'endocrine' | 'principale' | 'g' => {
-    if (k <= 2) return 'mucus'
-    if (k === 3) return 'souche'
-    if (antre) return k === 6 || k === 8 ? 'g' : 'mucus'
-    if (k === 6) return 'endocrine'
-    if (k >= 9) return 'principale'
-    return 'parietale'
-  }
-  const zone = (k: number) => (etape === 0 && k <= 2) || (etape === 1 && k === 3) || (etape === 2 && (type(k) === 'parietale')) || (etape === 3 && type(k) === 'principale') || (etape === 4 && (type(k) === 'parietale' || type(k) === 'endocrine' || type(k) === 'g'))
-  const cellule = (k: number, cote: number) => {
-    const ty = type(k)
-    const x = 230 + cote * 28, y = rangs[k]
-    const coul = { mucus: '#F3EEE6', souche: '#9BC98B', parietale: '#E58C74', endocrine: '#E2C26B', principale: '#9FA8D6', g: '#E2C26B' }[ty]
-    const on = zone(k)
-    return (
-      <g key={`${k}-${cote}`} opacity={on || etape === 4 && false ? 1 : 0.55}>
-        {ty === 'parietale'
-          ? <path d={`M${230 + cote * 52} ${y - 17} L${230 + cote * 9} ${y} L${230 + cote * 52} ${y + 17} Q${230 + cote * 58} ${y} ${230 + cote * 52} ${y - 17} Z`} fill={coul} stroke="#8E3522" strokeWidth={on ? 2 : 1} />
-          : <Cellule x={x} y={y} w={36} h={33} r={8} couleur={coul} motif={ty === 'mucus' ? 'mucus' : ty === 'principale' ? 'grains' : undefined} noyau={ty === 'mucus' ? 'bas' : 'milieu'} />}
-      </g>
-    )
-  }
-  const pompe = (t * 1.2) % 1
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Une glande gastrique ${antre ? 'de l’antre' : 'du corps'}, de la surface au fond, et une cellule pariétale agrandie qui pompe les protons.`}>
-      {/* la lumière, acide, et le gel de mucus */}
-      <rect x="0" y="0" width="460" height="40" fill="#F4E6A9" />
-      <text x="12" y="25" fontSize="13" fill="#7A5A00" fontWeight="700">lumière de l’estomac · pH 1 à 2</text>
-      <rect x="0" y="40" width="460" height="18" fill="#E6EEF3" stroke={etape === 0 ? CORAIL : 'none'} strokeWidth="2" />
-      <text x="300" y="53" fontSize="11.5" fill="#2C4A7A">gel de mucus + bicarbonate</text>
-      {/* le tube de la glande */}
-      <path d="M176 58 L176 470 Q230 520 284 470 L284 58" fill="#F6E4DC" stroke="#C99A88" strokeWidth="1.5" />
-      <path d="M224 58 L224 452 Q230 462 236 452 L236 58" fill="#FBF6EF" />
-      {rangs.map((_, k) => [-1, 1].map((cote) => cellule(k, cote)))}
-      {etape === 2 && !antre && Array.from({ length: 8 }, (_, i) => { const f = (t * 0.8 + i / 8) % 1; return <circle key={i} cx={230 + (i % 2 ? 6 : -6)} cy={300 - f * 250} r="3.5" fill={CORAIL} /> })}
-      {etape === 3 && !antre && Array.from({ length: 5 }, (_, i) => { const f = (t * 0.6 + i / 5) % 1; return <rect key={i} x={226} y={440 - f * 380} width="8" height="8" fill="#6B76B8" transform={`rotate(45 230 ${444 - f * 380})`} /> })}
-      <g fontSize="12.5" fill={INK}>
-        <text x="300" y="100" fontWeight={etape === 0 ? 700 : 400}>fossette : cellules à mucus</text>
-        <text x="300" y="182" fontWeight={etape === 1 ? 700 : 400}>isthme : cellules souches</text>
-        {!antre && <text x="300" y="262" fontWeight={etape === 2 ? 700 : 400}>pariétales : acide, facteur intrinsèque</text>}
-        {!antre && <text x="300" y="290" fontWeight={etape === 4 ? 700 : 400}>endocrine : hormones locales</text>}
-        {!antre && <text x="300" y="420" fontWeight={etape === 3 ? 700 : 400}>principales : pepsinogène</text>}
-        {antre && <text x="300" y="290" fontWeight={700}>cellules G : gastrine ; presque pas d’acide</text>}
-      </g>
-      {/* la cellule pariétale, agrandie */}
-      <g transform="translate(500 70)" opacity={antre ? 0.35 : 1}>
-        <rect data-brut width="285" height="250" rx="10" fill="#FBFAF7" stroke={etape === 2 ? CORAIL : '#C9BFB4'} strokeWidth="1.5" />
-        <text x="14" y="22" fontFamily="'Spline Sans Mono', monospace" fontSize="10.5" fill="#4A514E">ZOOM · PARIÉTALE</text>
-        <Cellule x={142} y={140} w={220} h={170} r={30} couleur="#F0B5A2" noyau={false} />
-        <Sphere x={142} y={180} r={24} couleur="#8E4A3A" />
-        {Array.from({ length: 12 }, (_, i) => <ellipse key={i} cx={60 + (i % 6) * 34} cy={i < 6 ? 92 : 208} rx="13" ry="6" fill="#C9702D" stroke="#8E4A10" strokeWidth="0.8" transform={`rotate(${i * 25} ${60 + (i % 6) * 34} ${i < 6 ? 92 : 208})`} />)}
-        <path d="M142 56 L142 150" stroke="#8E3522" strokeWidth="10" strokeLinecap="round" />
-        <path d="M142 56 L142 150" stroke="#F4E6A9" strokeWidth="6" strokeLinecap="round" />
-        {[0, 1, 2].map((k) => <g key={k}><rect x="133" y={78 + k * 26} width="18" height="10" rx="3" fill="#3E6FB0" /><circle cx={142 - (pompe * 26) + (k ? 0 : 0)} cy={70 + k * 26 - pompe * 10} r="3.5" fill={CORAIL} /></g>)}
-        <g fontSize="11.5" fill={INK}>
-          <text x="152" y="70">H⁺ sort dans la lumière</text>
-          <text x="152" y="128">pompe H⁺/K⁺</text>
-          <text x="14" y="238">bourrée de mitochondries : pomper coûte cher</text>
-        </g>
-      </g>
-      {/* qui commande l'acide */}
-      <g transform="translate(500 340)">
-        <rect data-brut width="285" height="130" rx="10" fill="#FBFAF7" stroke={etape === 4 ? CORAIL : '#C9BFB4'} strokeWidth="1.5" />
-        <text x="14" y="22" fontFamily="'Spline Sans Mono', monospace" fontSize="10.5" fill="#4A514E">QUI COMMANDE ?</text>
-        <g fontSize="12.5">
-          <text x="14" y="50" fill="#2F6B3A" fontWeight="700">plus :</text><text x="60" y="50" fill={INK}>nerf vague (acétylcholine),</text>
-          <text x="60" y="68" fill={INK}>gastrine, histamine</text>
-          <text x="14" y="98" fill="#A1301C" fontWeight="700">moins :</text><text x="70" y="98" fill={INK}>somatostatine</text>
-        </g>
-      </g>
-      <Legende items={[['#F3EEE6', 'mucus'], ['#9BC98B', 'souches'], ['#E58C74', 'pariétales'], ['#9FA8D6', 'principales'], ['#E2C26B', 'endocrines']]} />
-    </svg>
-  )
-}
-
-// ------------------------------------------------------------------ 7 · la moelle fabrique le sang
-
-const FEUILLES = [
-  { x: 60, y: 380, c: ROUGE, l: 'Globule rouge', b: 0 }, { x: 160, y: 380, c: '#E2CFE6', l: 'Plaquettes', b: 0 },
-  { x: 260, y: 380, c: '#F4E2C8', l: 'Granulocyte', b: 0 }, { x: 360, y: 380, c: '#E7D6C9', l: 'Monocyte', b: 0 },
-  { x: 480, y: 380, c: '#BFD0E6', l: 'Lymphocyte B', b: 1 }, { x: 600, y: 380, c: '#BFD0E6', l: 'Précurseur T', b: 1 }, { x: 720, y: 380, c: '#BFD0E6', l: 'Cellule NK', b: 1 },
-]
-const CIBLE_ETAPE = [-1, -1, 0, 1, 2, 5]
-/** Chaque cellule du sang avec sa vraie forme, pour qu'on les reconnaisse au microscope ensuite. */
-function CelluleSang({ x, y, l, r = 28, vive = true }: { x: number; y: number; l: string; r?: number; vive?: boolean }) {
-  const k = r / 28
-  if (l === 'Globule rouge') return <Globule x={x} y={y} echelle={1.25 * k} couleur={vive ? '#C62A22' : '#A9A39A'} />
-  if (l === 'Plaquettes') return <g>{[[-14, -6], [8, -10], [-4, 10], [14, 8]].map(([dx, dy], i) => <ellipse key={i} cx={x + dx * k} cy={y + dy * k} rx={7 * k} ry={4.5 * k} fill="#D8C2E2" stroke="#8E6FA3" strokeWidth="1" />)}</g>
-  const cyto = l === 'Granulocyte' ? '#F4E2C8' : l === 'Monocyte' ? '#E7D6C9' : l === 'Cellule souche' ? '#E9A893' : '#C9D7EC'
-  return (
-    <g>
-      <Sphere x={x} y={y} r={r} couleur={cyto} />
-      {l === 'Granulocyte' && <g data-brut>{[-10, 0, 10].map((dx, i) => <Sphere key={i} x={x + dx * k} y={y + (i === 1 ? -6 : 3) * k} r={7 * k} couleur="#6E4FA0" reflet={false} />)}
-        {Array.from({ length: 10 }, (_, i) => <circle key={'g' + i} cx={x + 18 * k * Math.cos(i * 0.63)} cy={y + 16 * k * Math.sin(i * 0.63)} r={1.6 * k} fill="#C0782E" />)}</g>}
-      {l === 'Monocyte' && <path data-brut d={`M${x - 14 * k} ${y - 4 * k} C${x - 14 * k} ${y - 16 * k} ${x + 14 * k} ${y - 16 * k} ${x + 14 * k} ${y - 4 * k} C${x + 14 * k} ${y + 8 * k} ${x + 4 * k} ${y + 4 * k} ${x} ${y + 2 * k} C${x - 4 * k} ${y + 4 * k} ${x - 14 * k} ${y + 8 * k} ${x - 14 * k} ${y - 4 * k} Z`} fill="#7B5EA7" stroke="#5B437E" />}
-      {(l.startsWith('Lymphocyte') || l === 'Précurseur T' || l === 'Cellule NK' || l.startsWith('Progéniteur') || l === 'Cellule souche') &&
-        <Sphere x={x + 2 * k} y={y + 1 * k} r={(l.startsWith('Progéniteur') || l === 'Cellule souche' ? 15 : 19) * k} couleur="#6E4FA0" />}
-      {l === 'Cellule NK' && Array.from({ length: 6 }, (_, i) => <circle key={i} cx={x + 22 * k * Math.cos(i)} cy={y + 20 * k * Math.sin(i)} r={2 * k} fill="#B8431F" />)}
-    </g>
-  )
-}
-
-function VueSang({ etape, p, t }: VueProps) {
-  const souche: [number, number] = [400, 92]
-  const prog: [number, number][] = [[210, 240], [600, 240]]
-  const cible = CIBLE_ETAPE[etape]
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Hématopoïèse, étape ${etape + 1} : de la cellule souche aux cellules du sang.`}>
-      <defs><linearGradient id="sang-niche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F6E5CC" /><stop offset="1" stopColor="#EFD4B4" /></linearGradient></defs>
-      <rect data-brut x="16" y="16" width="768" height="150" rx="16" fill="url(#sang-niche)" />
-      {Array.from({ length: 14 }, (_, i) => <ellipse key={i} cx={50 + i * 54} cy={i % 2 ? 140 : 40} rx="22" ry="7" fill="#E2BE95" opacity="0.7" />)}
-      <Bandeau x={32} y={36}>MOELLE OSSEUSE · NICHE</Bandeau>
-      <CelluleSang x={souche[0]} y={souche[1]} l="Cellule souche" r={etape === 0 ? 34 + 3 * Math.sin(t * 6) : 34} />
-      {etape === 0 && <g opacity={0.4 + 0.6 * p}><CelluleSang x={souche[0] + 40 + p * 50} y={souche[1]} l="Cellule souche" r={24} /></g>}
-      {prog.map(([x, y], i) => (
-        <g key={i}>
-          <Tube d={`M${souche[0]} ${souche[1] + 34} C${souche[0]} ${y - 60} ${x} ${y - 80} ${x} ${y - 30}`} couleur="#E8D9CC" largeur={etape === 1 ? 7 : 4} />
-          <CelluleSang x={x} y={y} l={i ? 'Progéniteur lymphoïde' : 'Progéniteur myéloïde'} r={28} />
-          <text x={i ? x + 40 : x - 40} y={y + 5} textAnchor={i ? 'start' : 'end'} fontSize="13.5" fontWeight="700" fill={INK}>{i ? 'Progéniteur lymphoïde' : 'Progéniteur myéloïde'}</text>
-        </g>
-      ))}
-      {FEUILLES.map((f, i) => {
-        const [px, py] = prog[f.b]
-        const on = i === cible || (etape === 4 && (i === 2 || i === 3 || i === 4 || i === 6))
-        const y = f.y + 30
-        return (
-          <g key={f.l}>
-            <Tube d={`M${px} ${py + 30} C${px} ${py + 70} ${f.x} ${y - 70} ${f.x} ${y - 32}`} couleur={on ? '#F0B49F' : '#E8E2DA'} largeur={on ? 5 : 3} />
-            {on && <circle cx={f.x} cy={y} r="36" fill="none" stroke={CORAIL} strokeWidth="2.5" />}
-            <CelluleSang x={f.x} y={y} l={f.l} r={28} />
-            <text x={f.x} y={y + 52} textAnchor="middle" fontSize="13" fontWeight={on ? 700 : 500} fill={INK}>{f.l}</text>
-          </g>
-        )
-      })}
-      {cible >= 0 && (() => {
-        const f = FEUILLES[cible]
-        const [x, y] = surChemin([souche, prog[f.b], [f.x, f.y + 30]], p)
-        return <Sphere x={x} y={y} r={11} couleur={CORAIL} />
-      })()}
-      {etape === 5 && <text x="560" y="506" fontSize="14" fontWeight="700" fill="#B8431F">→ il quitte la moelle pour le thymus</text>}
-    </svg>
-  )
-}
-
-// ------------------------------------------------------------------ 8 · le thymus
-
-const TRAJET: [number, number][] = [[400, 470], [210, 340], [300, 120], [540, 170], [460, 300], [640, 470]]
-// les lymphocytes du cortex et de la médulla : positions fixes, tirées une fois
-const THYMOCYTES = Array.from({ length: 150 }, (_, i) => {
-  const a = i * 2.399, rr = Math.sqrt((i + 0.5) / 150)
-  return { x: 400 + 300 * rr * Math.cos(a), y: 278 + 220 * rr * Math.sin(a), r: 5 + ((i * 7) % 4) }
-}).filter((c) => ((c.x - 400) / 304) ** 2 + ((c.y - 278) / 228) ** 2 < 0.92)
-const dansMedulla = (x: number, y: number) => ((x - 448) / 138) ** 2 + ((y - 318) / 126) ** 2 < 1
-
-function VueThymus({ etape, p }: VueProps) {
-  // trois thymocytes : l'un échoue à la sélection positive, un autre à la négative
-  const pos = (k: number) => surChemin(TRAJET, clamp((etape + p) / 5 - k * 0.04))
-  const vivant = (k: number) => !((k === 1 && etape >= 3) || (k === 2 && etape >= 4))
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Lobule du thymus, étape ${etape + 1} sur 5 : un lymphocyte T traverse le cortex puis la médulla.`}>
-      <defs>
-        <radialGradient id="thy-cortex" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stopColor="#B7A2DC" /><stop offset="1" stopColor="#7E68B4" /></radialGradient>
-        <radialGradient id="thy-medulla" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stopColor="#F4EEFA" /><stop offset="1" stopColor="#D9CDEB" /></radialGradient>
-      </defs>
-      <OmbreSol cx={400} cy={504} rx={300} ry={14} />
-      <path data-brut d="M400 40 C580 40 700 160 708 280 C716 420 600 500 400 510 C200 500 84 420 92 280 C100 160 220 40 400 40 Z" fill="url(#thy-cortex)" stroke="#5E4A8C" strokeWidth="3" />
-      <path data-brut d="M420 190 C520 190 580 250 584 320 C588 400 520 440 440 444 C360 440 310 390 314 320 C318 250 340 190 420 190 Z" fill="url(#thy-medulla)" stroke="#A895C8" strokeWidth="1.5" />
-      {THYMOCYTES.map((c, i) => dansMedulla(c.x, c.y)
-        ? (i % 3 === 0 ? <circle key={i} cx={c.x} cy={c.y} r={c.r * 0.8} fill="#A28CCB" opacity="0.8" /> : null)
-        : <circle key={i} cx={c.x} cy={c.y} r={c.r} fill="#5B4791" opacity="0.85" />)}
-      {[[470, 300], [400, 380]].map(([x, y], i) => (
-        <g key={i} data-brut>{[16, 11, 6].map((r, j) => <circle key={j} cx={x} cy={y} r={r} fill={j % 2 ? '#F3D6A5' : '#E8C27E'} stroke="#B08A1E" strokeWidth="0.8" />)}</g>
-      ))}
-      <polyline points={poly(TRAJET)} fill="none" stroke="#FBFAF7" strokeWidth="2.4" strokeDasharray="6 5" />
-      {[0, 1, 2].map((k) => {
-        const [x, y] = pos(k)
-        return vivant(k)
-          ? <g key={k}><circle cx={x} cy={y} r="20" fill="none" stroke="#E3B53E" strokeWidth="2" opacity="0.8" /><Sphere x={x} y={y} r={14} couleur="#E3B53E" /></g>
-          : <g key={k} opacity="0.55"><Sphere x={x} y={y} r={10} couleur="#8A908D" reflet={false} /><path d={`M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12`} stroke={INK} strokeWidth="2" /></g>
-      })}
-      <g fontSize="14" fill={INK}>
-        <text x="118" y="200" fill="#FBFAF7" fontWeight="700">cortex : sélection positive</text>
-        <text x="370" y="250" fontWeight="700">médulla</text><text x="370" y="268" fontSize="12.5">sélection négative</text>
-        <text x="330" y="500" fill="#FBFAF7">entrée par le sang</text><text x="600" y="500" fill="#FBFAF7">sortie</text>
-        <text x="150" y="330" fill="#FBFAF7">double négatif</text><text x="230" y="100" fill="#FBFAF7">CD4⁺CD8⁺</text>
-      </g>
-      <Etiquette x={486} y={300} tx={600} ty={230}>corpuscule de Hassall</Etiquette>
-    </svg>
-  )
+/** Pages 3D du corps humain : la page donne le temps, la scène le lit image par image. */
+const enScene = (V: (p: { etape: number; option: number }) => ReactNode) => function VueEnScene({ etape, p, t, option }: VueProps) {
+  horlogeMol.t = t; horlogeMol.p = p; horlogeMol.etape = etape
+  return <V etape={etape} option={option} />
 }
 
 // ------------------------------------------------------------------ le registre
@@ -623,7 +266,7 @@ export const FONCTIONS: Record<string, Fonction> = {
     Vue: (v) => <Echanges {...v} paroi={
       <div className="flex flex-col gap-1">
         <div className="flex justify-between text-[12px] text-[#2C4A7A]"><b className="font-semibold">air de l’alvéole</b><span className="font-mono text-[11px]">O₂ ≈ 100 mmHg · CO₂ ≈ 40</span></div>
-        <Illustre><VueEchanges {...v} paroi /></Illustre>
+        <Illustre><ParoiAirSang {...v} /></Illustre>
         <div className="flex justify-between text-[12px]"><b className="font-semibold text-[#7A1E12]">sang du capillaire →</b><span className="text-ink-soft">cellules plates (I) · au milieu, un pneumocyte II (surfactant)</span></div>
       </div>
     } />,
@@ -687,7 +330,7 @@ export const FONCTIONS: Record<string, Fonction> = {
     echelle: 'échelle 04 · ≈ 50 µm', duree: 2.2,
     etapes: ['Le potentiel d’action descend le motoneurone.', 'Le bouton terminal libère l’acétylcholine (ACh).', 'L’ACh ouvre les récepteurs nicotiniques de la plaque motrice.',
       'La fibre se dépolarise : un potentiel d’action court le long de sa membrane.', 'Le Ca²⁺ est libéré : actine et myosine glissent, la fibre se raccourcit.', 'L’ACh est détruite : la fibre se relâche.'],
-    Vue: VueJonction,
+    Vue: enScene(JonctionMotrice),
     options: { titre: 'Type de fibre', choix: ['Type I', 'Type IIa', 'Type IIx'], textes: [
       'Lente et oxydative : beaucoup de mitochondries, très endurante. Abondante dans les muscles qui tiennent la posture.',
       'Rapide et oxydative : un compromis entre force et endurance.',
@@ -748,7 +391,7 @@ export const FONCTIONS: Record<string, Fonction> = {
     etapes: ['Le fundus se relâche : il accueille le repas sans que la pression monte.', 'Dans le corps, les glandes versent l’acide et la pepsine sur le contenu.',
       'Des ondes de contraction partent du corps vers l’antre et poussent le contenu.', 'Contre le pylore presque fermé, la plus grande part repart en arrière : ce va-et-vient broie.',
       'Seule une petite part, réduite en bouillie (le chyme), passe à chaque onde dans le duodénum.'],
-    Vue: (v) => <Estomac {...v} cadre={(n) => <Illustre>{n}</Illustre>} />,
+    Vue: (v) => <Estomac {...v} />,
     droite: (e) => (
       <>
         <Sec titre={e <= 1 ? 'Stocker sans monter en pression' : e <= 3 ? 'Broyer par le va-et-vient' : 'Doser la sortie'}>{e <= 1
@@ -771,7 +414,7 @@ export const FONCTIONS: Record<string, Fonction> = {
       'Les cellules pariétales pompent les protons : le contenu descend à pH 1 à 2. Elles fabriquent aussi le facteur intrinsèque, indispensable à la vitamine B12.',
       'Au fond, les cellules principales libèrent le pepsinogène, que l’acide active en pepsine : elle commence à couper les protéines.',
       'Le nerf vague, la gastrine et l’histamine poussent les pariétales à sécréter ; la somatostatine les freine.'],
-    Vue: VueGlande,
+    Vue: enScene(GlandeGastrique),
     options: { titre: 'Glande', choix: ['Corps', 'Antre'], textes: [
       'Dans le corps de l’estomac, les glandes sont riches en cellules pariétales (acide) et principales (pepsinogène).',
       'Dans l’antre, les glandes sécrètent surtout du mucus et de la gastrine (cellules G), et presque pas d’acide.',
@@ -813,7 +456,7 @@ export const FONCTIONS: Record<string, Fonction> = {
       'Lignée rouge : le globule rouge perd son noyau et se remplit d’hémoglobine.', 'Le mégacaryocyte se fragmente en plaquettes, pour la coagulation.',
       'Les globules blancs : granulocytes et monocytes attaquent, les lymphocytes B fabriquent les anticorps, les NK tuent les cellules anormales.',
       'Le précurseur T quitte la moelle : il mûrira dans le thymus.'],
-    Vue: VueSang,
+    Vue: enScene(FabriqueDuSang),
     droite: () => (
       <>
         <Sec titre="Où">Chez l’adulte, les cellules souches du sang vivent en petit nombre dans une niche de la moelle osseuse.</Sec>
@@ -830,7 +473,7 @@ export const FONCTIONS: Record<string, Fonction> = {
     etapes: ['Les précurseurs entrent par les vaisseaux.', 'Dans le cortex, ils expriment à la fois CD4 et CD8.',
       'Sélection positive : ceux qui reconnaissent les molécules du CMH survivent ; les autres meurent.',
       'Sélection négative : dans la médulla, ceux qui réagissent trop fort contre le soi sont éliminés.', 'Ils sortent, devenus CD4 auxiliaires, CD8 cytotoxiques ou T régulateurs.'],
-    Vue: VueThymus,
+    Vue: enScene(ThymusLobule),
     droite: () => (
       <>
         <Sec titre="Trois métiers"><b className="font-medium text-ink">CD4 auxiliaire</b> : coordonne, aide les lymphocytes B. <b className="font-medium text-ink">CD8 cytotoxique</b> : tue les cellules infectées. <b className="font-medium text-ink">T régulateur</b> : freine les réponses contre soi.</Sec>
@@ -870,8 +513,6 @@ const SV = {
   riq18: doi('Riquelme et al. 2018', '10.1128/MMBR.00068-17'),
   shi: doi('Shi et al. 2023', '10.1146/annurev-arplant-061722-090342'),
 }
-const VEG = '#6E9A4E'
-const SUCRE = '#E9A66A'
 
 // ------------------------------------------------------------------ les sèves
 
@@ -892,163 +533,12 @@ function ChaineSeves(v: VueProps) {
 
 // ------------------------------------------------------------------ la double fécondation
 
-function VueFecondation({ etape, p }: VueProps) {
-  const avance = clamp((etape + p) / 3)
-  const tube: [number, number][] = [[200, 92], [204, 160], [198, 240], [206, 300], [214, 352]]
-  const [tx, ty] = surChemin(tube, avance)
-  const graine = etape === 5
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Fécondation d’une plante à fleurs, étape ${etape + 1} sur 6 : le tube pollinique livre deux spermatozoïdes à l’ovule.`}>
-      {/* la fleur en coupe */}
-      <path d="M200 380 L200 510" stroke={VEG} strokeWidth="12" />
-      <path d="M150 380 C120 350 120 300 150 280 M250 380 C280 350 280 300 250 280" stroke={VEG} strokeWidth="6" fill="none" />
-      <path d="M160 370 C70 350 20 240 40 140 C110 170 160 260 180 340 Z" fill={graine ? '#E8D8DC' : '#F2B8C6'} stroke={INK} opacity={graine ? 0.5 : 1} />
-      <path d="M240 370 C330 350 380 240 360 140 C290 170 240 260 220 340 Z" fill={graine ? '#E8D8DC' : '#F2B8C6'} stroke={INK} opacity={graine ? 0.5 : 1} />
-      <path d="M168 380 C150 340 150 320 160 300 C176 280 224 280 240 300 C250 320 250 340 232 380 Z" fill={graine ? '#D9A55A' : '#E9D7A8'} stroke={INK} strokeWidth="2" />
-      <rect x="193" y="96" width="14" height="200" fill="#E9D7A8" stroke={INK} />
-      <path d="M180 96 C180 78 220 78 220 96 C220 106 180 106 180 96 Z" fill="#D9B44A" stroke={INK} />
-      <g stroke={INK} strokeWidth="1.6"><path d="M172 360 C150 300 130 230 120 180" /><path d="M228 360 C250 300 270 230 280 180" /></g>
-      <ellipse cx="120" cy="170" rx="10" ry="18" fill={JAUNE} stroke={INK} /><ellipse cx="280" cy="170" rx="10" ry="18" fill={JAUNE} stroke={INK} />
-      <ellipse cx="214" cy="350" rx="11" ry="15" fill="#F7EEE9" stroke={INK} /><ellipse cx="186" cy="345" rx="10" ry="14" fill="#F7EEE9" stroke={INK} />
-      <circle cx="200" cy="88" r="7" fill={JAUNE} stroke={INK} />
-      {etape >= 1 && etape <= 2 && <polyline points={poly(tube.slice(0, Math.max(2, Math.ceil(avance * tube.length))))} fill="none" stroke={CORAIL} strokeWidth="2.5" />}
-      {etape >= 1 && etape <= 2 && <circle cx={tx} cy={ty} r="4" fill={CORAIL} />}
-      {etape === 0 && <circle cx={200} cy={88} r={7 + 6 * p} fill="none" stroke={CORAIL} strokeWidth="2" />}
-      <g fontSize="12.5" fill={INK}>
-        <text x="230" y="84" fontWeight="700">stigmate</text><text x="214" y="200">style</text><text x="250" y="380">ovaire</text>
-        <text x="20" y="130">pétale</text><text x="290" y="160">étamine</text>
-        {graine && <text x="120" y="420" fontWeight="700" fill="#8C6A10">l’ovaire devient fruit</text>}
-      </g>
-      {/* le sac embryonnaire */}
-      <text x="430" y="40" fontSize="13" fontWeight="700" fill={INK}>{graine ? 'La graine' : 'L’ovule et son sac embryonnaire'}</text>
-      <path d="M590 60 C700 60 740 170 736 260 C732 380 670 470 590 470 C510 470 448 380 444 260 C440 170 480 60 590 60 Z" fill={graine ? '#D9B98A' : '#F2E6D6'} stroke={INK} strokeWidth="2" />
-      <path d="M590 100 C670 100 690 180 688 260 C686 360 650 420 590 420 C530 420 494 360 492 260 C490 180 510 100 590 100 Z" fill={graine ? '#F4E2C8' : '#FBF5EC'} stroke={INK} />
-      {!graine && <>
-        {[[555, 120], [590, 112], [625, 120]].map(([x, y], i) => <Sphere key={i} x={x} y={y} r={13} couleur="#DDD8CE" />)}
-        <Sphere x={590} y={250} r={etape >= 4 ? 40 : 34} couleur={etape >= 4 ? '#F7D9A0' : '#FBE6C6'} />
-        <Sphere x={590} y={250} r={9} couleur={etape >= 4 ? CORAIL : '#C9A227'} />
-        <ellipse cx="565" cy="380" rx="16" ry="22" fill="#E9D7A8" stroke={INK} /><ellipse cx="615" cy="380" rx="16" ry="22" fill="#E9D7A8" stroke={INK} opacity={etape >= 2 ? 0.4 : 1} />
-        <Sphere x={590} y={340} r={20} couleur={etape >= 3 ? '#F28A9C' : '#F2B8C6'} />
-        <Sphere x={590} y={340} r={6} couleur={etape >= 3 ? CORAIL : '#B8607A'} contour={false} />
-        {etape === 2 && [0, 1].map((k) => <Sphere key={k} x={604 + k * 8} y={440 - p * 60} r={5} couleur={CORAIL} />)}
-        {etape === 3 && <Sphere x={lerp(600, 590, p)} y={lerp(380, 340, p)} r={5} couleur={CORAIL} />}
-        {etape === 4 && <Sphere x={lerp(608, 590, p)} y={lerp(370, 255, p)} r={5} couleur={CORAIL} />}
-        <path d="M575 470 L590 440 L605 470" fill="none" stroke={INK} />
-      </>}
-      {graine && <>
-        <path d="M560 300 C540 240 560 180 600 170 C640 180 650 240 630 300 C620 330 580 330 560 300 Z" fill="#9DBB8A" stroke={INK} />
-        <text x="520" y="360" fontSize="12.5" fill={INK}>embryon (2n), entouré de l’albumen (3n)</text>
-        <text x="520" y="378" fontSize="12.5" fill={INK}>et d’un tégument protecteur</text>
-      </>}
-      {!graine && <g fontSize="12" fill={INK}>
-        <text x="650" y="124">antipodes</text><text x="636" y="250">cellule centrale</text><text x="616" y="344">oosphère</text>
-        <text x="636" y="390">synergides</text><text x="540" y="496">micropyle</text>
-      </g>}
-    </svg>
-  )
-}
 
 // ------------------------------------------------------------------ la reproduction asexuée
 
-function VueAsexuee({ etape, p, t }: VueProps) {
-  const pousse = (k: number) => (k < etape ? 1 : k === etape ? p : 0)
-  // une scène par étape, en grand ; les trois autres attendent en vignettes à droite
-  const cadre = (k: number, _x: number, _y: number, titre: string, corps: ReactNode) => {
-    const actif = k === etape
-    const rang = [0, 1, 2, 3].filter((i) => i !== etape).indexOf(k)
-    const tr = actif ? 'translate(10px, 8px) scale(1.55)' : `translate(626px, ${8 + rang * 104}px) scale(0.43)`
-    return (
-      <g style={{ transform: tr, transition: 'transform 0.7s cubic-bezier(.4,0,.2,1)' }}>
-        <rect width="380" height="200" fill="#FBFAF7" stroke={actif ? CORAIL : INK} strokeWidth={actif ? 1.6 : 2.2} />
-        <text x="12" y="22" fontSize={actif ? 13.5 : 26} fontWeight="700" fill={INK}>{titre}</text>
-        {corps}
-      </g>
-    )
-  }
-  const g0 = pousse(0), g1 = pousse(1), g2 = pousse(2), g3 = pousse(3)
-  const mit = (t * 0.5) % 1
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label="Quatre façons de se reproduire sans fécondation, une à la fois en grand : stolon, tubercule, bouture, apomixie ; en bas, une mitose qui donne deux cellules identiques.">
-      {cadre(0, 10, 10, 'Stolon · fraisier', <>
-        <rect x="0" y="140" width="380" height="60" fill="#C9B79A" />
-        <path d="M70 140 L70 90" stroke={VEG} strokeWidth="4" /><ellipse cx="60" cy="80" rx="24" ry="12" fill={VEG} /><ellipse cx="88" cy="90" rx="22" ry="11" fill={VEG} />
-        <path d={`M70 140 C${120} ${128} ${170 + 100 * g0} ${128} ${170 + 120 * g0} 140`} stroke="#8CA34A" strokeWidth="3" fill="none" />
-        {g0 > 0.6 && <><path d={`M${290} 140 L290 ${140 - 50 * (g0 - 0.6) / 0.4}`} stroke={VEG} strokeWidth="3" /><path d="M290 142 l-8 26 M290 142 l8 28" stroke="#8C6A3A" strokeWidth="1.5" opacity={(g0 - 0.6) / 0.4} /></>}
-      </>)}
-      {cadre(1, 410, 10, 'Tubercule · pomme de terre', <>
-        <rect x="0" y="120" width="380" height="80" fill="#C9B79A" />
-        <ellipse cx="190" cy="150" rx="50" ry="30" fill="#D9B98A" stroke={INK} />
-        {[[160, 140], [210, 136], [196, 165]].map(([x, y], k) => <g key={k}><circle cx={x} cy={y} r="3" fill="#6E5A3A" />{g1 > 0.2 && <path d={`M${x} ${y} L${x + (k - 1) * 10} ${y - 70 * g1}`} stroke={VEG} strokeWidth="3" />}</g>)}
-      </>)}
-      {cadre(2, 10, 220, 'Bouture', <>
-        <rect x="150" y="60" width="80" height="130" fill="#E6F0F2" stroke={INK} /><rect x="150" y="100" width="80" height="90" fill="#BFD7E0" />
-        <path d="M190 170 L190 30" stroke={VEG} strokeWidth="5" /><ellipse cx="168" cy="40" rx="20" ry="9" fill={VEG} /><ellipse cx="212" cy="52" rx="20" ry="9" fill={VEG} />
-        {[-1, 0, 1].map((k) => <path key={k} d={`M190 170 l${k * 22 * g2} ${20 * g2}`} stroke="#E6D6B4" strokeWidth="2" />)}
-      </>)}
-      {cadre(3, 410, 220, 'Apomixie · graine clonale', <>
-        <path d="M190 40 C150 40 120 80 120 120 C120 160 150 190 190 190 C230 190 260 160 260 120 C260 80 230 40 190 40 Z" fill="#E9D7A8" stroke={INK} />
-        <ellipse cx="190" cy="120" rx="34" ry="50" fill="#F7EEE9" stroke={INK} />
-        <Sphere x={190} y={140} r={8 + 6 * g3} couleur="#F2B8C6" />
-        <path d="M290 60 L250 100" stroke="#B3B7B5" strokeWidth="3" /><path d="M282 56 l16 16 M298 56 l-16 16" stroke={CORAIL} strokeWidth="3" />
-        <text x="270" y="130" fontSize="12" fill={INK}>sans pollen</text>
-      </>)}
-      <g transform="translate(10 430)">
-        <rect width="780" height="84" fill={INK} />
-        <text x="16" y="24" fontSize="13" fontWeight="700" fill="#FBFAF7">Aucune fécondation : les nouvelles cellules naissent par mitose.</text>
-        <text x="16" y="44" fontSize="12" fill="#D8D2C6">La plante fille a exactement l’ADN de la mère : c’est un clone.</text>
-        <g transform="translate(560 42)">
-          <ellipse cx={-20 * mit} cy="0" rx={26 - 4 * mit} ry="22" fill="#9DBB8A" stroke="#FBFAF7" />
-          <ellipse cx={20 * mit} cy="0" rx={26 - 4 * mit} ry="22" fill="#9DBB8A" stroke="#FBFAF7" />
-          <path d={`M${-20 * mit - 8} -4 q8 8 16 0`} stroke="#5A3F86" strokeWidth="3" fill="none" /><path d={`M${20 * mit - 8} -4 q8 8 16 0`} stroke="#5A3F86" strokeWidth="3" fill="none" />
-        </g>
-      </g>
-    </svg>
-  )
-}
 
 // ------------------------------------------------------------------ l'absorption racinaire
 
-function VueAbsorption({ etape, p, t }: VueProps) {
-  const cx = 470, cy = 260
-  const anneau = (r: number, n: number, rw: number, col: string, st = '#8C7A5A') => Array.from({ length: n }, (_, i) => {
-    const a = (2 * Math.PI * i) / n
-    return <ellipse key={i} cx={cx + r * Math.cos(a)} cy={cy + r * Math.sin(a)} rx={rw} ry={rw * 0.8} fill={col} stroke={st} strokeWidth="0.8" transform={`rotate(${(a * 180) / Math.PI} ${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)})`} />
-  })
-  // le trajet d'une goutte : poil → cortex (entre les cellules) → endoderme (à travers) → xylème
-  const trajet: [number, number][] = [[800, 260], [690, 260], [600, 262], [560, 262], [548, 262], [520, 262], [490, 262]]
-  const s = clamp((etape + p) / 5)
-  const [gx, gy] = surChemin(trajet, s)
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Coupe de racine, étape ${etape + 1} sur 5 : l’eau entre par les poils absorbants et doit traverser l’endoderme.`}>
-      <circle cx={cx} cy={cy} r="210" fill="#EFE6D2" stroke={INK} strokeWidth="1.8" />
-      {anneau(198, 50, 12, '#F6EFDD')}
-      {anneau(160, 34, 18, '#F7F1E2')}
-      {anneau(128, 28, 13, '#F7F1E2')}
-      {anneau(96, 22, 12, etape >= 2 ? '#E8C98A' : '#E8D9AE', '#8C6A10')}
-      {Array.from({ length: 22 }, (_, i) => { const a = (2 * Math.PI * (i + 0.5)) / 22; return <rect key={i} x={cx + 96 * Math.cos(a) - 3} y={cy + 96 * Math.sin(a) - 3} width="6" height="6" fill={etape >= 2 ? '#B8431F' : '#5A3A1A'} /> })}
-      {anneau(76, 18, 8, '#F4E2C8')}
-      <path d={`M${cx} ${cy - 62} L${cx + 16} ${cy - 16} L${cx + 62} ${cy} L${cx + 16} ${cy + 16} L${cx} ${cy + 62} L${cx - 16} ${cy + 16} L${cx - 62} ${cy} L${cx - 16} ${cy - 16} Z`} fill="#7FA6C9" stroke={INK} />
-      {[[38, -38], [-38, -38], [38, 38], [-38, 38]].map(([dx, dy], i) => <Sphere key={i} x={cx + dx} y={cy + dy} r={11} couleur={SUCRE} />)}
-      <path d={`M${cx + 210} ${cy} L${cx + 300} ${cy - 6}`} stroke="#8C7A5A" strokeWidth="6" strokeLinecap="round" />
-      {Array.from({ length: 12 }, (_, i) => { const a = i * 0.52; return <line key={i} x1={cx + 208 * Math.cos(a)} y1={cy + 208 * Math.sin(a)} x2={cx + 238 * Math.cos(a)} y2={cy + 238 * Math.sin(a)} stroke="#4E3A2A" strokeWidth="1.4" /> })}
-      {etape >= 1 && etape <= 3 && Array.from({ length: 5 }, (_, i) => {
-        const f = (t * 0.4 + i / 5) % 1
-        const stop = etape >= 2 ? 0.62 : 1
-        const ff = Math.min(f, stop)
-        return <circle key={i} cx={cx + 200 - ff * 120} cy={cy - 30 + i * 14} r="3.5" fill={BLEU} opacity={f > stop ? 0.4 : 0.85} strokeDasharray="2 2" />
-      })}
-      <Sphere x={gx} y={gy} r={7} couleur={BLEU} />
-      <g fontSize="12.5" fill={INK}>
-        <text x="20" y="40" fontWeight="700">Racine en coupe</text>
-        <text x="20" y="80">épiderme et poils absorbants</text><text x="20" y="100">cortex</text>
-        <text x="20" y="120" fill={etape >= 2 ? '#B8431F' : INK} fontWeight={etape >= 2 ? 700 : 400}>endoderme + bande de Caspary</text>
-        <text x="20" y="140">péricycle</text>
-        <text x="20" y="160" fill="#2F5389">xylème (étoile)</text><text x="20" y="180" fill="#A8582A">phloème</text>
-        <text x="20" y="480" fill="#4A514E">goutte bleue : une molécule d’eau, du sol au xylème</text>
-      </g>
-    </svg>
-  )
-}
 
 // ------------------------------------------------------------------ les stomates
 
@@ -1164,105 +654,11 @@ function VueStomates({ etape, p, t }: VueProps) {
 
 // ------------------------------------------------------------------ l'hyphe
 
-function VueHyphe({ etape, p, t }: VueProps) {
-  const pousse = (t * 6) % 120
-  const bout = 600 + pousse
-  const H = 66 // demi-épaisseur dessinée : l'hyphe remplit la scène
-  const c = 250
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Hyphe en coupe, étape ${etape + 1} sur 5 : les vésicules vont vers la pointe, s’y regroupent et fusionnent ; l’hyphe avance.`}>
-      <defs>
-        <linearGradient id="hy-paroi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FBF6EC" /><stop offset="0.5" stopColor="#F1E5CF" /><stop offset="1" stopColor="#DCCAA8" /></linearGradient>
-        <radialGradient id="hy-pointe" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#F4A07E" stopOpacity="0.8" /><stop offset="1" stopColor="#F4A07E" stopOpacity="0" /></radialGradient>
-      </defs>
-      <OmbreSol cx={(20 + bout) / 2} cy={c + H + 22} rx={(bout - 20) / 2} ry={10} />
-      <path data-brut d={`M10 ${c - H} L${bout - 60} ${c - H} C${bout - 10} ${c - H} ${bout + 30} ${c - 30} ${bout + 30} ${c} C${bout + 30} ${c + 30} ${bout - 10} ${c + H} ${bout - 60} ${c + H} L10 ${c + H} Z`} fill="url(#hy-paroi)" stroke="#A88B5A" strokeWidth="4" />
-      <path data-brut d={`M20 ${c - H + 10} L${bout - 70} ${c - H + 10}`} stroke="#FFFFFF" strokeWidth="5" opacity="0.6" strokeLinecap="round" />
-      {[170, 360].map((x) => <g key={x} stroke="#A88B5A" strokeWidth="4"><line x1={x} y1={c - H} x2={x} y2={c - 10} /><line x1={x} y1={c + 10} x2={x} y2={c + H} /></g>)}
-      <g stroke={VIOLET} strokeWidth="2" opacity={etape === 1 ? 1 : 0.45}>{[-26, -9, 9, 26].map((dy) => <line key={dy} x1="20" y1={c + dy} x2={bout - 40} y2={c + dy} />)}</g>
-      {[80, 270, 470].map((x) => <Sphere key={x} x={x} y={c + 20} r={18} couleur="#6E4FA0" />)}
-      {[120, 310, 520].map((x, i) => <ellipse key={i} cx={x} cy={c - 34} rx="20" ry="8" fill="#9FC2A6" stroke="#5E8A66" />)}
-      {Array.from({ length: 18 }, (_, i) => {
-        const f = (t * 0.25 + i / 18) % 1
-        const x = lerp(200, bout - 30, etape >= 1 ? f : 0.1 + i * 0.02)
-        return <Sphere key={i} x={x} y={c - 30 + (i % 5) * 15} r={i % 2 ? 4.5 : 6.5} couleur={JAUNE} />
-      })}
-      <circle data-brut cx={bout - 8} cy={c} r={44} fill="url(#hy-pointe)" opacity={etape === 2 ? 1 : 0.6} />
-      {Array.from({ length: 12 }, (_, i) => <Sphere key={'s' + i} x={bout - 8 + 13 * Math.cos(i * 0.52)} y={c + 13 * Math.sin(i * 0.52)} r={3.5} couleur={CORAIL} reflet={false} />)}
-      {etape === 3 && [0, 1, 2].map((k) => <circle key={k} cx={bout + 18 + p * 12} cy={c - 18 + k * 18} r="5" fill={CORAIL} opacity={1 - p} />)}
-      {etape === 4 && <path d={`M330 ${c + H} C330 ${c + H + 30} 326 ${c + H + 40 + 80 * p} 320 ${c + H + 50 + 100 * p} L360 ${c + H + 50 + 100 * p} C362 ${c + H + 40 + 80 * p} 364 ${c + H + 30} 366 ${c + H}`} fill="#F1E5CF" stroke="#A88B5A" strokeWidth="3" />}
-      <g fontSize="14" fill={INK}>
-        <text x={bout - 150} y={c - H - 30} fontWeight="700" fill="#B8431F">Spitzenkörper</text>
-        <text x="130" y={c - H - 14}>septum à pore</text><text x="60" y={c + H + 44}>noyaux</text>
-        <text x="420" y={c + H + 44} fill="#5A3F86">microtubules et actine : les rails</text>
-        <text x="420" y={c + H + 64} fill="#8C6A10">vésicules : enzymes de la paroi</text>
-        <text x="20" y={c - H - 14} fill="#6B716E">paroi de chitine</text>
-        <text x="20" y="44" fontSize="16" fontWeight="700">L’hyphe pousse seulement par sa pointe</text>
-        <text x="20" y="66" fill="#4A514E">+ {Math.round(pousse)} µm<tspan> depuis le début (accéléré)</tspan></text>
-      </g>
-    </svg>
-  )
-}
 
 // ------------------------------------------------------------------ la mycorhize
 
 /** Un arbuscule : le champignon se ramifie en buisson dans une cellule de la racine, sans percer sa membrane. */
-function Arbuscule({ x, y, croissance }: { x: number; y: number; croissance: number }) {
-  const g = Math.max(0.001, croissance)
-  return (
-    <g transform={`translate(${x} ${y}) scale(${g})`}>
-      <Tube d="M0 48 L0 8" couleur="#C9A66B" largeur={6} />
-      {[-1, 1].map((sx) => (
-        <g key={sx}>
-          <Tube d={`M0 14 C${sx * 10} 6 ${sx * 18} 0 ${sx * 22} -10`} couleur="#C9A66B" largeur={4.5} />
-          <Tube d={`M${sx * 22} -10 C${sx * 26} -18 ${sx * 34} -20 ${sx * 38} -28 M${sx * 22} -10 C${sx * 18} -20 ${sx * 18} -28 ${sx * 14} -36`} couleur="#D8B97E" largeur={3} />
-          <Tube d={`M0 8 C${sx * 4} -6 ${sx * 6} -16 ${sx * 4} -30`} couleur="#D8B97E" largeur={3} />
-        </g>
-      ))}
-    </g>
-  )
-}
 
-function VueMycorhize({ etape, t }: VueProps) {
-  const cellules = [0, 1, 2, 3].flatMap((c) => [0, 1].map((r) => ({ x: 280 + c * 124, y: 60 + r * 136, c, r })))
-  return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label={`Mycorhize à arbuscules, étape ${etape + 1} sur 5 : le champignon livre phosphore et azote, la plante paie en carbone.`}>
-      <defs>
-        <linearGradient id="myc-sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E2D3B4" /><stop offset="1" stopColor="#C8B38A" /></linearGradient>
-        <linearGradient id="myc-racine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F7EFDF" /><stop offset="1" stopColor="#E8DAC0" /></linearGradient>
-      </defs>
-      <rect data-brut x="0" y="0" width="800" height="520" fill="url(#myc-sol)" />
-      {Array.from({ length: 26 }, (_, i) => <ellipse key={i} data-brut cx={(i * 97) % 240 + 10} cy={(i * 53) % 470 + 30} rx={4 + (i % 4) * 2} ry={3 + (i % 3)} fill="#A8916A" opacity="0.5" />)}
-      <OmbreSol cx={520} cy={348} rx={250} ry={10} />
-      <rect data-brut x="260" y="40" width="520" height="300" rx="24" fill="url(#myc-racine)" stroke="#A88B5A" strokeWidth="3" />
-      {cellules.map(({ x, y, c, r }) => (
-        <g key={`${c}${r}`}>
-          <rect data-brut x={x} y={y} width="114" height="126" rx="14" fill="#FBF6EA" stroke="#C4AE85" strokeWidth="1.5" />
-          <rect data-brut x={x + 4} y={y + 4} width="38" height="118" rx="12" fill="#FFFFFF" opacity="0.4" />
-          <Sphere x={x + 84} y={y + 96} r={10} couleur="#7B5EA7" />
-        </g>
-      ))}
-      <Arbuscule x={337} y={130} croissance={etape >= 1 ? 1 : 0.15} />
-      <Arbuscule x={585} y={266} croissance={etape >= 1 ? 1 : 0.15} />
-      {[[40, 420, 220, 300], [60, 300, 260, 200], [120, 480, 300, 330], [20, 200, 260, 120]].map(([x1, y1, x2, y2], i) => (
-        <Tube key={i} d={`M${x1} ${y1} C${(x1 + x2) / 2} ${y1 - 40} ${(x1 + x2) / 2} ${y2 + 40} ${x2} ${y2}`} couleur="#C9A66B" largeur={5} />
-      ))}
-      <g opacity={etape >= 1 ? 1 : 0.3}><Tube d="M260 200 C300 190 320 180 337 170" couleur="#C9A66B" largeur={5} /></g>
-      {etape >= 2 && Array.from({ length: 6 }, (_, i) => { const f = (t * 0.3 + i / 6) % 1; return <Sphere key={i} x={lerp(40, 337, f)} y={lerp(420, 140, f)} r={6} couleur={BLEU} /> })}
-      {etape >= 3 && Array.from({ length: 6 }, (_, i) => { const f = (t * 0.3 + i / 6) % 1; return <Sphere key={'c' + i} x={lerp(585, 120, f)} y={lerp(266, 480, f)} r={6} couleur={SUCRE} /> })}
-      {etape === 4 && <text x="280" y="384" fontSize="14" fontWeight="700" fill="#B8431F">la plante règle le débit selon ses besoins</text>}
-      <g fontSize="14" fill={INK}>
-        <text x="280" y="30" fontWeight="700">Cortex de la racine</text>
-        <text x="20" y="40" fontWeight="700">Le sol</text>
-        <text x="20" y="60" fill="#4A514E" fontSize="13">les hyphes vont bien plus loin</text>
-        <text x="20" y="77" fill="#4A514E" fontSize="13">que la racine</text>
-        <text x="20" y="500" fill="#2F5389">bleu : phosphore, azote → plante</text>
-        <text x="320" y="500" fill="#A8582A">orange : carbone de la photosynthèse → champignon</text>
-      </g>
-      <Etiquette x={345} y={112} tx={420} ty={30}>arbuscule</Etiquette>
-    </svg>
-  )
-}
 
 // ------------------------------------------------------------------ registre phase 4
 
@@ -1293,14 +689,17 @@ Object.assign(FONCTIONS, {
       'Un spermatozoïde féconde l’oosphère : c’est le zygote, futur embryon (2n).',
       'L’autre féconde la cellule centrale : elle donnera l’albumen, la réserve de la graine (3n).',
       'L’ovule devient graine, l’ovaire devient fruit.'],
-    Vue: VueFecondation,
+    Vue: enScene(DoubleFecondation),
     droite: () => (
       <>
         <Sec titre="Propre aux plantes à fleurs">Chez les animaux, un seul spermatozoïde féconde un seul ovule. Ici, deux fécondations ont lieu dans le même ovule.</Sec>
-        <Sec titre="L’albumen">Issu de la cellule centrale, la plus grande cellule du sac embryonnaire, il nourrit l’embryon. Dans les céréales, c’est l’essentiel de ce que nous mangeons.</Sec>
+        <Sec titre="L’albumen">Issu de la cellule centrale, la plus grande cellule du sac embryonnaire, il nourrit l’embryon. Dans les céréales, c’est l’essentiel de ce que nous mangeons. Il est 3n chez la plupart des plantes, 5n chez le lis.</Sec>
+        <Sec titre="Chez le lis">Le style est creux : plusieurs tubes y font la course, collés à une matrice sécrétée par ses cellules.</Sec>
+        <Sec titre="Gènes">LURE : le signal des synergides qui attire le tube (Arabidopsis). GCS1/HAP2 : la fusion des gamètes.</Sec>
+        <Sec titre="Avant, après"><Link to="/planche/sac-embryonnaire" className="text-accent underline">Le gamète femelle</Link>, puis <Link to="/planche/fruit" className="text-accent underline">du pistil au fruit</Link>.</Sec>
       </>
     ),
-    sources: [SV.adhikari, SV.liyang], suite: { to: '/fonction/asexuee', label: 'Et sans fécondation ? →' },
+    sources: [SV.adhikari, SV.liyang, doi('Dresselhaus et al. 2016', '10.1016/j.cub.2015.12.032'), doi('Park et al. 2000', '10.1105/tpc.12.1.151')], suite: { to: '/fonction/asexuee', label: 'Et sans fécondation ? →' },
   },
   asexuee: {
     key: 'asexuee', organe: 'tige', fil: 'Végétal · plante entière', titre: 'Se reproduire sans fleur',
@@ -1308,9 +707,10 @@ Object.assign(FONCTIONS, {
     echelle: 'échelle 01 · plusieurs semaines, accéléré', duree: 3,
     etapes: ['Stolon : une tige court au sol et s’enracine plus loin.', 'Tubercule : chaque « œil » d’une pomme de terre donne une nouvelle plante.',
       'Bouture : un fragment de tige fait pousser des racines.', 'Apomixie : une graine se forme sans fécondation ; l’embryon est un clone de la mère.'],
-    Vue: VueAsexuee,
+    Vue: enScene(SansFleurPage),
     droite: () => (
       <>
+        <Sec titre="La mitose">Une cellule se divise en deux cellules identiques : <Link to="/division?mode=mitose" className="text-accent underline">voir la mitose</Link>.</Sec>
         <Sec titre="Ce qui change">Sexuée : les gènes des deux parents se mélangent, chaque graine est unique. Asexuée : la fille a les mêmes gènes que la mère.</Sec>
         <Sec titre="Utile en agriculture">L’apomixie existe naturellement chez plus de 400 espèces ; l’introduire dans les cultures permettrait de fixer une variété intéressante.</Sec>
         <Sec titre="Le revers">Tous les clones partagent les mêmes faiblesses : un même pathogène peut tous les atteindre.</Sec>
@@ -1326,7 +726,7 @@ Object.assign(FONCTIONS, {
     etapes: ['Les poils absorbants multiplient la surface au contact du sol.', 'L’eau et les sels avancent dans le cortex, entre les cellules ou à travers elles.',
       'À l’endoderme, la bande de Caspary bloque le passage entre les cellules.', 'Tout doit traverser une cellule vivante : la plante choisit ce qui entre.',
       'L’eau et les sels arrivent au xylème et montent vers la tige.'],
-    Vue: VueAbsorption,
+    Vue: enScene(RacineCoupe),
     droite: () => (
       <>
         <Sec titre="Une barrière très ancienne">Les racines des fougères et des plantes à fleurs ont un endoderme à bande de Caspary depuis environ 400 millions d’années. Il protège aussi des pathogènes du sol.</Sec>
@@ -1376,11 +776,13 @@ Object.assign(FONCTIONS, {
     etapes: ['Des vésicules chargées d’enzymes de paroi sont fabriquées.', 'Elles roulent vers la pointe sur les microtubules et l’actine.',
       'Elles s’accumulent au Spitzenkörper, le centre de tri de l’apex.', 'Elles fusionnent avec la membrane : la paroi de chitine s’étend.',
       'Derrière la pointe, une branche part : le réseau du mycélium s’étend.'],
-    Vue: VueHyphe,
+    Vue: enScene(HyphePointe),
     droite: () => (
       <>
         <Sec titre="Le gouvernail">La position du Spitzenkörper décide où les vésicules fusionnent, donc dans quelle direction l’hyphe pousse.</Sec>
         <Sec titre="Pas toutes pareilles">Les grosses et les petites vésicules ne portent pas les mêmes enzymes ; elles se rangent en couches dans le Spitzenkörper.</Sec>
+        <Sec titre="De la spore au mycélium">Une spore germe en un filament. En se ramifiant et en fusionnant, les hyphes tissent le mycélium, le vrai corps du champignon : il explore le sol et partage ses ressources.</Sec>
+        <Sec titre="Gènes">Chitine synthases (CHS), myosines et kinésines du transport vers la pointe.</Sec>
       </>
     ),
     sources: [SV.riq13, SV.riq18], suite: { to: '/fonction/mycorhize', label: 'Le mycélium et les racines →' },
@@ -1392,7 +794,7 @@ Object.assign(FONCTIONS, {
     etapes: ['Les hyphes explorent le sol bien au-delà des racines.', 'Elles entrent dans la racine et forment, dans les cellules du cortex, des arbuscules très ramifiés.',
       'Le champignon livre le phosphore et l’azote du sol.', 'La plante lui donne du carbone issu de sa photosynthèse.',
       'La plante règle l’échange selon ses besoins : elle freine la symbiose quand elle a assez de nutriments.'],
-    Vue: VueMycorhize,
+    Vue: enScene(MarcheDesRacines),
     droite: () => (
       <>
         <Sec titre="Un marché régulé">La plante ajuste localement et à distance la colonisation selon son état nutritif : une symbiose « de marché » qui reste stable.</Sec>

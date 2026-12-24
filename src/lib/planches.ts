@@ -23,6 +23,8 @@ export const GESTES: Record<Geste, { nom: string; note: string }> = {
 export interface Planche {
   id: string
   code: string
+  /** La planche a été réunie avec une autre page : on y va directement. */
+  vers?: string
   titre: string
   lieu: string
   /** L'organe d'où l'on y accède (clé de descent.ts). */
@@ -156,7 +158,7 @@ export const REPRODUCTION: Planche[] = [
     sources: [{ titre: 'Yadegari et Drews 2004 : le développement du gamétophyte femelle (type Polygonum, majoritaire)', doi: '10.1105/tpc.016014' }, { titre: 'Lim et al. 2003 : le lis a un sac embryonnaire tétrasporique, de type Fritillaria', doi: '10.1007/s00122-002-1070-6' }],
   },
   {
-    id: 'double-fecondation', code: 'V3', titre: 'Double fécondation', lieu: 'pistil', organe: 'fleur', onglet: 'Reproduction',
+    id: 'double-fecondation', code: 'V3', vers: '/fonction/fecondation', titre: 'Double fécondation', lieu: 'pistil', organe: 'fleur', onglet: 'Reproduction',
     lede: 'Le tube pollinique livre deux gamètes : l’un féconde l’oosphère et donne l’embryon, l’autre la cellule centrale et donne l’albumen.',
     etapes: ['Pollinisation : le grain sur le stigmate', 'Le tube pollinique pousse dans le style', 'Arrivée à l’ovule', 'Deux fécondations : embryon et albumen'],
     genes: 'Arabidopsis : LURE (attraction par les synergides), GCS1/HAP2 (fusion des gamètes)', geste: 'Polliniser : déposer le grain, suivre le tube pollinique jusqu’à l’ovule.',
@@ -222,7 +224,7 @@ export const REPRODUCTION: Planche[] = [
     sources: [{ titre: 'Fischer et al. 2010 : jusqu’où et à quelle vitesse volent les spores (goutte de Buller)', doi: '10.1016/j.funbio.2010.06.002' }],
   },
   {
-    id: 'croissance-hyphe', code: 'F3', titre: 'Le mycélium pousse par la pointe', lieu: 'sol', organe: 'mycelium', onglet: 'Reproduction',
+    id: 'croissance-hyphe', code: 'F3', vers: '/fonction/hyphe', titre: 'Le mycélium pousse par la pointe', lieu: 'sol', organe: 'mycelium', onglet: 'Reproduction',
     lede: 'Une spore germe en un filament, l’hyphe, qui ne grandit que par sa pointe. En se ramifiant et en fusionnant, les hyphes tissent le mycélium, le vrai corps du champignon.',
     etapes: ['Une spore', 'Germination', 'Croissance par la pointe', 'Cloisons et ramifications', 'Un réseau : le mycélium'],
     genes: 'chitine synthases (CHS) · myosines et kinésines du transport polarisé', geste: 'Curseur d’étape : de la spore au réseau, avec un zoom sur la pointe.',

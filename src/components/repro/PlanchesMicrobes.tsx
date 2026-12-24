@@ -444,18 +444,15 @@ export function SceneSporesChampignon({ v }: { v: Pilote }) {
 
 interface Branche { geo: BufferGeometry; t0: number; t1: number; septes: Vector3[] }
 
-export function SceneMycelium({ v }: { v: Pilote }) {
+export function SceneMycelium({ v, fusion = true }: { v: Pilote; fusion?: boolean }) {
   const reseau = useRef<Group>(null)
   const septes = useRef<Group>(null)
-  const pointe = useRef<Group>(null)
-  const ves = useRef<InstancedMesh>(null)
-  const o = useMemo(() => new Object3D(), [])
   // un réseau déterministe : deux hyphes primaires, des ramifications, des fusions (anastomoses)
   const branches = useMemo<Branche[]>(() => {
     const B: Branche[] = []
     const ajoute = (pts: Vector3[], t0: number, t1: number) => {
       const c = new CatmullRomCurve3(pts)
-      B.push({ geo: tubeR(c, (u) => 0.03 - 0.008 * u, 80, 6), t0, t1, septes: [0.3, 0.55].map((u) => c.getPointAt(u)) })
+      B.push({ geo: tubeR(c, (u) => 0.045 - 0.012 * u, 80, 6), t0, t1, septes: [0.3, 0.55].map((u) => c.getPointAt(u)) })
       return c
     }
     const p1 = ajoute([V(0, 0.04, 0), V(0.6, 0.04, 0.15), V(1.3, 0.04, 0.05), V(2.0, 0.04, 0.3)], 1, 3.2)
@@ -471,53 +468,32 @@ export function SceneMycelium({ v }: { v: Pilote }) {
     return B
   }, [])
   const particules = useMemo(() => Array.from({ length: 70 }, (_, i) => [(hasard(i) - 0.5) * 4.6, -0.02, (hasard(i, 1) - 0.5) * 2.6, 0.04 + 0.08 * hasard(i, 2)] as [number, number, number, number]), [])
-  useFrame(({ clock }) => {
-    const s = v.current, t = clock.elapsedTime
+  useFrame(() => {
+    const s = v.current
     reseau.current?.children.forEach((m, i) => {
       const b = branches[i]
       const u = lisse(b.t0, b.t1, s)
       ;(m as Mesh).visible = u > 0.01
       ;(m as Mesh).geometry.setDrawRange(0, Math.floor(u * 80 * 6 * 6))
     })
-    septes.current?.children.forEach((c, i) => { c.visible = s > 2.6 + (i % 4) * 0.15 })
-    if (pointe.current) { pointe.current.visible = s > 1.8; pointe.current.scale.setScalar(lisse(1.8, 2.3, s)) }
-    const m = ves.current
-    if (m) {
-      for (let i = 0; i < 60; i++) {
-        const u = (t * 0.35 + hasard(i)) % 1
-        o.position.set(-0.9 + u * 0.95 + (hasard(i, 1) - 0.5) * 0.05, (hasard(i, 2) - 0.5) * 0.22 * (1 - u * 0.7), (hasard(i, 3) - 0.5) * 0.1)
-        o.scale.setScalar(0.022)
-        o.updateMatrix(); m.setMatrixAt(i, o.matrix)
-      }
-      m.instanceMatrix.needsUpdate = true
-    }
+    septes.current?.children.forEach((c, i) => { c.visible = s > branches[i >> 1].t1 - 0.05 })
   })
   return (
-    <group rotation={FACE} position={[0, -0.3, 0]}>
+    <group>
       {/* le sol et ses grains */}
       <mesh position={[0, -0.06, 0]}><boxGeometry args={[4.8, 0.08, 2.8]} /><meshPhysicalMaterial color="#8B6B47" roughness={1} /></mesh>
       {particules.map(([x, y, z, r], i) => <mesh key={i} position={[x, y + r * 0.5, z]} scale={r}><icosahedronGeometry args={[1, 0]} /><meshStandardMaterial color={i % 3 ? '#A8865C' : '#7A5C3C'} flatShading /></mesh>)}
       {/* la spore de départ */}
-      <mesh position={[0, 0.07, 0]} scale={[0.09, 0.07, 0.07]}><sphereGeometry args={[1, 16, 12]} /><meshPhysicalMaterial color="#5E4630" roughness={0.5} /></mesh>
+      <mesh position={[0, 0.07, 0]} scale={[0.14, 0.12, 0.12]}><sphereGeometry args={[1, 16, 12]} /><meshPhysicalMaterial color="#5E4630" roughness={0.5} /></mesh>
       <group ref={reseau}>
         {branches.map((b, i) => <mesh key={i} geometry={b.geo}><meshPhysicalMaterial color="#F3EEE2" roughness={0.35} sheen={0.5} sheenColor="#FFFFFF" /></mesh>)}
       </group>
       <group ref={septes}>
-        {branches.flatMap((b, i) => b.septes.map((p, k) => <mesh key={`${i}${k}`} position={p} scale={[0.04, 0.04, 0.04]}><sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#C9B48A" /></mesh>))}
-      </group>
-      {/* zoom sur une pointe : les vésicules convergent vers le Spitzenkörper */}
-      <group ref={pointe} position={[0.9, 1.35, 0.3]}>
-        <mesh rotation={[0, 0, -Math.PI / 2]} position={[-0.3, 0, 0]}><capsuleGeometry args={[0.18, 1.3, 8, 24]} /><meshPhysicalMaterial color="#F3EEE2" roughness={0.2} transparent opacity={0.4} depthWrite={false} /></mesh>
-        <mesh position={[0.2, 0, 0]} scale={[0.07, 0.07, 0.07]}><sphereGeometry args={[1, 16, 12]} /><meshPhysicalMaterial color="#E3B53E" emissive="#E3B53E" emissiveIntensity={0.6} /></mesh>
-        <instancedMesh ref={ves} args={[undefined, undefined, 60]}><sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#E9C15A" /></instancedMesh>
-        {/* un septum percé, derrière la pointe */}
-        <mesh position={[-0.75, 0, 0]} rotation={[0, Math.PI / 2, 0]}><ringGeometry args={[0.04, 0.18, 24]} /><meshStandardMaterial color="#C9B48A" side={DoubleSide} /></mesh>
-        <mesh position={[-1.6, -0.55, -0.3]}><torusGeometry args={[0.05, 0.008, 6, 16]} /><meshStandardMaterial color="#B8431F" /></mesh>
+        {branches.flatMap((b, i) => b.septes.map((p, k) => <mesh key={`${i}${k}`} position={p} scale={[0.055, 0.055, 0.055]}><sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#C9B48A" /></mesh>))}
       </group>
       <Titres items={[
-        { pos: [0, -0.5, 1.4], titre: 'La spore germe', sous: 'puis les hyphes se ramifient' },
-        { pos: [1.35, 2.0, 0.3], titre: 'La pointe, grossie', sous: 'Spitzenkörper (jaune) et vésicules' },
-        { pos: [-0.2, 1.75, 0.3], titre: 'Septum percé', sous: 'le cytoplasme circule' },
+        { pos: [0, 0.1, 0.8], titre: 'La spore germe', sous: 'puis les hyphes se ramifient' },
+        ...(fusion ? [{ pos: [-1.35, 0.1, -1.25] as [number, number, number], titre: 'Fusion', sous: 'deux hyphes se rejoignent' }] : []),
       ]} />
     </group>
   )

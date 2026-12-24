@@ -5,6 +5,7 @@ import { AdditiveBlending, Box3, BufferAttribute, Color, Mesh, MeshStandardMater
 import { Stage3D } from '@/components/Stage3D'
 import { tissueMaterial } from '@/components/Organ3D'
 import { Amorce, Etiquette } from '@/components/cortex/Cortex3D'
+import { MyocardeArythmie } from '@/components/fonction/Tissus3D'
 
 /**
  * L'arythmie ventriculaire en 3D (planche R2 « Arythmie-3D ») : le vrai cœur,
@@ -175,7 +176,7 @@ function Corps({ etat }: { etat: Etat }) {
   )
 }
 
-export function Arythmie3D({ stade, choc, tissu }: { stade: number; choc: boolean; tissu: ReactNode }) {
+export function Arythmie3D({ stade, choc, ecg }: { stade: number; choc: boolean; ecg: ReactNode }) {
   const etat = etatArythmie(stade, choc)
   return (
     <div className="relative flex h-full w-full gap-4 max-[1023px]:flex-col">
@@ -186,7 +187,11 @@ export function Arythmie3D({ stade, choc, tissu }: { stade: number; choc: boolea
         <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[11px] text-ink-muted">3D · le vrai cœur : son rythme, et l’onde quand elle se dérègle</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 overflow-auto py-1">
-        <Carte titre="Le tissu et l’ECG, au même instant"><div className="mx-auto w-full max-w-[330px]">{tissu}</div></Carte>
+        <Carte titre="Le tissu et l’ECG, au même instant">
+          <div className="relative h-[200px] w-full"><MyocardeArythmie cicatrice={etat.cicatrice} tv={etat.tv} fv={etat.fv} /></div>
+          <p className="text-[12.5px] leading-snug text-ink">{choc && stade >= 2.5 ? 'Le choc a remis toutes les cellules à zéro en même temps : le nœud sinusal reprend la main.' : etat.fv ? 'des dizaines de petites ondes sans ordre' : etat.tv ? 'réentrée : l’onde contourne la cicatrice et revient' : etat.cicatrice ? 'la cicatrice ne conduit pas ; l’onde passe encore autour' : 'l’onde traverse le tissu d’un bloc'}<span className="text-ink-muted"> · {etat.cicatrice ? 'autour : jonctions mal réparties, onde ralentie' : 'jonctions bien alignées aux disques intercalaires'}</span></p>
+          <div className="mx-auto w-full max-w-[330px]">{ecg}</div>
+        </Carte>
         <Carte titre="Le corps">
           <Corps etat={etat} />
           {etat.fv && <p className="text-[12px] leading-snug text-[#8E3522]">Le geste qui sauve : un choc électrique remet toutes les cellules au repos en même temps (défibrillateur).</p>}

@@ -5,7 +5,7 @@ import { Box3, BufferAttribute, Color, InstancedMesh, Mesh, MeshStandardMaterial
 import { Stage3D } from '@/components/Stage3D'
 import { tissueMaterial } from '@/components/Organ3D'
 import { Amorce, Etiquette } from '@/components/cortex/Cortex3D'
-import { Illustre } from '@/components/d2/Illustre'
+import { MyocardeInfarctus } from '@/components/fonction/Tissus3D'
 
 /**
  * L'infarctus du myocarde, la planche modèle (R2 « Patho-modele ») : quatre
@@ -268,37 +268,12 @@ function Corps({ e }: { e: EtatInfarctus }) {
 
 /** Une coupe de la paroi : l'endocarde en bas, l'épicarde en haut ; la mort monte de bas en haut. */
 function Tissu({ e }: { e: EtatInfarctus }) {
-  const L = 7, H = 6
   return (
-    <svg viewBox="0 0 330 300" className="h-full w-full" role="img" aria-label="La paroi du ventricule en coupe : les cardiomyocytes meurent d’abord près de l’endocarde, puis le front avance vers l’épicarde ; une cicatrice remplace le muscle mort.">
-      <text x="8" y="16" fontSize={12} fill="#4A514E">épicarde (dehors)</text>
-      <text x="8" y="292" fontSize={12} fill="#4A514E">endocarde (côté cavité)</text>
-      {Array.from({ length: H }).map((_, rg) => Array.from({ length: L }).map((__, cl) => {
-        const x = 12 + cl * 44 + (rg % 2 ? 10 : 0), y = 30 + (H - 1 - rg) * 40
-        // la rangée rg (0 = endocarde) meurt quand le front d'onde l'atteint
-        const seuil = (rg + 0.5) / H
-        const centre = Math.abs(cl - 3) < 2.6 // le centre de la zone à risque ; les bords sont nourris par des collatérales
-        const morte = centre && e.morte > seuil * 0.95
-        const pale = centre && !morte && e.ischemie > 0
-        const cic = morte && e.cicatrice > 0.5
-        if (cl === L - 1 && rg % 2) return null
-        return (
-          <g key={`${rg}-${cl}`}>
-            {cic ? (
-              <path d={`M${x} ${y + 8} q10 -6 20 0 t20 0 M${x} ${y + 16} q10 -6 20 0 t20 0 M${x} ${y + 24} q10 -6 20 0 t20 0`} fill="none" stroke="#B9B1A3" strokeWidth={2.2} />
-            ) : (
-              <>
-                <rect x={x} y={y} width={38} height={30} rx={6} fill={morte ? '#E8E1D8' : pale ? '#F3C9BE' : '#D98C79'} stroke={morte ? '#B9ADA6' : '#98412B'} strokeWidth={0.8} />
-                {/* les stries du sarcomère */}
-                {!morte && [8, 15, 22, 29].map((s) => <line key={s} x1={x + s} x2={x + s} y1={y + 5} y2={y + 25} stroke="#A9523E" strokeWidth={0.8} opacity={0.45} />)}
-                {!morte && <ellipse cx={x + 19} cy={y + 15} rx={5} ry={3} fill="#6A4C93" opacity={0.75} />}
-              </>
-            )}
-            {morte && !cic && e.inflammation > 0.3 && (cl + rg) % 2 === 0 && <circle cx={x + 30} cy={y + 8} r={5} fill="#E3B53E" stroke="#8C6A10" strokeWidth={0.8} />}
-          </g>
-        )
-      }))}
-    </svg>
+    <div className="flex h-full min-h-[260px] flex-col text-[12px] text-ink-muted">
+      <span>épicarde (dehors)</span>
+      <div className="relative min-h-0 flex-1"><MyocardeInfarctus morte={e.morte} ischemie={e.ischemie} cicatrice={e.cicatrice} inflammation={e.inflammation} /></div>
+      <span>endocarde (côté cavité)</span>
+    </div>
   )
 }
 
@@ -317,15 +292,12 @@ function Cellule({ e }: { e: EtatInfarctus }) {
   return (
     <div className="flex h-full items-center gap-4 max-[1023px]:flex-col max-[1023px]:items-stretch">
       <svg viewBox="0 0 300 120" className="h-full max-h-[130px] w-[300px] flex-none max-[1023px]:h-auto max-[1023px]:w-full" role="img" aria-label={phrase}>
-        <rect x="6" y="14" width="230" height="92" rx="22" fill={morte ? '#E8E1D8' : sansO2 ? '#F0C2B6' : '#D98C79'} stroke={morte ? '#B9ADA6' : '#98412B'} strokeWidth={1.2} strokeDasharray={morte ? '6 5' : undefined} />
-        {[[50, 40], [110, 76], [170, 40], [80, 84], [190, 82]].map(([x, y], i) => (
-          <ellipse key={i} cx={x} cy={y} rx={17} ry={7} fill={atp > 0.6 ? '#7FB08A' : atp > 0.2 ? '#B9C7AE' : '#B5B2AA'} stroke="#4E7A38" strokeWidth={0.8} />
+        {(['cardio_sain', 'cardio_pale', 'cardio_mort'] as const).map((n, i) => (
+          <image key={n} href={`/images/dessins/${n}.webp`} x="0" y="6" width="300" height="108" style={{ opacity: i === 2 ? Number(morte) : i === 1 ? (morte ? 0 : 1 - lisse(0.15, 0.7, atp)) : morte ? 0 : 1, transition: 'opacity 0.5s' }} />
         ))}
-        {Array.from({ length: Math.round(ca * 16) }).map((_, i) => <circle key={i} cx={22 + ((i * 53) % 200)} cy={26 + ((i * 37) % 70)} r={2.6} fill="#E3B53E" />)}
-        <ellipse cx="140" cy="58" rx="13" ry="7" fill="#6A4C93" opacity={morte ? 0.25 : 0.8} />
+        {Array.from({ length: Math.round(ca * 16) }).map((_, i) => <circle key={i} cx={22 + ((i * 53) % 200)} cy={26 + ((i * 37) % 70)} r={2.6} fill="#F2C230" stroke="#9A7414" strokeWidth={0.5} />)}
         {/* le capillaire, à droite : la troponine y passe quand la cellule meurt */}
-        <rect x="252" y="8" width="40" height="104" rx="18" fill="#F6D7D2" stroke="#C24A3A" strokeWidth={1} />
-        {(dansZone && !e.reperfuse ? [] : [0, 1, 2]).map((k) => <ellipse key={k} cx={272} cy={28 + k * 32} rx={9} ry={5} fill="#C8322A" />)}
+        {(dansZone && !e.reperfuse ? [] : [0, 1, 2]).map((k) => <image key={k} href="/images/dessins/globule_rouge.webp" x={257} y={16 + k * 31} width={30} height={22.5} />)}
         {morte && [0, 1, 2, 3].map((k) => <circle key={k} cx={240 + k * 9} cy={44 + k * 10} r={3.4} fill={CORAIL} />)}
         <text x="10" y="10" fontSize={11} fill="#4A514E">cardiomyocyte</text>
       </svg>
@@ -335,7 +307,7 @@ function Cellule({ e }: { e: EtatInfarctus }) {
           <span><b style={{ color: atp > 0.6 ? '#2F6B3A' : '#B8431F' }}>ATP {Math.round(atp * 100)} %</b></span>
           <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#E3B53E]" />calcium</span>
           <span><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: CORAIL }} />troponine</span>
-          <span><span className="mr-1 inline-block h-2 w-3 rounded-full bg-[#7FB08A]" />mitochondrie</span>
+          <span><span className="mr-1 inline-block h-2 w-3 rounded-full" style={{ background: atp > 0.6 ? '#D9793C' : '#B9A48F' }} />mitochondrie</span>
         </div>
       </div>
     </div>
@@ -363,7 +335,7 @@ export function Infarctus4({ u, reperfU }: { u: number; reperfU: number | null }
           <Stage3D className="h-full w-full" shadows={false} fit={false} camera={[0.2, 0.7, 5.4]} maxDistance={30}><Coeur e={e} /></Stage3D>
         </Bande>
         <Bande n="3" titre="Le tissu : la paroi en coupe" className="flex-1 max-[1023px]:h-[320px] max-[1023px]:flex-none">
-          <Illustre><Tissu e={e} /></Illustre>
+          <Tissu e={e} />
         </Bande>
       </div>
       <Bande n="4" titre="La cellule : le mécanisme" className="h-[150px] flex-none max-[1023px]:h-auto">

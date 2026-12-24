@@ -5,6 +5,8 @@ import { Box3, Mesh, MeshStandardMaterial, Vector3, type Group } from 'three'
 import { Stage3D } from '@/components/Stage3D'
 import { tissueMaterial } from '@/components/Organ3D'
 import { Amorce, Etiquette } from '@/components/cortex/Cortex3D'
+import { horlogeMol } from './KitMolecules'
+import { GrappeAlveoles } from './Tissus3D'
 
 /**
  * L'échange gazeux (gabarit v3, planche R3 · 4) : on part des poumons réels,
@@ -60,34 +62,10 @@ function Poumons3D({ etape, p }: { etape: number; p: number }) {
           <primitive object={modele} />
           <mesh position={loupe}><torusGeometry args={[taille * 0.035, taille * 0.004, 10, 40]} /><meshBasicMaterial color={CORAIL} depthTest={false} /></mesh>
           <Etiquette position={[centre.x, centre.y + taille * 0.38, centre.z]}>trachée</Etiquette>
-          <Etiquette position={[loupe.x, loupe.y - taille * 0.07, loupe.z]} couleur="#B8431F" fort>ici, les alvéoles</Etiquette>
+          <Etiquette position={[loupe.x - taille * 0.13, loupe.y - taille * 0.08, loupe.z]} couleur="#B8431F" fort>ici, les alvéoles</Etiquette>
         </group>
       </group>
     </group>
-  )
-}
-
-/** Une grappe d'alvéoles et son filet de capillaires. */
-function Grappe({ etape, p }: { etape: number; p: number }) {
-  const k = respiration(etape, p)
-  const charge = etape >= 2 ? 1 : etape === 1 ? p : 0
-  const pts: [number, number][] = [[140, 120], [98, 140], [182, 140], [80, 186], [124, 178], [166, 182], [206, 188], [100, 228], [146, 226], [190, 230], [124, 266], [170, 266]]
-  const r = 25 + 3 * k
-  const rouge = `rgb(${Math.round(126 + (198 - 126) * charge)}, ${Math.round(47 + (42 - 47) * charge)}, ${Math.round(78 + (34 - 78) * charge)})`
-  return (
-    <svg viewBox="40 -6 210 310" className="h-full max-h-[420px] w-full" role="img" aria-label="Une grappe d’alvéoles au bout d’une bronchiole, entourée de capillaires.">
-      <defs>
-        <radialGradient id="ech-al" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stopColor="#FCE7E4" /><stop offset="0.6" stopColor="#F2C2BD" /><stop offset="1" stopColor="#D99A93" /></radialGradient>
-        <filter id="ech-om"><feDropShadow dx="0" dy="3" stdDeviation="3" floodOpacity="0.18" /></filter>
-      </defs>
-      <path d="M140 -4 L140 88" stroke="#E2D6C8" strokeWidth="16" strokeLinecap="round" />
-      <path d="M140 -4 L140 88" stroke="#FBF6EF" strokeWidth="9" strokeLinecap="round" />
-      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={r} fill="url(#ech-al)" stroke="#C98C84" strokeWidth="1" filter="url(#ech-om)" />)}
-      {pts.map(([x, y], i) => (
-        <path key={'c' + i} d={`M${x - r + 2} ${y + 6} q${r / 2} -14 ${r} -4 t${r} 2`} fill="none" stroke={i % 2 ? '#3E6FB0' : rouge} strokeWidth="1.8" opacity="0.85" />
-      ))}
-      <circle cx="206" cy="188" r={r + 5} fill="none" stroke={CORAIL} strokeWidth="2.5" />
-    </svg>
   )
 }
 
@@ -137,7 +115,8 @@ function Zoom({ facteur }: { facteur: string }) {
   )
 }
 
-export function Echanges({ etape, p, option, paroi }: EchangesProps) {
+export function Echanges({ etape, p, t, option, paroi }: EchangesProps) {
+  horlogeMol.t = t; horlogeMol.p = p; horlogeMol.etape = etape
   const echelle = etape === 0 || etape === 4 ? 0 : 2
   return (
     <div className="relative flex h-full w-full items-stretch gap-1 max-[1023px]:flex-col">
@@ -149,13 +128,13 @@ export function Echanges({ etape, p, option, paroi }: EchangesProps) {
         <span className="pointer-events-none absolute bottom-2 left-2 font-mono text-[11px] text-ink-muted">3D · ils respirent au rythme du récit</span>
       </div>
       <Zoom facteur="× 1 000" />
-      <div className="flex min-w-0 flex-col items-center justify-center gap-2 transition-[flex-grow] duration-700" style={{ flexGrow: echelle === 0 ? 0.75 : 0.5, flexBasis: 0 }}>
+      <div className="flex min-w-0 flex-col items-center justify-center gap-2 max-[1023px]:!flex-none transition-[flex-grow] duration-700" style={{ flexGrow: echelle === 0 ? 0.95 : 0.72, flexBasis: 0 }}>
         <span className="rounded-[2px] bg-[rgba(251,250,247,0.9)] px-2 py-1 text-[12.5px] font-semibold text-ink">Une grappe d’alvéoles</span>
-        <Grappe etape={etape} p={p} />
+        <div className="relative min-h-[320px] w-full flex-1 max-[1023px]:h-[340px] max-[1023px]:flex-none"><GrappeAlveoles etape={etape} /></div>
         <span className="max-w-[220px] text-center text-[12px] leading-snug text-ink-soft">≈ 480 millions d’alvéoles ; le sang arrive en bleu et repart chargé d’O₂</span>
       </div>
       <Zoom facteur="× 100" />
-      <div className="flex min-w-0 flex-col justify-center gap-3 overflow-auto py-1 transition-[flex-grow] duration-700" style={{ flexGrow: echelle === 0 ? 1 : 1.75, flexBasis: 0 }}>
+      <div className="flex min-w-0 flex-col justify-center gap-3 overflow-auto py-1 max-[1023px]:!flex-none transition-[flex-grow] duration-700" style={{ flexGrow: echelle === 0 ? 1 : 1.75, flexBasis: 0 }}>
         <Carte titre="La paroi, moins d’un micromètre" actif={echelle === 2}>{paroi}</Carte>
         <Carte titre="La preuve : l’O₂ du sang le long du capillaire">
           <Preuve option={option} avance={etape === 2 ? p : etape > 2 ? 1 : 0} />

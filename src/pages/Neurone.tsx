@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { entry } from '@/lib/catalog'
+import { KitVivant } from '@/components/kits/KitVivant'
 import { Bench, Scene, Shots, Trace, Transport, Under } from '@/components/Bench'
 import { COLORS, Caveat, KitHeading, Measure, Probe, RailSection, Slider } from '@/components/ui'
 
@@ -164,11 +165,7 @@ export function Neurone() {
           readout={`Vm ${mv} mV`}
           readoutHot={mv > -40}
         >
-          <img
-            src={meta.image!}
-            alt={meta.alt}
-            className="max-h-[82%] max-w-[86%] object-contain"
-          />
+          <KitVivant id="neurone" vue={{ periode: period, myeline: s.myel, recepteurs: !noSyn, joue: s.playing }} />
         </Scene>
       }
       under={

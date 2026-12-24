@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { entry } from '@/lib/catalog'
 import { initialState, plot, view, type BPage, type BState } from '@/lib/archetypeB'
+import { KitVivant } from '@/components/kits/KitVivant'
 import { Bench, Scene, Shots, Trace, Transport, Under } from '@/components/Bench'
 import { COLORS, Caveat, KitHeading, Measure, Probe, RailSection, Slider } from '@/components/ui'
 
@@ -82,14 +83,7 @@ export function ArchetypeB({ page }: { page: BPage }) {
           readout={`${page.unitLabel} ${Math.round(v.now)} %`}
           readoutHot={v.now > 60}
         >
-          {meta.image && (
-            <img
-              src={meta.image}
-              alt={meta.alt}
-              className="max-h-[82%] max-w-[86%] object-contain transition-transform duration-500"
-              style={{ transform: `scale(${(0.9 + v.now / 400).toFixed(3)})` }}
-            />
-          )}
+          <KitVivant id={page.id} vue={{ now: v.now, a: s.a, b: s.b, has: v.has, joue: s.playing }} />
         </Scene>
       }
       under={

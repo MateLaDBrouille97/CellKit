@@ -5,6 +5,8 @@ import { AdditiveBlending, Box3, CatmullRomCurve3, Color, Mesh, MeshStandardMate
 import { Stage3D } from '@/components/Stage3D'
 import { tissueMaterial } from '@/components/Organ3D'
 import { Amorce, Etiquette } from '@/components/cortex/Cortex3D'
+import { horlogeMol } from './KitMolecules'
+import { MyocardeBattement } from './Tissus3D'
 
 /**
  * Le battement (gabarit v3, planche R3 · 3) : le vrai cœur en 3D, son tissu de
@@ -131,42 +133,6 @@ function Coeur3D({ etape, p }: { etape: number; p: number }) {
   )
 }
 
-/** Le myocarde au même instant : l'onde passe de cellule en cellule. */
-function Myocarde({ etape, p }: { etape: number; p: number }) {
-  const front = etape === 4 ? p * 1.15 : etape === 5 ? 1.2 : -1
-  const repol = etape === 5 ? p : 0
-  const cols = 8, rows = 4
-  return (
-    <svg viewBox="0 0 500 314" className="h-auto w-full" role="img" aria-label="Cardiomyocytes reliés par les disques intercalaires : l’onde passe de cellule en cellule.">
-      {Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
-        const x = 6 + c * 58 + (r % 2) * 29, y = 8 + r * 50
-        const f = (c + 0.5) / cols
-        const on = front >= f && repol < f
-        return (
-          <g key={`${r}-${c}`} transform={`translate(${x + 27} ${y + 20}) scale(${on ? 0.9 : 1} 1)`}>
-            <rect x="-27" y="-19" width="54" height="38" rx="7" fill={on ? '#F08A62' : '#E9B9A6'} stroke={INK} strokeWidth="1" />
-            <ellipse cx="0" cy="0" rx="7" ry="4" fill="#7A2E1A" />
-            {[-14, -7, 7, 14].map((k) => <line key={k} x1={k} y1="-17" x2={k} y2="17" stroke="#A84A3A" strokeWidth="0.8" opacity="0.5" />)}
-          </g>
-        )
-      }))}
-      {Array.from({ length: rows }, (_, r) => Array.from({ length: cols - 1 }, (_, c) => {
-        const x = 6 + (c + 1) * 58 + (r % 2) * 29 - 2, y = 8 + r * 50
-        return <path key={`d${r}-${c}`} d={`M${x} ${y + 2} l4 8 l-4 8 l4 8 l-4 8 l4 6`} stroke={INK} strokeWidth="2" fill="none" />
-      }))}
-      {front > 0 && front < 1.1 && <line x1={6 + front * 480} y1="4" x2={6 + front * 480} y2="206" stroke={CORAIL} strokeWidth="3" strokeDasharray="6 4" />}
-      {/* le disque intercalaire, agrandi */}
-      <g transform="translate(6 218)">
-        <rect x="0" y="0" width="210" height="72" rx="10" fill="#E9B9A6" stroke={INK} />
-        <rect x="270" y="0" width="210" height="72" rx="10" fill={front > 0.5 ? '#F08A62' : '#E9B9A6'} stroke={INK} />
-        {[12, 28, 44, 60].map((y) => <g key={y}><rect x="204" y={y - 3} width="72" height="6" fill="#4E9A4E" /><circle cx={240} cy={y} r="2" fill="#FBFAF7" /></g>)}
-        {etape === 4 && [0, 1, 2].map((k) => <circle key={k} cx={206 + ((p * 3 + k / 3) % 1) * 66} cy={18 + k * 18} r="3.5" fill="#E2B23A" />)}
-        <text x="240" y="90" textAnchor="middle" fontSize="12" fill={INK}>disque intercalaire : les ions passent par les jonctions (Cx43)</text>
-      </g>
-    </svg>
-  )
-}
-
 /** ECG et potentiel d'action, au bon ratio, avec le curseur du temps commun. */
 function Traces({ etape, p }: { etape: number; p: number }) {
   const x = 60 + ((etape + p) / 6) * 420
@@ -202,7 +168,8 @@ function Carte({ titre, children }: { titre: string; children: ReactNode }) {
   )
 }
 
-export function Battement({ etape, p }: { etape: number; p: number }) {
+export function Battement({ etape, p, t }: { etape: number; p: number; t: number }) {
+  horlogeMol.t = t; horlogeMol.p = p; horlogeMol.etape = etape
   return (
     <div className="relative flex h-full w-full gap-4 max-[1023px]:flex-col">
       <div className="relative min-h-[360px] flex-[1.05] max-[1023px]:h-[380px] max-[1023px]:flex-none">
@@ -212,7 +179,7 @@ export function Battement({ etape, p }: { etape: number; p: number }) {
         <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[11px] text-ink-muted">3D · tourne le cœur ; les cavités s’allument quand l’onde les atteint</span>
       </div>
       <div className="flex flex-1 flex-col justify-center gap-3 overflow-auto py-1">
-        <Carte titre="Au même instant, dans le muscle"><Myocarde etape={etape} p={p} /></Carte>
+        <Carte titre="Au même instant, dans le muscle"><div className="relative h-[290px] w-full"><MyocardeBattement etape={etape} /></div></Carte>
         <Carte titre="Un battement, mesuré"><Traces etape={etape} p={p} /></Carte>
       </div>
     </div>

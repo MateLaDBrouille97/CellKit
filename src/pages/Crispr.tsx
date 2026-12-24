@@ -8,6 +8,7 @@ import {
   view,
   type CrisprState,
 } from '@/lib/crispr'
+import { KitVivant } from '@/components/kits/KitVivant'
 import { Bench, Scene, Under } from '@/components/Bench'
 import {
   Bar,
@@ -105,12 +106,7 @@ export function Crispr() {
           readout={`accord ${v.score} %`}
           readoutHot={v.cuts}
         >
-          <img
-            src={meta.image!}
-            alt={meta.alt}
-            className="max-h-[80%] max-w-[84%] object-contain"
-            style={{ opacity: s.pam ? 1 : 0.7 }}
-          />
+          <KitVivant id="crispr" vue={{ pam: s.pam, coupe: v.cuts, guide: v.length > 0 }} />
         </Scene>
       }
       under={

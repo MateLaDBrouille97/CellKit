@@ -154,31 +154,11 @@ function SceneSep({ stade, t }: { stade: number; t: number }) {
 
 // ------------------------------------------------------------------ arythmie ventriculaire
 
-function SceneArythmie({ stade, t, choc, tissu = false }: { stade: number; t: number; choc: boolean; tissu?: boolean }) {
+/** L'ECG de l'arythmie ; le cœur et le tissu sont en 3D (Arythmie3D, MyocardeArythmie). */
+function EcgArythmie({ stade, choc }: { stade: number; choc: boolean }) {
   const s = choc && stade >= 2.5 ? 0 : stade
-  const cicatrice = s >= 0.5
-  const tv = s >= 1.5 && s < 2.5
-  const fv = s >= 2.5
-  const bpm = fv ? 0 : tv ? 190 : 70
-  const periode = tv ? 60 / 190 : 60 / 70
-  const u = (t % periode) / periode
-  // le tissu : grille de cardiomyocytes, une cicatrice au centre (gris)
-  const cols = 10, rows = 6
-  const cx0 = 500, cy0 = 70, cw = 30, ch = 26
-  const centre = { c: 4.5, r: 2.5 }
-  const dansCicatrice = (c: number, r: number) => cicatrice && Math.abs(c - centre.c) < 1.6 && Math.abs(r - centre.r) < 1.2
-  const actif = (c: number, r: number) => {
-    if (dansCicatrice(c, r)) return 0
-    if (fv) return Math.sin(t * 9 + c * 1.7 + r * 2.3) * Math.cos(t * 5 + r * 1.1 - c) > 0.25 ? 1 : 0
-    if (tv) {
-      // réentrée : l'onde tourne autour de la cicatrice
-      const a = Math.atan2(r - centre.r, c - centre.c)
-      const phase = ((a / (2 * Math.PI) + 1) % 1)
-      return Math.abs(phase - u) < 0.12 || Math.abs(phase - u - 1) < 0.12 || Math.abs(phase - u + 1) < 0.12 ? 1 : 0
-    }
-    const front = u * 1.3
-    return Math.abs(c / cols - front) < 0.1 ? 1 : 0
-  }
+  const tv = s >= 1.5 && s < 2.5, fv = s >= 2.5
+  const bpm = tv ? 190 : 70
   const ecg = (() => {
     const pts: string[] = []
     for (let x = 0; x <= 340; x += 2) {
@@ -192,47 +172,18 @@ function SceneArythmie({ stade, t, choc, tissu = false }: { stade: number; t: nu
     return pts.join(' ')
   })()
   return (
-    <svg viewBox={tissu ? '462 14 376 444' : '0 0 840 560'} className={tissu ? 'h-auto w-full' : 'h-full w-full'} role="img"
-      aria-label="Arythmie ventriculaire : à gauche le cœur entier, à droite le tissu avec une cicatrice autour de laquelle l’onde tourne, en bas l’ECG correspondant.">
-      <text x="30" y="30" fontSize="13" fontWeight="700" fill={INK}>Organe · le cœur entier</text>
-      <g transform={`translate(80 50) scale(${!fv && u < 0.25 && !tv ? 0.96 : tv ? 0.98 + 0.02 * Math.sin(u * Math.PI * 2) : 1})`} style={{ transformOrigin: '150px 200px' }}>
-        <path d="M150 20 C90 20 40 60 44 140 C48 230 100 320 150 390 C200 320 252 230 256 140 C260 60 210 20 150 20 Z" fill="#C46552" stroke={INK} strokeWidth="2.2" />
-        <path d="M40 150 C100 160 200 160 260 150" stroke="#FBFAF7" strokeWidth="3" fill="none" />
-        <path d="M150 160 L150 385" stroke="#FBFAF7" strokeWidth="3" />
-        {cicatrice && <ellipse cx="200" cy="270" rx="34" ry="22" fill="#B3B7B5" stroke={INK} />}
-        {!fv && !tv && <path d={`M40 ${150 + u * 240} C100 ${165 + u * 240} 200 ${165 + u * 240} 260 ${150 + u * 240}`} stroke="#FBFAF7" strokeWidth="5" fill="none" opacity={u < 0.6 ? 0.9 : 0} />}
-        {tv && <circle cx={200 + 52 * Math.cos(u * Math.PI * 2)} cy={270 + 36 * Math.sin(u * Math.PI * 2)} r="9" fill="#FBFAF7" />}
-        {fv && Array.from({ length: 8 }, (_, k) => {
-          const x = 70 + (k % 4) * 50 + 10 * Math.sin(t * 3 + k), y = 200 + Math.floor(k / 4) * 90 + 10 * Math.cos(t * 4 + k)
-          return <path key={k} d={`M${x} ${y} m-14 0 a14 14 0 1 1 14 14`} fill="none" stroke="#FBFAF7" strokeWidth="2.5" transform={`rotate(${(t * 300 + k * 60) % 360} ${x} ${y})`} />
-        })}
-      </g>
-      <g fontSize="12" fill={INK}>
-        <text x="30" y="470">{fv ? 'Les ventricules tremblent : ils ne pompent plus.' : tv ? 'Les ventricules battent trop vite pour bien se remplir.' : 'Une onde ordonnée, un battement efficace.'}</text>
-        {cicatrice && <text x="30" y="488" fill="#6B716E">gris : cicatrice d’un ancien infarctus</text>}
-      </g>
-      <text x="480" y="30" fontSize="13" fontWeight="700" fill={INK}>Tissu · cardiomyocytes</text>
-      {Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (
-        <rect key={`${r}-${c}`} x={cx0 + c * cw + (r % 2) * 12} y={cy0 + r * ch} width={cw - 4} height={ch - 5} rx="5"
-          fill={dansCicatrice(c, r) ? '#B3B7B5' : actif(c, r) ? '#F08A62' : '#E9B9A6'} stroke={INK} strokeWidth="0.7" />
-      )))}
-      {tv && <ellipse cx={cx0 + centre.c * cw + 18} cy={cy0 + centre.r * ch + 10} rx="80" ry="52" fill="none" stroke={CORAIL} strokeWidth="2" strokeDasharray="6 4" />}
-      <g fontSize="12" fill={INK}>
-        <text x="480" y="250">{fv ? 'des dizaines de petites ondes sans ordre' : tv ? 'réentrée : l’onde contourne la cicatrice et revient' : cicatrice ? 'la cicatrice ne conduit pas ; l’onde passe encore autour' : 'l’onde traverse le tissu d’un bloc'}</text>
-        <text x="480" y="268" fill="#6B716E">{cicatrice ? 'autour : jonctions mal réparties, onde ralentie' : 'jonctions bien alignées aux disques intercalaires'}</text>
-      </g>
-      <g transform="translate(470 300)">
+    <svg viewBox="0 0 362 152" className="h-auto w-full" role="img" aria-label="L’ECG correspondant au rythme montré.">
+      <g transform="translate(1 1)">
         <rect width="360" height="150" fill="#FBFAF7" stroke="rgba(21,26,26,0.15)" />
         <text x="12" y="20" fontSize="11" fontFamily="'Spline Sans Mono', monospace" fill="#4A514E">{`ECG · ${fv ? 'fibrillation ventriculaire' : tv ? 'tachycardie ventriculaire' : 'rythme sinusal'}`}</text>
         <polyline points={ecg} fill="none" stroke={fv || tv ? '#B8431F' : INK} strokeWidth="1.8" transform="translate(0 40)" />
         <text x="12" y="140" fontSize="12" fill={INK} fontWeight="700">{fv ? 'pas de pouls' : <>{bpm} battements / min</>}</text>
       </g>
-      {choc && stade >= 2.5 && <text x="470" y="480" fontSize="13" fontWeight="700" fill="#1E6B57">Le choc a remis toutes les cellules à zéro en même temps : le nœud sinusal reprend la main.</text>}
     </svg>
   )
 }
 
-export function PathoSvg({ scene, stade, on, tissu }: { scene: 'sep' | 'arythmie'; stade: number; on: Record<string, boolean>; tissu?: boolean }) {
+export function PathoSvg({ scene, stade, on }: { scene: 'sep' | 'arythmie'; stade: number; on: Record<string, boolean> }) {
   const t = useTemps()
-  return scene === 'sep' ? <SceneSep stade={stade} t={t} /> : <SceneArythmie stade={stade} t={t} choc={!!on.choc} tissu={tissu} />
+  return scene === 'sep' ? <SceneSep stade={stade} t={t} /> : <EcgArythmie stade={stade} choc={!!on.choc} />
 }
