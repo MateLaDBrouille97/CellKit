@@ -7,7 +7,7 @@ import { OrganeLese, TissuPatho, type Pilote } from './PathoScene'
 import { TissuBronche, TissuColon, TissuEstomac, TissuPeau, TissuReinClair } from './TissusOrganes'
 import type { ReglageGenerique } from './reglagesGeneriques'
 import { tissuMicrobe } from './TissusNouveaux'
-import { VaisseauLese } from '@/components/organes/Organes3D'
+import { organeMalade, tissuMalade } from './Maladies3D'
 
 /**
  * Les pathologies humaines « génériques » sur le gabarit en 4 bandes : ce que
@@ -421,7 +421,7 @@ export const PROFILS_GENERIQUES: Record<string, Profil> = {
   'vaisseaux/0': {
     vecu: ['Aucun symptôme.', 'Aucun symptôme : les premières stries lipidiques peuvent apparaître tôt dans la vie.', 'Une artère rétrécie peut donner une douleur à l’effort (poitrine, mollets).', 'Si une plaque se rompt : infarctus ou AVC, une urgence. Arrêt du tabac, baisse du LDL et de la tension réduisent le risque.'],
     courbes: ['plaque', 'lumière de l’artère'],
-    jauges: [j('Lumière', ['ouverte', 'ouverte', 'rétrécie', 'bouchée'], [0.05, 0.12, 0.6, 0.95], 1), j('Inflammation', ['aucune', 'faible', 'présente', 'forte'], [0.02, 0.3, 0.6, 0.9])],
+    jauges: [j('Lumière de l’artère', ['ouverte', 'ouverte', 'rétrécie', 'bouchée'], [0.05, 0.12, 0.6, 0.95], 1), j('Inflammation', ['aucune', 'faible', 'présente', 'forte'], [0.02, 0.3, 0.6, 0.9])],
     cellule: ['L’endothélium tapisse la lumière ; les cellules musculaires lisses forment la média.', 'Des LDL traversent l’endothélium et restent piégées dans l’intima, où elles s’oxydent.', 'Les macrophages les avalent et deviennent des cellules spumeuses ; une chape fibreuse se forme.', 'La chape s’amincit et se rompt : plaquettes et fibrine forment un caillot.'],
     acteurs: [['#F2C14E', 'LDL'], ['#F0D27A', 'cellules spumeuses'], ['#B5524A', 'muscle lisse'], ['#6E1616', 'caillot']],
     tissu: 'la paroi d’une artère',
@@ -528,6 +528,7 @@ export function Generique4({ cle, organe, g, etape, s, v, on }: { cle: string; o
   const compact = useCompact()
   const n = P.vecu.length
   const k = Math.max(0, Math.min(n - 1, etape))
+  const organe3d = organeMalade(cle, { v, s, on }), tissu3d = tissuMalade(cle, { v, s, on })
   return (
     <div className="flex h-full w-full flex-col gap-2 max-[1023px]:h-auto">
       <Bande n="1" titre="Le corps : ce que vit la personne" className="flex-none">
@@ -541,15 +542,19 @@ export function Generique4({ cle, organe, g, etape, s, v, on }: { cle: string; o
         </div>
       </Bande>
       <div className="flex min-h-0 flex-1 gap-2 max-[1023px]:flex-col">
-        <Bande n="2" titre={<><span>{'L’organe'}</span>{' · '}<span>{organe.name}</span></>} className="flex-1 max-[1023px]:h-[320px] max-[1023px]:flex-none">
-          <Stage3D className="h-full w-full" shadows={false} fit={false} camera={compact ? [0, 0.3, 6.2] : [0, 0.3, 4.4]} maxDistance={30}>
-            <Amorce />{organe.key === 'vaisseaux' ? <VaisseauLese v={v} variante={g.variante === 'anevrisme' ? 'anevrisme' : 'athero'} /> : <OrganeLese organe={organe} v={v} couleur={g.lesion} taille={g.taille ?? (() => 1)} macro={g.macro} />}
-          </Stage3D>
+        <Bande n="2" titre={<><span>{'L’organe'}</span>{' · '}<span>{cle === 'carpophore/0' ? 'le foie, atteint par le champignon' : organe.name}</span></>} className="flex-1 max-[1023px]:h-[320px] max-[1023px]:flex-none">
+          {organe3d ? <div className="relative h-full w-full">{organe3d}</div> : (
+            <Stage3D className="h-full w-full" shadows={false} fit={false} camera={compact ? [0, 0.3, 6.2] : [0, 0.3, 4.4]} maxDistance={30}>
+              <Amorce /><OrganeLese organe={organe} v={v} couleur={g.lesion} taille={g.taille ?? (() => 1)} macro={g.macro} />
+            </Stage3D>
+          )}
         </Bande>
         <Bande n="3" titre={<><span>{'Le tissu'}</span>{' · '}<span>{P.tissu}</span></>} className="flex-1 max-[1023px]:h-[320px] max-[1023px]:flex-none">
-          <Stage3D className="h-full w-full" shadows={false} fit={false} camera={compact ? [0, 0.4, 7.8] : [0, 0.4, 6.0]} maxDistance={30}>
-            <Amorce /><group rotation={[0.25, -0.35, 0]}>{tissuPropre(cle, v, on) ?? <TissuPatho v={v} mode={g.mode} variante={g.variante} on={on} lesion={g.lesion} />}</group>
-          </Stage3D>
+          {tissu3d ? <div className="relative h-full w-full">{tissu3d}</div> : (
+            <Stage3D className="h-full w-full" shadows={false} fit={false} camera={compact ? [0, 0.4, 7.8] : [0, 0.4, 6.0]} maxDistance={30}>
+              <Amorce /><group rotation={[0.25, -0.35, 0]}>{tissuPropre(cle, v, on) ?? <TissuPatho v={v} mode={g.mode} variante={g.variante} on={on} lesion={g.lesion} />}</group>
+            </Stage3D>
+          )}
         </Bande>
       </div>
       <Bande n="4" titre="La cellule : le mécanisme" className="flex-none">

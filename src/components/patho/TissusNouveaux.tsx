@@ -198,7 +198,7 @@ export function TissuArtere({ v, variante }: { v: Pilote; variante: 'athero' | '
           o.position.set((hasard(i, 101) - 0.5) * 3.6, Y_MED - 0.1 - hasard(i, 102) * 0.6 + 0.02 * Math.sin(t + i), (hasard(i, 103) - 0.5) * 0.9); o.scale.setScalar(0.08)
         }} />
       )}
-      <Etiquette position={[-2.45, Y_LUM + 0.25, 0]} couleur="#A2342B">Lumière</Etiquette>
+      <Etiquette position={[-2.45, Y_LUM + 0.25, 0]} couleur="#A2342B">Lumière de l’artère</Etiquette>
       <Etiquette position={[-2.45, Y_INT + 0.05, 0]}>Intima</Etiquette>
       <Etiquette position={[-2.45, (Y_INT + Y_MED) / 2, 0]} couleur="#7A2E27">Média</Etiquette>
       <Etiquette position={[-2.45, (Y_MED + Y_ADV) / 2, 0]} couleur="#8A6A40">Adventice</Etiquette>
@@ -437,52 +437,6 @@ export function TissuAspergillose({ v }: { v: Pilote }) {
   )
 }
 
-/* ==================================================== intoxication par l'amanite */
-
-export function TissuAmanite({ v }: { v: Pilote }) {
-  // des travées d'hépatocytes autour d'une veine centrale ; l'α-amanitine bloque l'ARN polymérase II
-  const H = useMemo(() => {
-    const a: { x: number; y: number; z: number; r: number }[] = []
-    for (let k = 0; k < 8; k++) for (let j = 1; j <= 11; j++) {
-      const th = (k / 8) * Math.PI * 2 + 0.15, r = 0.28 + j * 0.15
-      a.push({ x: r * Math.cos(th), y: r * Math.sin(th) * 0.85, z: (hasard(k * 10 + j) - 0.5) * 0.3, r })
-    }
-    return a
-  }, [])
-  return (
-    <group>
-      <mesh><cylinderGeometry args={[0.2, 0.2, 1.0, 24]} /><meshPhysicalMaterial color="#3E5C9A" roughness={0.4} /></mesh>
-      <Lot v={v} n={H.length} couleur="#ffffff" couleurs={(i, s) => {
-        // la nécrose part du centre du lobule (autour de la veine centrale) et s'étend
-        const h = H[i], atteint = lisse(0.5 + h.r * 1.2, 1.5 + h.r * 1.2, s)
-        return new Color('#C98B6B').lerp(new Color('#E8DCCB'), atteint).getStyle()
-      }} pose={(i, o, s) => {
-        const h = H[i], atteint = lisse(0.5 + h.r * 1.2, 1.5 + h.r * 1.2, s)
-        o.position.set(h.x, h.y, h.z); o.scale.set(0.085, 0.085, 0.12).multiplyScalar(1 - 0.35 * atteint)
-      }} />
-      {/* les noyaux : leur ARN messager n'est plus fabriqué */}
-      <Lot v={v} n={H.length} couleur="#ffffff" couleurs={(i, s) => {
-        const h = H[i]
-        return lisse(0.4 + h.r * 1.2, 1.2 + h.r * 1.2, s) > 0.5 ? '#8A7C9C' : '#5B3F7E'
-      }} pose={(i, o, s) => {
-        const h = H[i], atteint = lisse(0.5 + h.r * 1.2, 1.5 + h.r * 1.2, s)
-        if (atteint > 0.95) return false
-        o.position.set(h.x, h.y, h.z + 0.08); o.scale.setScalar(0.035 * (1 - 0.5 * atteint))
-      }} />
-      {/* la toxine qui arrive par le sang et entre dans les hépatocytes */}
-      <Lot v={v} n={90} couleur="#E58A1F" pose={(i, o, s, t) => {
-        if (s < 0.3 || hasard(i, 40) > lisse(0.3, 1.5, s)) return false
-        const h = H[Math.floor(hasard(i, 41) * H.length)], ph = (t * 0.2 + hasard(i, 42)) % 1
-        o.position.set(h.x * (1.5 - 0.5 * ph), h.y * (1.5 - 0.5 * ph), h.z + 0.12); o.scale.setScalar(0.022)
-      }} />
-      <Etiquette position={[0, 0.65, 0.2]} couleur="#2F5389">Veine centrale</Etiquette>
-      <Etiquette position={[1.9, 1.35, 0]} couleur="#8A5A3A">Hépatocytes</Etiquette>
-      <Etiquette position={[-1.9, 1.35, 0]} couleur="#B5650F">α-amanitine</Etiquette>
-    </group>
-  )
-}
-
-
 /* =========================================== adénocarcinome du pancréas */
 
 export function TissuCanalPancreas({ v }: { v: Pilote }) {
@@ -554,7 +508,6 @@ export function tissuMicrobe(cle: string, v: Pilote) {
     case 'biofilm/0': return <TissuCatheter v={v} />
     case 'levure/0': return <TissuCandidose v={v} />
     case 'mycelium/0': return <TissuAspergillose v={v} />
-    case 'carpophore/0': return <TissuAmanite v={v} />
     default: return null
   }
 }

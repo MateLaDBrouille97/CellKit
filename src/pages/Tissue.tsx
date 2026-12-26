@@ -417,7 +417,7 @@ export function Tissue() {
         ) : phase && scene ? (
           <>
             <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
-              <span>{tissue.division === 'meiose' ? 'Méiose' : 'Mitose'} dans ce tissu</span>
+              <span>{tissue.division === 'meiose' ? 'Méiose dans ce tissu' : 'Mitose dans ce tissu'}</span>
               <span>{phase.n}</span>
             </div>
             <div className="mt-2.5 h-[210px] overflow-hidden rounded-[2px] border border-hairline">

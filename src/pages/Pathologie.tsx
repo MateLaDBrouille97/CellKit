@@ -409,7 +409,7 @@ export function Pathologie() {
             <label className="flex items-center gap-2 text-[11.5px] text-ink-muted">
               <span className="sr-only">{reglage.nom}</span>
               <input type="range" min={reglage.min} max={reglage.max} step={(reglage.max - reglage.min) / 200} value={val} aria-label={reglage.nom}
-                onChange={(e) => { setJoue(false); setVal(+e.target.value) }} className="w-[120px] accent-[#B4472F]" />
+                onChange={(e) => { setJoue(false); setVal(+e.target.value) }} className="w-[120px] accent-[#B4472F] max-[1023px]:w-[100px]" />
               <span className="w-[90px] truncate font-mono text-[11.5px] text-ink">{reglage.lit(val)}</span>
             </label>
             <V3Vitesse />

@@ -333,10 +333,11 @@ export const TISSUES: Tissue[] = [
     lede: 'Ce qui arrive quand la mitose ne s’arrête plus : l’amas grossit jusqu’à ce que son centre manque d’oxygène.',
     renewal: 'sans frein', division: 'mitose',
     neighbour: 'Au-delà de quelques centaines de micromètres, la diffusion ne suffit plus : le cœur de l’amas devient hypoxique, puis nécrotique. Le voisinage, ici, est ce qui étouffe.',
-    facts: [['Limite de diffusion', '≈ 150 à 200 µm'], ['Couches', 'vivante, hypoxique, nécrosée'], ['Mitoses', 'sans frein'], ['Issue', 'il lui faut un vaisseau']],
+    facts: [['Limite de diffusion', '≈ 150 à 200 µm'], ['Couches', 'vivante, hypoxique, nécrosée'], ['Mitoses', 'sans frein'], ['Issue', 'il lui faut un vaisseau'], ['Dessin', 'un quartier ôté, cellules agrandies']],
     tests: [{ name: 'Faire grossir l’amas', note: 'Le centre meurt avant que la surface s’arrête.' }],
-    model: { prefix: 'amas', parts: ['cells'] },
+    model: { prefix: 'amas', parts: ['tout'] },
     life: 'Le sphéroïde respire lentement : purement indicatif.',
+    refs: [{ label: 'Sutherland 1988 — les sphéroïdes tumoraux (Science)', url: 'https://doi.org/10.1126/science.2451290' }],
   },
   {
     key: 'peau', organ: 'peau', name: 'Épiderme', size: '0,1 mm', kingdom: 'animal',

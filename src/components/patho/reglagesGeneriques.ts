@@ -175,7 +175,7 @@ export const REGLAGES_GENERIQUES: Record<string, ReglageGenerique> = {
       ])(s),
     sources: [
       { titre: 'Riordan et al. 1989 : identification du gène de la mucoviscidose (CFTR)', doi: '10.1126/science.2475911' },
-      { titre: 'Middleton et al. 2019 : elexacaftor-tezacaftor-ivacaftor chez les patients porteurs d’un allèle F508del', doi: '10.1056/NEJMoa1908639' },
+      { titre: 'Middleton et al. 2019 : elexacaftor-tezacaftor-ivacaftor chez les patients porteurs d’un allèle F508del', doi: '10.1056/NEJMoa1908639' }, { titre: 'Sly et al. 2013 : les bronches se dilatent tôt dans la mucoviscidose, souvent avant 3 ans', doi: '10.1056/NEJMoa1301725' },
     ],
   },
   'poumon/1': {
@@ -292,7 +292,7 @@ export const REGLAGES_GENERIQUES: Record<string, ReglageGenerique> = {
       'Les kystes grossissent au fil des décennies, les reins augmentent de volume.',
       'Les reins, énormes, ne filtrent plus assez : insuffisance rénale, souvent vers 50-60 ans.',
     ]),
-    sources: [{ titre: 'European PKD Consortium 1994 : le gène PKD1 code un transcrit de 14 kb sur le chromosome 16', doi: '10.1016/0092-8674(94)90137-6' }],
+    sources: [{ titre: 'European PKD Consortium 1994 : le gène PKD1 code un transcrit de 14 kb sur le chromosome 16', doi: '10.1016/0092-8674(94)90137-6' }, { titre: 'Grantham et al. 2006 : le volume des reins polykystiques croît de façon exponentielle, environ 5 % par an', doi: '10.1056/NEJMoa054341' }],
   },
   'rein/1': {
     mode: 'kystes', variante: 'diabete',
@@ -504,7 +504,7 @@ export const REGLAGES_GENERIQUES: Record<string, ReglageGenerique> = {
       'Des macrophages les avalent et deviennent des cellules spumeuses ; des cellules musculaires lisses montent former une chape fibreuse.',
       'Si la chape cède, un caillot se forme sur la plaque : il peut boucher l’artère (infarctus, AVC).',
     ]),
-    sources: [{ titre: 'Libby et al. 2019 : l’athérosclérose (Nature Reviews Disease Primers)', doi: '10.1038/s41572-019-0106-z' }],
+    sources: [{ titre: 'Libby et al. 2019 : l’athérosclérose (Nature Reviews Disease Primers)', doi: '10.1038/s41572-019-0106-z' }, { titre: 'Bentzon et al. 2014 : formation et rupture des plaques', doi: '10.1161/CIRCRESAHA.114.302721' }],
   },
   'vaisseaux/1': {
     mode: 'inflammation', variante: 'anevrisme',
@@ -595,7 +595,7 @@ export const REGLAGES_GENERIQUES: Record<string, ReglageGenerique> = {
       'Elle se fixe à l’ARN polymérase II : la cellule ne fabrique plus d’ARN messager, donc plus de protéines, et meurt.',
       'La nécrose s’étend dans le foie : c’est une urgence. En cas de doute après une cueillette, appeler le centre antipoison.',
     ]),
-    sources: [{ titre: 'Bushnell et al. 2002 : structure de l’ARN polymérase II liée à l’α-amanitine', doi: '10.1073/pnas.251664698' }],
+    sources: [{ titre: 'Bushnell et al. 2002 : structure de l’ARN polymérase II liée à l’α-amanitine', doi: '10.1073/pnas.251664698' }, { titre: 'Garcia et al. 2015 : l’intoxication par l’amanite phalloïde, mécanismes et atteinte du foie', doi: '10.1016/j.fct.2015.09.008' }],
   },
   /* -------------------------------------------------------------- plantes */
   'feuille/0': {

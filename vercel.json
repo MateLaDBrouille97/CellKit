@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|models/|molecules/|images/|renders/|thumbs/|brand/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Secours } from '@/components/Secours'
 import { Layout } from '@/components/Layout'
 import { TransitionLayer } from '@/components/Transition'
 import { Mentions } from '@/pages/Mentions'
@@ -59,7 +60,9 @@ function PageFallback() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
   return (
+    <Secours lieu={pathname}>
     <Suspense fallback={<PageFallback />}>
       <Routes>
         {/* Les pages V3 occupent tout le cadre et portent leur propre en-tête :
@@ -107,5 +110,6 @@ export default function App() {
       <Traducteur />
       <FondOrganisme />
     </Suspense>
+    </Secours>
   )
 }

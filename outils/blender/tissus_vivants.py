@@ -90,7 +90,8 @@ def myocarde():
     sortir('myocarde')
 
 # ------------------------------------------------------------------ la grappe d'alvéoles
-def alveoles():
+def alveoles(malade=False):
+    """malade : l'emphysème, où la plupart des cloisons ont cédé et où il reste moins de capillaires."""
     vide(); rd = random.Random(11); R = .74
     # des boules serrées autour d'un canal : chacune est une alvéole
     c = []
@@ -111,8 +112,12 @@ def alveoles():
     def f(X, Y, Z):
         dehors = np.minimum(boules(X, Y, Z, R, .05), canal(X, Y, Z, .38))
         # chaque cavité garde sa cloison ; toutes s'ouvrent sur le canal
-        ordre = np.sort(np.stack([np.sqrt((X - x) ** 2 + (Y - y) ** 2 + (Z - z) ** 2) for x, y, z in C]), axis=0)[:2]
-        cav = np.maximum(ordre[0] - (R - .075), -(ordre[1] - ordre[0]) / 2 + .045)
+        D = np.stack([np.sqrt((X - x) ** 2 + (Y - y) ** 2 + (Z - z) ** 2) for x, y, z in C]); q = np.argsort(D, axis=0)[:2]; ordre = np.take_along_axis(D, q, 0)
+        cloison = -(ordre[1] - ordre[0]) / 2 + .045
+        if malade:
+            tient = np.random.default_rng(3).random((len(C), len(C))) < .2; tient = tient | tient.T
+            cloison = np.where(tient[q[0], q[1]], cloison, -9)
+        cav = np.maximum(ordre[0] - (R - (.055 if malade else .075)), cloison)
         creux_ = np.minimum(cav, canal(X, Y, Z, .28))
         for x, y, z in C:
             # l'ouverture de l'alvéole sur le canal
@@ -126,7 +131,7 @@ def alveoles():
     # les capillaires : des arcs posés sur chaque alvéole, là où elle est à l'air libre
     b, r = [], []
     for i, p in enumerate(c):
-        for k in range(9):
+        for k in range(4 if malade else 9):
             n = Vector((rd.gauss(0, 1), rd.gauss(0, 1), rd.gauss(0, 1))).normalized(); u = n.orthogonal().normalized(); v = n.cross(u); h = rd.uniform(-.35, .35); s = []
             def finir(s):
                 if len(s) > 3: (b if s[len(s) // 2].x < rd.uniform(-.35, .35) else r).append(tube('c', [tuple(q) for q in s], .03, mat('#3E6FB0', .35, .6) if b and (b[-1] is None) else None, n=5))
@@ -152,7 +157,12 @@ def alveoles():
     # l'artère pulmonaire arrive en bleu, la veine repart en rouge
     tube('Artere', dehors([(-.75, 3.3, .1), (-.72, 2.3, .15), (-.8, 1.5, .3), (-1.15, .95, .62), (-1.7, .35, .9), (-1.6, -.5, 1.2)]), lambda u: .17 - .1 * u, mat('#3E6FB0', .35, .6), n=16)
     tube('Veine', dehors([(.75, 3.3, .1), (.72, 2.3, .15), (.85, 1.5, .3), (1.2, 1.0, .55), (1.8, .75, .6), (2.1, .2, .2)]), lambda u: .17 - .1 * u, mat('#C62A22', .35, .6), n=16)
-    sortir('alveoles')
+    if malade:
+        # un neutrophile, ouvert sur son noyau en plusieurs lobes : la page en place des copies
+        n = [coque('c', .3, .3, .3, .03, mat('#CBB8E4', .45), nt=40, nf=10), spheres('n', [(-.12, .06, -.06, .1), (.02, .13, -.08, .09), (.12, .02, -.06, .1), (.06, -.11, -.08, .09)], mat('#5B3F8E', .4), sub=2), spheres('g', [(.2 * math.cos(a), .2 * math.sin(a), -.08, .02) for a in [.7 * i for i in range(9)]], mat('#E3B53E', .4), sub=1)]
+        joindre('Neutrophile', n)
+    sortir('alveoles_emphyseme' if malade else 'alveoles')
+def alveoles_emphyseme(): alveoles(True)
 
 # ------------------------------------------------------------------ la paroi de l'estomac
 def estomac_paroi():
