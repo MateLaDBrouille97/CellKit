@@ -1,5 +1,6 @@
 import { Suspense, useMemo, useRef, type ReactNode } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
+import { Toile } from '@/components/Toile'
 import { AdaptiveDpr, OrbitControls, useGLTF } from '@react-three/drei'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
@@ -63,7 +64,7 @@ export function Immersif({ children, camera = [0, 0.6, 5.2], cle = '', cible = [
 }) {
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: fond }}>
-      <Canvas camera={{ position: camera, fov: 38, far: 200 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
+      <Toile camera={{ position: camera, fov: 38, far: 200 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
         <LocalEnv />
         <AdaptiveDpr />
         <fog attach="fog" args={['#1D1419', 7, 16]} />
@@ -79,7 +80,7 @@ export function Immersif({ children, camera = [0, 0.6, 5.2], cle = '', cible = [
           <Particules />
         </Suspense>
         <OrbitControls makeDefault enablePan={false} minDistance={2.2} maxDistance={11} target={cible} autoRotate autoRotateSpeed={0.35} dampingFactor={0.08} />
-      </Canvas>
+      </Toile>
     </div>
   )
 }

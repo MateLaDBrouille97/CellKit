@@ -1,5 +1,6 @@
 import { Suspense, useEffect, type ReactNode } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
+import { Toile } from '@/components/Toile'
 import { AdaptiveDpr, Bounds, ContactShadows, OrbitControls, useProgress } from '@react-three/drei'
 import { PMREMGenerator } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -72,7 +73,7 @@ export function Stage3D({
   return (
     <div className={`relative overflow-hidden ${className}`}
       style={{ background: background.toUpperCase() === '#FBFAF7' ? 'var(--ck-scene, #FBFAF7)' : background }}>
-      <Canvas
+      <Toile
         camera={{ position: camera, fov: 42, far: 4000 }}
         dpr={[1, 1.75]}
         performance={{ min: 0.6 }}
@@ -110,7 +111,7 @@ export function Stage3D({
             dampingFactor={0.08}
           />
         )}
-      </Canvas>
+      </Toile>
       <Loader />
     </div>
   )

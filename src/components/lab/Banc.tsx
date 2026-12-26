@@ -1,5 +1,6 @@
 import { Suspense, createContext, useContext, useMemo, useRef, type ReactNode } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
+import { Toile } from '@/components/Toile'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { RepeatWrapping, Vector3, type Mesh, type MeshPhysicalMaterial, type MeshBasicMaterial, type SkinnedMesh } from 'three'
 import { LocalEnv } from '@/components/Stage3D'
@@ -162,7 +163,7 @@ export function Banc({ vue: vueParDefaut, children, fond = '#EEEDE7' }: { vue: V
   const boucle = useMemo(() => ({ duree: 0 }), [])
   return (
     <div className="h-full w-full" style={{ background: fond }}>
-      <Canvas shadows="soft" dpr={[1, 1.75]} gl={{ antialias: true }}
+      <Toile shadows="soft" dpr={[1, 1.75]} gl={{ antialias: true }}
         camera={{ position: vue.oeil, fov: vue.fov ?? 32, near: 0.02, far: 80 }}>
         <color attach="background" args={[fond]} />
         <LocalEnv />
@@ -189,7 +190,7 @@ export function Banc({ vue: vueParDefaut, children, fond = '#EEEDE7' }: { vue: V
         <OrbitControls makeDefault target={vue.cible} enablePan={false}
           minDistance={1.2} maxDistance={10} minPolarAngle={0.25} maxPolarAngle={1.3}
           minAzimuthAngle={-1} maxAzimuthAngle={1} dampingFactor={0.08} />
-      </Canvas>
+      </Toile>
     </div>
   )
 }

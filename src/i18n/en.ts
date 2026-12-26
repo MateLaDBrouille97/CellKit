@@ -7296,6 +7296,11 @@ export const EN: Record<string, string> = {
   "Un fichier n’est pas arrivé, ou une nouvelle version vient d’être mise en ligne. Recharger suffit le plus souvent.": "A file did not arrive, or a new version has just gone live. Reloading is usually enough.",
   "Recharger la page": "Reload the page",
   "Retour à l’accueil": "Back to home",
+  "La 3D est coupée dans ce navigateur": "3D is turned off in this browser",
+  "Le reste de la page fonctionne. Pour la remettre en marche :": "The rest of the page works. To turn it back on:",
+  "Ferme toutes les fenêtres du navigateur, puis rouvre-le.": "Close every browser window, then open it again.",
+  "Dans ses réglages, active l’accélération matérielle (ou graphique).": "In its settings, turn on hardware (or graphics) acceleration.",
+  "Réessayer": "Try again",
 }
 
 /** Motifs : textes construits avec des nombres ou des noms. $1, $2… reprennent les groupes (traduits s'ils sont connus). */
