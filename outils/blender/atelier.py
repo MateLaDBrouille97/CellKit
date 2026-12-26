@@ -48,11 +48,11 @@ def spheres(nom, l, m=None, sub=2):
         g = bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
         bmesh.ops.translate(bm, verts=g['verts'], vec=P((x, y, z)))
     return objet(nom, bm, m)
-def tube(nom, pts, r, m=None, n=10, bouts=True):
+def tube(nom, pts, r, m=None, n=10, bouts=True, repere=None):
     """Tube à rayon variable ; repère transporté pour éviter les torsions."""
     pts = [P(p) for p in pts]; k = len(pts); bm = bmesh.new(); an = []
     rr = r if callable(r) else (lambda u: r)
-    ref = None
+    ref = P(repere) if repere else None   # un repère imposé : deux tubes de même tracé se superposent sans vriller
     for i, p in enumerate(pts):
         t = (pts[min(k - 1, i + 1)] - pts[max(0, i - 1)]).normalized()
         if ref is None: ref = t.orthogonal().normalized()
@@ -155,15 +155,24 @@ def creux(o):
         f = max(.5, min(1.0, .93 - 2.1 * c[i])); at.data[i].color = (f, f * (1 - .06 * (1 - f)), f, 1)
     me.color_attributes.active_color = at; me.color_attributes.render_color_index = 0
 
+def formes(o, etats):
+    """Clés de forme : `etats` = {nom: objet de même topologie}. La page anime le passage de l'une à l'autre."""
+    o.shape_key_add(name='base')
+    for nom, q in etats.items():
+        k = o.shape_key_add(name=nom); k.value = 0
+        for i, v in enumerate(q.data.vertices): k.data[i].co = v.co
+        bpy.data.objects.remove(q)
+    return o
+
 def sortir(kit):
-    t = 0
+    t = 0; vivant = any(o.type == 'MESH' and o.data.shape_keys for o in bpy.context.scene.objects)
     for o in bpy.context.scene.objects:
         if o.type != 'MESH': continue
         if not o.data.color_attributes: creux(o)
         o.data.calc_loop_triangles(); t += len(o.data.loop_triangles)
         a, b = boite(o); print('   ', o.name, len(o.data.vertices), [round(x, 2) for x in a], [round(x, 2) for x in b])
     f = os.path.join(SORTIE, kit + '.glb')
-    bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', export_apply=True, export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_texcoords=False, export_animations=False)
+    bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', export_apply=not vivant, export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_texcoords=False, export_animations=False)
     print('OK', kit, t, 'triangles', os.path.getsize(f) // 1024, 'Ko')
 
 

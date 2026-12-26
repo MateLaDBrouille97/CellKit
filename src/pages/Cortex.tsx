@@ -1,4 +1,6 @@
-import { CortexBloc3D, Neurone3D, Synapse3D, TRAJET, DUREE_TRAJET } from '@/components/cortex/Cortex3D'
+import { CortexBloc3D, TRAJET, DUREE_TRAJET } from '@/components/cortex/Cortex3D'
+import { NeuronePyramidal, SynapseEnAction } from '@/components/cortex/Synapse3D'
+import { horlogeMol } from '@/components/fonction/KitMolecules'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Go, V3Frame, V3Header, V3Vitesse } from '@/components/V3Shell'
@@ -13,7 +15,9 @@ import { route } from '@/lib/descent'
  * puis la synapse en six étapes, avec les potentiels de membrane synchronisés.
  *
  * Sources : Azevedo et al. 2009 (neurones), Nave & Werner 2014 (myélinisation,
- * conduction saltatoire), Südhof 2013 (libération des neurotransmetteurs).
+ * conduction saltatoire). Synapse : Südhof 2013 (libération), Clements 1992 (glutamate
+ * dans la fente), Nowak 1984 (magnésium et NMDA), Danbolt 2001 (recapture),
+ * Watanabe 2013 (reprise de la membrane en 50 à 100 ms, à côté de la zone active).
  */
 
 type Vue = 'couches' | 'neurone' | 'synapse'
@@ -23,7 +27,7 @@ const MYELINE = '#E2B23A'
 const SOURCES: Record<Vue, { label: string; url: string }[]> = {
   couches: [{ label: 'Azevedo et al. 2009', url: 'https://doi.org/10.1002/cne.21974' }, { label: 'Hooks et al. 2013', url: 'https://doi.org/10.1523/JNEUROSCI.4338-12.2013' }],
   neurone: [{ label: 'Nave & Werner 2014', url: 'https://doi.org/10.1146/annurev-cellbio-100913-013101' }],
-  synapse: [{ label: 'Südhof 2013', url: 'https://doi.org/10.1016/j.neuron.2013.10.022' }],
+  synapse: [{ label: 'Südhof 2013', url: 'https://doi.org/10.1016/j.neuron.2013.10.022' }, { label: 'Clements et al. 1992', url: 'https://doi.org/10.1126/science.1359647' }, { label: 'Nowak et al. 1984', url: 'https://doi.org/10.1038/307462a0' }, { label: 'Danbolt 2001', url: 'https://doi.org/10.1016/s0301-0082(00)00067-8' }, { label: 'Watanabe et al. 2013', url: 'https://doi.org/10.1038/nature12809' }],
 }
 
 /** Le temps de l'animation, en secondes, ralenti ou accéléré par la vitesse choisie. */
@@ -72,11 +76,21 @@ const ETAPES = [
   'Le potentiel d’action arrive au bouton terminal.',
   'Des canaux calciques s’ouvrent : le Ca²⁺ entre.',
   'Le Ca²⁺ se fixe à la synaptotagmine : les protéines SNARE fusionnent la vésicule avec la membrane.',
-  'Le glutamate traverse la fente synaptique.',
+  'Le glutamate traverse la fente et se fixe aux récepteurs de l’épine.',
   'Les récepteurs AMPA de l’épine s’ouvrent : le Na⁺ entre, l’épine se dépolarise.',
-  'L’astrocyte recapte le glutamate ; la vésicule est recyclée.',
+  'L’astrocyte recapte le glutamate. À côté, le bouton reprend de la membrane pour refaire des vésicules.',
 ]
-const DUREE_ETAPE = 2.4
+const DUREE_ETAPE = 3.4
+
+/** Ce qu'il faut comprendre à chaque étape de la synapse. */
+const DETAILS = [
+  'Le bouton est un renflement de l’axone. Des vésicules pleines de glutamate y attendent déjà, amarrées à la membrane.',
+  'Le calcium est environ dix mille fois plus concentré dehors que dedans : dès que les canaux s’ouvrent, il s’engouffre.',
+  'Les vésicules sont déjà amarrées et préparées : quand le calcium arrive, la fusion se fait en une fraction de milliseconde.',
+  'Le glutamate monte à environ 1 millimolaire dans la fente, puis disparaît en à peu près une milliseconde.',
+  'Le sodium qui entre rend l’épine moins négative. Un seul signal ne suffit pas : le neurone additionne ceux de milliers d’épines.',
+  'Les transporteurs EAAT de l’astrocyte retirent le glutamate : en excès, il devient toxique pour les neurones.',
+]
 
 /** Le neurone agrandi, raconté en quatre temps. */
 const NEURONE = [
@@ -90,18 +104,18 @@ const NEURONE = [
 function Traces({ etape, p }: { etape: number; p: number }) {
   const W = 600
   const tc = ((etape + p) / 6) * W
-  const pre = 'M0 50 L80 50 L90 16 L100 56 L115 50 L600 50'
-  const post = 'M0 50 L290 50 C330 50 340 26 380 26 C430 26 470 48 600 50'
+  const pre = 'M0 50 L50 50 L64 14 L78 57 L96 50 L600 50'
+  const post = 'M0 50 L408 50 C436 50 446 26 480 26 C520 26 550 46 600 49'
+  const trace = (d: string, couleur: string) => <path d={d} fill="none" stroke={couleur} strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
   return (
-    <svg viewBox="0 0 600 120" preserveAspectRatio="none" className="h-full w-full" role="img" aria-label="Potentiel présynaptique puis dépolarisation de l’épine, synchronisés avec l’animation">
-      <text x="0" y="12" fontSize="11" fill="#4A514E" fontFamily="'Spline Sans Mono', monospace">PRÉSYNAPTIQUE</text>
-      <path d={pre} fill="none" stroke={INK} strokeWidth="1.8" />
-      <g transform="translate(0 62)">
-        <text x="0" y="12" fontSize="11" fill="#4A514E" fontFamily="'Spline Sans Mono', monospace">ÉPINE (POSTSYNAPTIQUE)</text>
-        <path d={post} fill="none" stroke={CORAIL} strokeWidth="1.8" />
-      </g>
-      <line x1={tc} y1="0" x2={tc} y2="120" stroke={CORAIL} strokeDasharray="3 3" />
-    </svg>
+    <div className="grid h-full grid-cols-[auto_1fr] items-stretch gap-x-3" role="img" aria-label="Potentiel présynaptique puis dépolarisation de l’épine, synchronisés avec l’animation">
+      <div className="flex flex-col justify-around text-[12px] leading-tight text-ink-muted"><span>Bouton</span><span>Épine</span></div>
+      <svg viewBox="0 0 600 120" preserveAspectRatio="none" className="h-full w-full">
+        {trace(pre, INK)}
+        <g transform="translate(0 62)">{trace(post, CORAIL)}</g>
+        <line x1={tc} y1="0" x2={tc} y2="120" stroke={CORAIL} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
   )
 }
 
@@ -131,6 +145,8 @@ export function Cortex() {
   // chaque vue a son récit : le trajet du signal (couches), recevoir → myéliniser (neurone), les six étapes (synapse)
   const recit = vue === 'synapse' ? { n: 6, d: DUREE_ETAPE } : vue === 'couches' ? { n: 4, d: DUREE_TRAJET } : { n: 4, d: 3.2 }
   const pas = Math.floor(t / recit.d) % recit.n
+  // les scènes en pièces lisent le temps ici, sans se redessiner à chaque image
+  horlogeMol.t = t; horlogeMol.etape = pas; horlogeMol.p = (t % recit.d) / recit.d
   const allerEtape = (k: number) => setT(((k + recit.n) % recit.n) * recit.d + 0.001)
   useEffect(() => { setT(0) }, [vue, setT])
 
@@ -170,11 +186,14 @@ export function Cortex() {
     </>
   ) : (
     <>
-      <Bloc titre="Pourquoi si vite">
-        <p className="text-[12.5px] leading-snug text-ink-soft">Les vésicules sont déjà amarrées et préparées : quand le calcium arrive, la fusion se fait en une fraction de milliseconde.</p>
+      <Bloc titre="À cette étape">
+        <p className="text-[12.5px] leading-snug text-ink-soft">{DETAILS[etape]}</p>
       </Bloc>
       <Bloc titre="AMPA et NMDA">
-        <p className="text-[12.5px] leading-snug text-ink-soft">AMPA s’ouvre dès que le glutamate se fixe. NMDA demande en plus que l’épine soit déjà dépolarisée : il sert à renforcer les synapses qui travaillent, la base de l’apprentissage.</p>
+        <p className="text-[12.5px] leading-snug text-ink-soft">AMPA s’ouvre dès que le glutamate se fixe. NMDA est bouché par un ion magnésium, qui ne part que si l’épine est déjà dépolarisée : il laisse alors entrer aussi du calcium, qui renforce les synapses qui travaillent : la base de l’apprentissage.</p>
+      </Bloc>
+      <Bloc titre="Le vrai rythme">
+        <p className="text-[12.5px] leading-snug text-ink-soft">Tout est très ralenti : les étapes 1 à 5 ne durent en vrai que quelques millisecondes. La reprise de la membrane est plus lente, 50 à 100 millisecondes, et raccourcie ici.</p>
       </Bloc>
     </>
   )
@@ -182,10 +201,17 @@ export function Cortex() {
   return (
     <V3Frame>
       <Fond />
-      <Scene>
+      <Scene libre={vue === 'synapse'}>
         {vue === 'couches' && <CortexBloc3D t={t} h={COUCHES.map((c) => c.h)} couche={couche} setCouche={setCouche} versNeurone={() => choisir('neurone')} />}
-        {vue === 'neurone' && <Neurone3D t={t} abime={abime} />}
-        {vue === 'synapse' && <Synapse3D etape={etape} p={p} />}
+        {vue === 'neurone' && <div className="relative h-full w-full max-[1023px]:h-[420px]"><NeuronePyramidal etape={pas} abime={abime} /></div>}
+        {vue === 'synapse' && (
+          <div className="flex h-full w-full flex-col gap-1.5">
+            {/* la place des onglets */}
+            <div aria-hidden className="h-[34px] flex-none" />
+            <div className="min-h-0 flex-1"><SynapseEnAction etape={etape} /></div>
+            <div className="flex-none rounded-[3px] border border-hairline bg-canvas px-4 py-1.5"><div className="h-[92px]"><Traces etape={etape} p={p} /></div></div>
+          </div>
+        )}
         {/* les trois vues, en onglets dans la scène */}
         <div role="tablist" aria-label="Vues du cortex" className="absolute left-0 top-0 z-10 flex border border-hairline-strong bg-canvas">
           {([['couches', 'Couches'], ['neurone', 'Neurone agrandi'], ['synapse', 'Synapse en action']] as [Vue, string][]).map(([v, l]) => (
@@ -193,14 +219,9 @@ export function Cortex() {
               className={`px-3 py-1.5 text-[12.5px] ${vue === v ? 'bg-ink text-canvas' : 'text-ink-soft hover:text-ink'}`}>{l}</button>
           ))}
         </div>
-        <div className="pointer-events-none absolute bottom-2 left-2 font-mono text-[11px] text-ink-muted">
-          {vue === 'couches' ? '3D · tourne le bloc ; le signal le traverse en boucle' : vue === 'neurone' ? (abime ? 'gaine abîmée : l’influx ralentit, puis s’arrête' : '3D · l’influx saute d’un nœud à l’autre') : '3D · tourne la synapse ; ralenti ≈ 1 000 000 ×'}
-        </div>
-        {vue === 'synapse' && (
-          <div className="absolute bottom-7 right-2 z-10 w-[500px] max-w-[60%] rounded-[3px] border border-hairline bg-[rgba(251,250,247,0.95)] px-4 py-2 shadow-[0_2px_10px_rgba(21,26,26,0.06)] max-[1023px]:static max-[1023px]:max-w-none max-[1023px]:w-auto">
-            <div style={{ aspectRatio: '600 / 120' }}><Traces etape={etape} p={p} /></div>
-          </div>
-        )}
+        {vue !== 'synapse' && <div className="pointer-events-none absolute bottom-2 left-2 font-mono text-[11px] text-ink-muted">
+          {vue === 'couches' ? '3D · tourne le bloc ; le signal le traverse en boucle' : abime ? 'gaine abîmée : l’influx ralentit, puis s’arrête' : '3D · l’influx saute d’un nœud à l’autre'}
+        </div>}
       </Scene>
 
       <V3Header active={vue === 'couches' ? 'Tissu' : 'Cellule'}
